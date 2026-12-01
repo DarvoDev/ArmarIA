@@ -8,7 +8,7 @@
     android:background="@color/fondo"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    tools:context=".RegistroActivity">
+    tools:context=".activities.RegistroActivity">
 
     <!-- Barra superior -->
     <LinearLayout style="@style/BarraSuperior">

@@ -9,7 +9,7 @@
     android:background="@color/fondo"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    tools:context=".DetalleOutfitActivity">
+    tools:context=".activities.DetalleOutfitActivity">
 
     <!-- Barra superior -->
     <LinearLayout style="@style/BarraSuperior">

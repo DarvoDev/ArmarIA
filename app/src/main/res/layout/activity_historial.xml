@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/fondo"
     android:fitsSystemWindows="true"
-    tools:context=".HistorialActivity">
+    tools:context=".activities.HistorialActivity">
 
     <LinearLayout
         android:layout_width="match_parent"

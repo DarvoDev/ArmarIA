@@ -8,7 +8,7 @@
     android:background="@color/fondo"
     android:fillViewport="true"
     android:fitsSystemWindows="true"
-    tools:context=".LoginActivity">
+    tools:context=".activities.LoginActivity">
 
     <LinearLayout
         android:layout_width="match_parent"

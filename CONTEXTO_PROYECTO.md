@@ -2,7 +2,9 @@
 
 Este documento reúne todo el contexto del proyecto final de Desarrollo de Aplicaciones Móviles: la idea, los requisitos, el stack, el diseño de la interfaz, las pantallas ya construidas en XML, el modelo de datos propuesto, las APIs externas, la lógica de recomendación y los pasos que faltan.
 
-> **Estado actual:** la interfaz está completa en XML (26 layouts más recursos de diseño). **Todavía no hay lógica Java**: solo existe el `MainActivity` de la plantilla, que muestra `activity_main.xml` (Inicio). El proyecto compila (`assembleDebug`) y `lintDebug` termina sin errores.
+> **Estado actual:** la interfaz está completa en XML (26 layouts más recursos de diseño) y las **12 Activities ya existen en `activities/`, registradas en el Manifest, pero vacías**: cada una solo hace `setContentView` y trae en su Javadoc la lista de lógica pendiente. Por ahora el lanzador es `MainActivity` (Inicio); cuando `SplashActivity` tenga lógica, el `intent-filter` LAUNCHER se pasa a ella. El proyecto compila (`assembleDebug`) y `lintDebug` termina sin errores.
+>
+> **Identificación de usuarios:** solo correo y contraseña. No hay inicio de sesión con Google ni Apple porque ningún requisito lo pide.
 
 ---
 
@@ -186,11 +188,11 @@ El diseño se basa en la guía `GUIA_UI_armario_inteligente_ai_wardrobe` (diseñ
 
 ## 6. Inventario de pantallas y layouts
 
-Ruta: `app/src/main/res/layout/`. La columna "Activity sugerida" indica el nombre que se recomienda usar al programar la lógica (cada layout ya trae su `tools:context`).
+Ruta: `app/src/main/res/layout/`. La columna "Activity" indica la clase ya creada en `com.example.armariointeligente.activities` (cada layout apunta a ella con `tools:context`).
 
 ### Pantallas (Activities)
 
-| Layout | Activity sugerida | Propósito |
+| Layout | Activity | Propósito |
 |--------|-------------------|-----------|
 | `activity_splash.xml` | `SplashActivity` | Revisa la sesión guardada y precarga clima y agenda |
 | `activity_login.xml` | `LoginActivity` | Onboarding + inicio de sesión (correo/contraseña), error y carga |
@@ -482,7 +484,6 @@ Se vuelven a aplicar los filtros **solo para el rol elegido**, con las otras pie
 - **Registro y login locales** en SQLite (`usuario`): la contraseña se guarda como **hash SHA-256 con sal**, nunca en texto plano.
 - **Sesión** en `SharedPreferences` (`usuario_id`). El Splash decide si ir a Login o a Inicio. *Cerrar sesión* borra la sesión.
 - **A cada cuenta se asocian:** prendas, outfits, cambios, eventos, preferencias y ciudad. Todas las consultas filtran por `usuario_id`.
-- *(Opcional)* Inicio de sesión con Google, si después se integra Google Calendar con OAuth.
 
 ---
 
@@ -525,7 +526,8 @@ com.example.armariointeligente
 ## 16. Próximos pasos
 
 - [ ] Agregar Volley y los permisos (`INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`) al Manifest.
-- [ ] Crear las Activities de la sección 6 y registrarlas en `AndroidManifest.xml` (Splash como LAUNCHER).
+- [x] Crear las Activities de la sección 6 (vacías) y registrarlas en `AndroidManifest.xml`.
+- [ ] Lógica de `SplashActivity` y pasarle el `intent-filter` LAUNCHER.
 - [ ] `DBHelper` + DAOs + modelos (sección 8).
 - [ ] `VolleySingleton` + `ClimaApi` (OpenWeatherMap) + API mock de eventos.
 - [ ] Captura de foto (`ActivityResultContracts.TakePicture` / `GetContent`) y remoción de fondo.

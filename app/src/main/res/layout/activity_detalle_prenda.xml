@@ -8,7 +8,7 @@
     android:background="@color/fondo"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    tools:context=".DetallePrendaActivity">
+    tools:context=".activities.DetallePrendaActivity">
 
     <!-- Barra superior -->
     <LinearLayout style="@style/BarraSuperior">
