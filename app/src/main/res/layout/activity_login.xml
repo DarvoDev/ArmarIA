@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onboarding + inicio de sesión (identificación del usuario: correo + contraseña guardados en SQLite) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true"
+    tools:context=".LoginActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_grande">
+
+        <!-- Logo + nombre -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_tarjeta"
+                android:contentDescription="@string/desc_logo"
+                android:elevation="1dp"
+                android:padding="12dp"
+                android:src="@drawable/ic_gancho"
+                app:tint="@color/primario" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_medio"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textColor="@color/primario"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Tarjeta ilustrativa: ejemplo de recomendación -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="@dimen/espacio_grande">
+
+            <LinearLayout
+                style="@style/Tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:layout_marginStart="24dp"
+                android:layout_marginEnd="24dp"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_imagen"
+                    android:contentDescription="@string/desc_prenda"
+                    android:padding="32dp"
+                    android:src="@drawable/ic_gancho"
+                    app:tint="@color/texto_deshabilitado" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:background="@drawable/bg_tarjeta"
+                android:elevation="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="10dp">
+
+                <ImageView
+                    style="@style/IconoCirculo"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="7dp"
+                    android:contentDescription="@string/desc_ia"
+                    android:src="@drawable/ic_ia" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_chico"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/login_ejemplo_match"
+                        android:textColor="@color/primario"
+                        android:textSize="@dimen/texto_cuerpo_chico"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/TextoSubtitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/login_ejemplo_contexto"
+                        android:textSize="@dimen/texto_micro" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Pill"
+                android:layout_gravity="top|end"
+                android:drawableStart="@drawable/ic_sol_chico"
+                android:text="@string/login_ejemplo_clima" />
+        </FrameLayout>
+
+        <!-- Mensaje principal -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_grande"
+            android:gravity="center"
+            android:text="@string/login_titulo_1"
+            android:textColor="@color/texto_principal"
+            android:textSize="@dimen/texto_titulo_xl"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/login_titulo_2"
+            android:textColor="@color/primario"
+            android:textSize="@dimen/texto_titulo_xl"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/TextoSubtitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:gravity="center"
+            android:text="@string/login_descripcion"
+            android:textSize="@dimen/texto_cuerpo" />
+
+        <!-- Formulario -->
+        <LinearLayout
+            style="@style/Tarjeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_grande"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/TextoEtiqueta"
+                android:text="@string/etiqueta_correo" />
+
+            <EditText
+                android:id="@+id/etCorreo"
+                style="@style/CampoTexto"
+                android:drawableStart="@drawable/ic_correo"
+                android:hint="@string/hint_correo"
+                android:inputType="textEmailAddress" />
+
+            <TextView
+                style="@style/TextoEtiqueta"
+                android:layout_marginTop="@dimen/espacio_normal"
+                android:text="@string/etiqueta_contrasena" />
+
+            <EditText
+                android:id="@+id/etContrasena"
+                style="@style/CampoTexto"
+                android:drawableStart="@drawable/ic_candado"
+                android:hint="@string/hint_contrasena"
+                android:inputType="textPassword" />
+
+            <!-- Mensaje de error (credenciales incorrectas) -->
+            <TextView
+                android:id="@+id/txtErrorLogin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico"
+                android:text="@string/login_error"
+                android:textColor="@color/error"
+                android:textSize="@dimen/texto_cuerpo_chico"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnIniciarSesion"
+                style="@style/BotonPrincipal"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/btn_iniciar_sesion" />
+
+            <ProgressBar
+                android:id="@+id/progressLogin"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/espacio_chico"
+                android:indeterminateTint="@color/primario"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Enlace a registro -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/espacio_normal"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/TextoSubtitulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/login_sin_cuenta"
+                android:textSize="@dimen/texto_cuerpo" />
+
+            <TextView
+                android:id="@+id/txtIrRegistro"
+                style="@style/TextoEnlace"
+                android:text="@string/login_registrate"
+                android:textSize="@dimen/texto_cuerpo" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/TextoSubtitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_normal"
+            android:gravity="center"
+            android:text="@string/login_terminos"
+            android:textSize="@dimen/texto_micro" />
+
+    </LinearLayout>
+
+</ScrollView>

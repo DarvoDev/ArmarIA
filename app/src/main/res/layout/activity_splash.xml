@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash: verifica sesión guardada y precarga clima/agenda antes de entrar -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/espacio_grande"
+    tools:context=".SplashActivity">
+
+    <ImageView
+        android:id="@+id/imgLogoSplash"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:background="@drawable/bg_circulo_primario"
+        android:contentDescription="@string/desc_logo"
+        android:padding="24dp"
+        android:src="@drawable/ic_gancho"
+        app:tint="@color/blanco" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_normal"
+        android:text="@string/app_name"
+        android:textColor="@color/primario"
+        android:textSize="@dimen/texto_titulo_xl"
+        android:textStyle="bold" />
+
+    <TextView
+        style="@style/TextoSubtitulo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_xs"
+        android:text="@string/splash_lema" />
+
+    <ProgressBar
+        android:id="@+id/progressSplash"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="@dimen/espacio_xl"
+        android:indeterminateTint="@color/primario" />
+
+    <TextView
+        android:id="@+id/txtEstadoSplash"
+        style="@style/TextoSubtitulo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_chico"
+        android:text="@string/splash_cargando" />
+
+</LinearLayout>

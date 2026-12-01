@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Editar perfil y preferencias que personalizan la generación de outfits -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    tools:context=".EditarPreferenciasActivity">
+
+    <!-- Barra superior -->
+    <LinearLayout style="@style/BarraSuperior">
+
+        <ImageView
+            android:id="@+id/btnAtras"
+            style="@style/IconoAccion"
+            android:contentDescription="@string/desc_atras"
+            android:src="@drawable/ic_atras" />
+
+        <TextView
+            style="@style/TituloBarra"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/espacio_xs"
+            android:layout_weight="1"
+            android:text="@string/preferencias_titulo" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/margen_pantalla">
+
+            <!-- Datos personales -->
+            <LinearLayout
+                style="@style/Tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:text="@string/etiqueta_nombre" />
+
+                <EditText
+                    android:id="@+id/etNombre"
+                    style="@style/CampoTexto"
+                    android:drawableStart="@drawable/ic_persona"
+                    android:hint="@string/hint_nombre"
+                    android:inputType="textPersonName|textCapWords" />
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:layout_marginTop="@dimen/espacio_normal"
+                    android:text="@string/etiqueta_ciudad" />
+
+                <EditText
+                    android:id="@+id/etCiudad"
+                    style="@style/CampoTexto"
+                    android:drawableStart="@drawable/ic_ubicacion"
+                    android:hint="@string/hint_ciudad"
+                    android:inputType="textCapWords" />
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:layout_marginTop="@dimen/espacio_normal"
+                    android:text="@string/etiqueta_sensibilidad" />
+
+                <RadioGroup
+                    android:id="@+id/rgSensibilidad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_segmentos"
+                    android:checkedButton="@+id/rbNormal"
+                    android:orientation="horizontal"
+                    android:padding="4dp">
+
+                    <RadioButton
+                        android:id="@+id/rbFriolento"
+                        style="@style/Segmento"
+                        android:text="@string/sensibilidad_friolento" />
+
+                    <RadioButton
+                        android:id="@+id/rbNormal"
+                        style="@style/Segmento"
+                        android:text="@string/sensibilidad_normal" />
+
+                    <RadioButton
+                        android:id="@+id/rbCaluroso"
+                        style="@style/Segmento"
+                        android:text="@string/sensibilidad_caluroso" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <!-- Colores favoritos -->
+            <TextView
+                style="@style/TextoSeccion"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/perfil_colores_favoritos" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupColores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipColorSalvia"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/color_salvia" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipColorBeige"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/color_beige" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipColorTerracota"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/color_terracota" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipColorBlanco"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/color_blanco" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipColorNegro"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/color_negro" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipColorMarino"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/color_marino" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipColorGris"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/color_gris" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Estilos preferidos -->
+            <TextView
+                style="@style/TextoSeccion"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/perfil_estilos_preferidos" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupEstilos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEstiloSmartCasual"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/estilo_smart_casual" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEstiloMinimalista"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/estilo_minimalista" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEstiloSastreria"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/estilo_sastreria" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEstiloUrbano"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/estilo_urbano" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEstiloDeportivo"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/estilo_deportivo" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEstiloBohemio"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/estilo_bohemio" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Reglas de descarte -->
+            <TextView
+                style="@style/TextoSeccion"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/perfil_reglas_descarte" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupEvitar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEvitarAnimal"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/evitar_estampado_animal" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEvitarFluor"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/evitar_fluorescentes" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEvitarTacones"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/evitar_tacones" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEvitarAjustado"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/evitar_ajustado" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Qué fuentes usa el generador -->
+            <TextView
+                style="@style/TextoSeccion"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/preferencias_generador" />
+
+            <LinearLayout
+                style="@style/Tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_medio"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchUsarClima"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="52dp"
+                    android:text="@string/switch_usar_clima"
+                    android:textColor="@color/texto_principal"
+                    android:textSize="@dimen/texto_cuerpo" />
+
+                <View style="@style/Divisor" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchUsarAgenda"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="52dp"
+                    android:text="@string/switch_usar_agenda"
+                    android:textColor="@color/texto_principal"
+                    android:textSize="@dimen/texto_cuerpo" />
+
+                <View style="@style/Divisor" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchAprender"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="52dp"
+                    android:text="@string/switch_aprender"
+                    android:textColor="@color/texto_principal"
+                    android:textSize="@dimen/texto_cuerpo" />
+
+                <View style="@style/Divisor" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchAvisos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="52dp"
+                    android:text="@string/switch_avisos_cambio"
+                    android:textColor="@color/texto_principal"
+                    android:textSize="@dimen/texto_cuerpo" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/superficie"
+        android:elevation="8dp"
+        android:padding="@dimen/margen_pantalla">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGuardarPreferencias"
+            style="@style/BotonPrincipal"
+            android:text="@string/btn_guardar_cambios"
+            app:icon="@drawable/ic_check" />
+    </LinearLayout>
+
+</LinearLayout>

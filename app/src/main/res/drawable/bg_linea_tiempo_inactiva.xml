@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nodo inactivo de la línea de tiempo -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/superficie" />
+    <stroke android:width="4dp" android:color="@color/divisor" />
+</shape>

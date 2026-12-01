@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Registro de cuenta: datos del usuario + ciudad (para consultar el clima) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    tools:context=".RegistroActivity">
+
+    <!-- Barra superior -->
+    <LinearLayout style="@style/BarraSuperior">
+
+        <ImageView
+            android:id="@+id/btnAtras"
+            style="@style/IconoAccion"
+            android:contentDescription="@string/desc_atras"
+            android:src="@drawable/ic_atras" />
+
+        <TextView
+            style="@style/TituloBarra"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/espacio_xs"
+            android:layout_weight="1"
+            android:text="@string/registro_titulo" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/margen_pantalla">
+
+            <TextView
+                style="@style/TextoSubtitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/registro_descripcion"
+                android:textSize="@dimen/texto_cuerpo" />
+
+            <LinearLayout
+                style="@style/Tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_normal"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:text="@string/etiqueta_nombre" />
+
+                <EditText
+                    android:id="@+id/etNombre"
+                    style="@style/CampoTexto"
+                    android:drawableStart="@drawable/ic_persona"
+                    android:hint="@string/hint_nombre"
+                    android:inputType="textPersonName|textCapWords" />
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:layout_marginTop="@dimen/espacio_normal"
+                    android:text="@string/etiqueta_correo" />
+
+                <EditText
+                    android:id="@+id/etCorreo"
+                    style="@style/CampoTexto"
+                    android:drawableStart="@drawable/ic_correo"
+                    android:hint="@string/hint_correo"
+                    android:inputType="textEmailAddress" />
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:layout_marginTop="@dimen/espacio_normal"
+                    android:text="@string/etiqueta_contrasena" />
+
+                <EditText
+                    android:id="@+id/etContrasena"
+                    style="@style/CampoTexto"
+                    android:drawableStart="@drawable/ic_candado"
+                    android:hint="@string/hint_contrasena_nueva"
+                    android:inputType="textPassword" />
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:layout_marginTop="@dimen/espacio_normal"
+                    android:text="@string/etiqueta_confirmar_contrasena" />
+
+                <EditText
+                    android:id="@+id/etConfirmarContrasena"
+                    style="@style/CampoTexto"
+                    android:drawableStart="@drawable/ic_candado"
+                    android:hint="@string/hint_confirmar_contrasena"
+                    android:inputType="textPassword" />
+            </LinearLayout>
+
+            <!-- Datos para personalizar recomendaciones -->
+            <LinearLayout
+                style="@style/Tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_normal"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:text="@string/etiqueta_ciudad" />
+
+                <EditText
+                    android:id="@+id/etCiudad"
+                    style="@style/CampoTexto"
+                    android:drawableStart="@drawable/ic_ubicacion"
+                    android:hint="@string/hint_ciudad"
+                    android:inputType="textCapWords" />
+
+                <TextView
+                    style="@style/TextoSubtitulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_xs"
+                    android:text="@string/registro_ciudad_ayuda" />
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:layout_marginTop="@dimen/espacio_normal"
+                    android:text="@string/etiqueta_sensibilidad" />
+
+                <RadioGroup
+                    android:id="@+id/rgSensibilidad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_segmentos"
+                    android:checkedButton="@+id/rbNormal"
+                    android:orientation="horizontal"
+                    android:padding="4dp">
+
+                    <RadioButton
+                        android:id="@+id/rbFriolento"
+                        style="@style/Segmento"
+                        android:text="@string/sensibilidad_friolento" />
+
+                    <RadioButton
+                        android:id="@+id/rbNormal"
+                        style="@style/Segmento"
+                        android:text="@string/sensibilidad_normal" />
+
+                    <RadioButton
+                        android:id="@+id/rbCaluroso"
+                        style="@style/Segmento"
+                        android:text="@string/sensibilidad_caluroso" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtErrorRegistro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico"
+                android:text="@string/registro_error"
+                android:textColor="@color/error"
+                android:textSize="@dimen/texto_cuerpo_chico"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCrearCuenta"
+                style="@style/BotonPrincipal"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/btn_crear_cuenta" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/espacio_normal"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextoSubtitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/registro_ya_tienes_cuenta"
+                    android:textSize="@dimen/texto_cuerpo" />
+
+                <TextView
+                    android:id="@+id/txtIrLogin"
+                    style="@style/TextoEnlace"
+                    android:text="@string/registro_inicia_sesion"
+                    android:textSize="@dimen/texto_cuerpo" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

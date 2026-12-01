@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Márgenes y espacios (escala de 4dp) -->
+    <dimen name="margen_pantalla">16dp</dimen>
+    <dimen name="espacio_xs">4dp</dimen>
+    <dimen name="espacio_chico">8dp</dimen>
+    <dimen name="espacio_medio">12dp</dimen>
+    <dimen name="espacio_normal">16dp</dimen>
+    <dimen name="espacio_grande">24dp</dimen>
+    <dimen name="espacio_xl">32dp</dimen>
+
+    <!-- Componentes -->
+    <dimen name="padding_tarjeta">16dp</dimen>
+    <dimen name="alto_input">48dp</dimen>
+    <dimen name="alto_boton">52dp</dimen>
+    <dimen name="alto_barra">64dp</dimen>
+    <dimen name="alto_pill">28dp</dimen>
+    <dimen name="alto_bottom_nav">72dp</dimen>
+    <dimen name="espacio_bottom_nav">104dp</dimen>
+    <dimen name="tamano_icono">24dp</dimen>
+    <dimen name="tamano_icono_chico">18dp</dimen>
+    <dimen name="tamano_avatar">44dp</dimen>
+    <dimen name="tamano_avatar_grande">84dp</dimen>
+    <dimen name="tamano_color">40dp</dimen>
+    <dimen name="tamano_fab">56dp</dimen>
+    <dimen name="tamano_miniatura">64dp</dimen>
+
+    <!-- Radios -->
+    <dimen name="radio_chico">12dp</dimen>
+    <dimen name="radio_medio">16dp</dimen>
+    <dimen name="radio_grande">24dp</dimen>
+    <dimen name="radio_pill">100dp</dimen>
+
+    <!-- Tipografía -->
+    <dimen name="texto_titulo_xl">28sp</dimen>
+    <dimen name="texto_titulo">22sp</dimen>
+    <dimen name="texto_subtitulo">18sp</dimen>
+    <dimen name="texto_cuerpo">15sp</dimen>
+    <dimen name="texto_cuerpo_chico">13sp</dimen>
+    <dimen name="texto_etiqueta">12sp</dimen>
+    <dimen name="texto_micro">11sp</dimen>
+</resources>

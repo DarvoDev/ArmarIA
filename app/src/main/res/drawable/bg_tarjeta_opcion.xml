@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta seleccionable (alternativas de prenda) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/bg_tarjeta_seleccionada" />
+    <item android:drawable="@drawable/bg_tarjeta" />
+</selector>

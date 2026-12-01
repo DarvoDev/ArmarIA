@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una pieza dentro de un outfit (superior, capa, inferior, calzado...).
+     El botón de la esquina abre el bottom sheet "Cambiar prenda". -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_tarjeta_lila"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:background="@drawable/bg_imagen_blanca">
+
+        <ImageView
+            android:id="@+id/imgPieza"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/desc_prenda"
+            android:padding="20dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_gancho"
+            app:tint="@color/texto_deshabilitado" />
+
+        <TextView
+            android:id="@+id/txtCategoriaPieza"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:padding="6dp"
+            android:textColor="@color/texto_principal"
+            android:textSize="@dimen/texto_micro"
+            tools:text="Superior" />
+
+        <ImageView
+            android:id="@+id/btnCambiarPieza"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="4dp"
+            android:background="@drawable/bg_circulo_suave"
+            android:clickable="true"
+            android:contentDescription="@string/desc_cambiar_prenda"
+            android:focusable="true"
+            android:padding="5dp"
+            android:src="@drawable/ic_cambiar"
+            app:tint="@color/primario" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/txtNombrePieza"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:textColor="@color/texto_principal"
+        android:textSize="@dimen/texto_cuerpo_chico"
+        tools:text="Camisa popelina" />
+
+    <TextView
+        android:id="@+id/txtDetallePieza"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="4dp"
+        android:textColor="@color/texto_secundario"
+        android:textSize="@dimen/texto_micro"
+        tools:text="Blanco puro" />
+
+</LinearLayout>

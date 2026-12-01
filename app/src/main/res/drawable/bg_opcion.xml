@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta-opción: borde verde y fondo suave cuando está marcada -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/primario_suave" />
+            <stroke android:width="1.5dp" android:color="@color/primario" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/superficie" />
+            <stroke android:width="1dp" android:color="@color/divisor" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra de navegación inferior flotante (se incluye en Inicio, Guardarropa, Historial y Perfil).
+     El elemento activo se marca desde Java con setSelected(true). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottomNav"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/alto_bottom_nav"
+    android:layout_gravity="bottom"
+    android:layout_marginStart="@dimen/margen_pantalla"
+    android:layout_marginEnd="@dimen/margen_pantalla"
+    android:layout_marginBottom="@dimen/espacio_medio"
+    android:background="@drawable/bg_bottom_nav"
+    android:elevation="8dp"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp">
+
+    <LinearLayout
+        android:id="@+id/navInicio"
+        style="@style/ItemNav">
+
+        <ImageView
+            style="@style/IconoNav"
+            android:contentDescription="@string/nav_inicio"
+            android:src="@drawable/ic_inicio" />
+
+        <TextView
+            style="@style/TextoNav"
+            android:text="@string/nav_inicio" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/navGuardarropa"
+        style="@style/ItemNav">
+
+        <ImageView
+            style="@style/IconoNav"
+            android:contentDescription="@string/nav_guardarropa"
+            android:src="@drawable/ic_gancho" />
+
+        <TextView
+            style="@style/TextoNav"
+            android:text="@string/nav_guardarropa" />
+    </LinearLayout>
+
+    <!-- Botón central: agregar prenda -->
+    <LinearLayout
+        android:id="@+id/navAgregar"
+        style="@style/ItemNav">
+
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_circulo_primario"
+            android:contentDescription="@string/nav_agregar"
+            android:elevation="4dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_agregar"
+            android:translationY="-6dp"
+            app:tint="@color/blanco" />
+
+        <TextView
+            style="@style/TextoNav"
+            android:layout_marginTop="-4dp"
+            android:text="@string/nav_agregar" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/navHistorial"
+        style="@style/ItemNav">
+
+        <ImageView
+            style="@style/IconoNav"
+            android:contentDescription="@string/nav_historial"
+            android:src="@drawable/ic_historial" />
+
+        <TextView
+            style="@style/TextoNav"
+            android:text="@string/nav_historial" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/navPerfil"
+        style="@style/ItemNav">
+
+        <ImageView
+            style="@style/IconoNav"
+            android:contentDescription="@string/nav_perfil"
+            android:src="@drawable/ic_persona" />
+
+        <TextView
+            style="@style/TextoNav"
+            android:text="@string/nav_perfil" />
+    </LinearLayout>
+
+</LinearLayout>

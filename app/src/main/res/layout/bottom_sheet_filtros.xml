@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom sheet de filtros avanzados del guardarropa -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View style="@style/AsaBottomSheet" />
+
+    <!-- Encabezado -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="@dimen/margen_pantalla">
+
+        <ImageView
+            android:id="@+id/btnCerrarFiltros"
+            style="@style/IconoAccion"
+            android:contentDescription="@string/desc_cerrar"
+            android:src="@drawable/ic_cerrar" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/filtros_titulo"
+            android:textColor="@color/texto_principal"
+            android:textSize="@dimen/texto_titulo"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnRestablecer"
+            style="@style/TextoEnlace"
+            android:text="@string/btn_restablecer" />
+    </LinearLayout>
+
+    <View style="@style/Divisor" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/margen_pantalla">
+
+            <!-- Categoría -->
+            <TextView
+                style="@style/TextoSeccion"
+                android:text="@string/filtro_categoria" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFiltroCategoria"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico"
+                app:singleSelection="false">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFiltroTodas"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/categoria_todas" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFiltroSuperiores"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_superiores" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFiltroInferiores"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_inferiores" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFiltroAbrigos"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_abrigos" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFiltroCalzado"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_calzado" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFiltroAccesorios"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_accesorios" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Temporada -->
+            <TextView
+                style="@style/TextoSeccion"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/filtro_temporada" />
+
+            <RadioGroup
+                android:id="@+id/rgFiltroTemporada"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbPrimaveraVerano"
+                    style="@style/OpcionTarjeta"
+                    android:layout_marginEnd="@dimen/espacio_chico"
+                    android:drawableTop="@drawable/ic_sol"
+                    android:text="@string/temporada_primavera_verano" />
+
+                <RadioButton
+                    android:id="@+id/rbOtonoInvierno"
+                    style="@style/OpcionTarjeta"
+                    android:layout_marginEnd="@dimen/espacio_chico"
+                    android:checked="true"
+                    android:drawableTop="@drawable/ic_copo"
+                    android:text="@string/temporada_otono_invierno" />
+
+                <RadioButton
+                    android:id="@+id/rbAtemporal"
+                    style="@style/OpcionTarjeta"
+                    android:drawableTop="@drawable/ic_infinito"
+                    android:text="@string/temporada_atemporal" />
+            </RadioGroup>
+
+            <!-- Rango de temperatura (relacionado con el clima actual) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextoSeccion"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/filtro_temperatura" />
+
+                <TextView
+                    android:id="@+id/txtClimaActualFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_sol_chico"
+                    android:drawablePadding="4dp"
+                    android:drawableTint="@color/primario"
+                    android:textColor="@color/primario"
+                    android:textSize="@dimen/texto_etiqueta"
+                    android:text="@string/filtro_clima_actual_ejemplo" />
+            </LinearLayout>
+
+            <RadioGroup
+                android:id="@+id/rgFiltroTemperatura"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbFrio"
+                    style="@style/OpcionTarjeta"
+                    android:layout_marginEnd="@dimen/espacio_chico"
+                    android:minHeight="56dp"
+                    android:text="@string/temperatura_frio" />
+
+                <RadioButton
+                    android:id="@+id/rbTemplado"
+                    style="@style/OpcionTarjeta"
+                    android:layout_marginEnd="@dimen/espacio_chico"
+                    android:checked="true"
+                    android:minHeight="56dp"
+                    android:text="@string/temperatura_templado" />
+
+                <RadioButton
+                    android:id="@+id/rbCalido"
+                    style="@style/OpcionTarjeta"
+                    android:minHeight="56dp"
+                    android:text="@string/temperatura_calido" />
+            </RadioGroup>
+
+            <!-- Ocasión -->
+            <TextView
+                style="@style/TextoSeccion"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/filtro_ocasion" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFiltroOcasion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipOcasionCasual"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/ocasion_casual" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipOcasionTrabajo"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ocasion_trabajo" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipOcasionFormal"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ocasion_formal" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipOcasionDeporte"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ocasion_deporte" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipOcasionFiesta"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ocasion_fiesta" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Color principal -->
+            <TextView
+                style="@style/TextoSeccion"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:text="@string/filtro_color" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_medio"
+                android:orientation="horizontal">
+
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <View
+                        android:id="@+id/colorBlanco"
+                        style="@style/MuestraColor"
+                        android:backgroundTint="@color/prenda_blanco" />
+
+                    <TextView
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_blanco" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <View
+                        android:id="@+id/colorNegro"
+                        style="@style/MuestraColor"
+                        android:backgroundTint="@color/prenda_negro" />
+
+                    <TextView
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_negro" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <View
+                        android:id="@+id/colorMarino"
+                        style="@style/MuestraColor"
+                        android:backgroundTint="@color/prenda_marino" />
+
+                    <TextView
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_marino" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <View
+                        android:id="@+id/colorBeige"
+                        style="@style/MuestraColor"
+                        android:backgroundTint="@color/prenda_beige" />
+
+                    <TextView
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_beige" />
+                </LinearLayout>
+
+                <!-- Color seleccionado: muestra con check encima -->
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/tamano_color"
+                        android:layout_height="@dimen/tamano_color">
+
+                        <View
+                            android:id="@+id/colorSalvia"
+                            style="@style/MuestraColor"
+                            android:backgroundTint="@color/prenda_verde" />
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/desc_seleccionado"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_check"
+                            app:tint="@color/blanco" />
+                    </FrameLayout>
+
+                    <TextView
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_salvia"
+                        android:textColor="@color/primario"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <View
+                        android:id="@+id/colorGris"
+                        style="@style/MuestraColor"
+                        android:backgroundTint="@color/prenda_gris" />
+
+                    <TextView
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_gris" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Estado y frecuencia de uso -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_grande"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextoSeccion"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/filtro_uso" />
+
+                <TextView
+                    style="@style/Pill"
+                    android:drawableStart="@drawable/ic_ia_chico"
+                    android:text="@string/etiqueta_ia" />
+            </LinearLayout>
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFiltroUso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_chico">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSoloDisponibles"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/uso_solo_disponibles" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipNuncaUsadas"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/uso_nunca_usadas" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPocoUsadas"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/uso_poco_usadas" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMasUsadas"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/uso_mas_usadas" />
+            </com.google.android.material.chip.ChipGroup>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Pie fijo -->
+    <View style="@style/Divisor" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="@dimen/margen_pantalla">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLimpiarFiltros"
+            style="@style/BotonContorno"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/btn_limpiar" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAplicarFiltros"
+            style="@style/BotonPrincipal"
+            android:layout_width="0dp"
+            android:layout_marginStart="@dimen/espacio_medio"
+            android:layout_weight="2"
+            android:text="@string/btn_aplicar_filtros" />
+    </LinearLayout>
+
+</LinearLayout>

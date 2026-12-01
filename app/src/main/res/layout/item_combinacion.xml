@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prenda sugerida para combinar (Detalle de prenda) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="130dp"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="@dimen/espacio_chico"
+    android:layout_marginBottom="4dp"
+    android:background="@drawable/bg_tarjeta"
+    android:clickable="true"
+    android:elevation="1dp"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/imgCombinacion"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:background="@drawable/bg_tarjeta_lila"
+        android:contentDescription="@string/desc_prenda"
+        android:padding="24dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_gancho"
+        app:tint="@color/texto_deshabilitado" />
+
+    <TextView
+        android:id="@+id/txtCategoriaCombinacion"
+        style="@style/TextoSubtitulo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textSize="@dimen/texto_micro"
+        tools:text="Pantalón" />
+
+    <TextView
+        android:id="@+id/txtNombreCombinacion"
+        style="@style/TextoTitulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="@dimen/texto_cuerpo_chico"
+        android:textStyle="bold"
+        tools:text="Sastre marfil" />
+
+    <TextView
+        android:id="@+id/txtMatchCombinacion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/primario"
+        android:textSize="@dimen/texto_micro"
+        android:textStyle="bold"
+        tools:text="99% match" />
+
+</LinearLayout>

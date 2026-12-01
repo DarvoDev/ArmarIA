@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inicio (dashboard): clima + agenda del día y carrusel de outfits generados -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    tools:context=".MainActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Encabezado: saludo + estado de sincronización + clima -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/margen_pantalla"
+            android:paddingEnd="@dimen/margen_pantalla">
+
+            <ImageView
+                android:id="@+id/imgAvatar"
+                android:layout_width="@dimen/tamano_avatar"
+                android:layout_height="@dimen/tamano_avatar"
+                android:background="@drawable/bg_circulo_suave"
+                android:contentDescription="@string/desc_avatar"
+                android:padding="10dp"
+                android:src="@drawable/ic_persona"
+                app:tint="@color/primario" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_medio"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtSaludo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/primario"
+                    android:textSize="@dimen/texto_titulo"
+                    android:textStyle="bold"
+                    tools:text="¡Hola, Sofía!" />
+
+                <TextView
+                    android:id="@+id/txtEstadoSync"
+                    style="@style/TextoSubtitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/bg_punto_primario"
+                    android:drawablePadding="6dp"
+                    android:text="@string/inicio_sincronizado"
+                    android:textSize="@dimen/texto_etiqueta" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtClima"
+                style="@style/Pill"
+                android:layout_height="34dp"
+                android:drawableStart="@drawable/ic_sol_chico"
+                tools:text="21°C · 10%" />
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/scrollInicio"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/espacio_chico"
+                android:paddingBottom="@dimen/espacio_bottom_nav">
+
+                <!-- Aviso: cambió el clima o la agenda y el outfit actual ya no encaja -->
+                <LinearLayout
+                    android:id="@+id/layoutAvisoCambio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margen_pantalla"
+                    android:layout_marginEnd="@dimen/margen_pantalla"
+                    android:layout_marginBottom="@dimen/espacio_medio"
+                    android:background="@drawable/bg_banner_advertencia"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/espacio_medio"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <ImageView
+                        android:layout_width="@dimen/tamano_icono"
+                        android:layout_height="@dimen/tamano_icono"
+                        android:contentDescription="@string/desc_aviso"
+                        android:src="@drawable/ic_nube"
+                        app:tint="@color/advertencia" />
+
+                    <TextView
+                        android:id="@+id/txtAvisoCambio"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/espacio_medio"
+                        android:layout_weight="1"
+                        android:textColor="@color/advertencia"
+                        android:textSize="@dimen/texto_cuerpo_chico"
+                        tools:text="El pronóstico cambió: 70% de lluvia a las 14:00. Tu outfit podría no ser adecuado." />
+
+                    <TextView
+                        android:id="@+id/btnActualizarOutfit"
+                        style="@style/TextoEnlace"
+                        android:text="@string/btn_actualizar"
+                        android:textColor="@color/advertencia" />
+                </LinearLayout>
+
+                <!-- Aviso: sin conexión, se usan datos guardados en SQLite -->
+                <LinearLayout
+                    android:id="@+id/layoutAvisoSinConexion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margen_pantalla"
+                    android:layout_marginEnd="@dimen/margen_pantalla"
+                    android:layout_marginBottom="@dimen/espacio_medio"
+                    android:background="@drawable/bg_banner_error"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/espacio_medio"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="@dimen/tamano_icono"
+                        android:layout_height="@dimen/tamano_icono"
+                        android:contentDescription="@string/desc_sin_conexion"
+                        android:src="@drawable/ic_sin_conexion"
+                        app:tint="@color/error" />
+
+                    <TextView
+                        android:id="@+id/txtAvisoSinConexion"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/espacio_medio"
+                        android:layout_weight="1"
+                        android:text="@string/inicio_sin_conexion"
+                        android:textColor="@color/error"
+                        android:textSize="@dimen/texto_cuerpo_chico" />
+
+                    <TextView
+                        android:id="@+id/btnReintentarConexion"
+                        style="@style/TextoEnlace"
+                        android:text="@string/btn_reintentar"
+                        android:textColor="@color/error" />
+                </LinearLayout>
+
+                <!-- Agenda: próximo evento del día (calendario) -->
+                <LinearLayout
+                    android:id="@+id/cardAgenda"
+                    style="@style/Tarjeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margen_pantalla"
+                    android:layout_marginEnd="@dimen/margen_pantalla"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/espacio_medio">
+
+                    <ImageView
+                        style="@style/IconoCirculo"
+                        android:contentDescription="@string/desc_agenda"
+                        android:src="@drawable/ic_calendario" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/espacio_medio"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextoSobretitulo"
+                            android:text="@string/inicio_agenda_del_dia" />
+
+                        <TextView
+                            android:id="@+id/txtEventoTitulo"
+                            style="@style/TextoTitulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textStyle="bold"
+                            tools:text="11:30 · Reunión &amp; Almuerzo" />
+
+                        <TextView
+                            android:id="@+id/txtEventoDetalle"
+                            style="@style/TextoSubtitulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            tools:text="Rest. El Jardín · +2 eventos más" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtEventoCodigo"
+                        style="@style/Pill"
+                        tools:text="Smart casual" />
+                </LinearLayout>
+
+                <!-- Clima de hoy y cómo influye en la recomendación -->
+                <LinearLayout
+                    android:id="@+id/cardClima"
+                    style="@style/Tarjeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margen_pantalla"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:layout_marginEnd="@dimen/margen_pantalla"
+                    android:orientation="vertical"
+                    android:padding="@dimen/espacio_medio">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/imgClima"
+                            style="@style/IconoCirculo"
+                            android:contentDescription="@string/desc_clima"
+                            android:src="@drawable/ic_sol" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/espacio_medio"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/TextoSobretitulo"
+                                android:text="@string/inicio_clima_hoy" />
+
+                            <TextView
+                                android:id="@+id/txtClimaResumen"
+                                style="@style/TextoTitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textStyle="bold"
+                                tools:text="21°C · Soleado" />
+
+                            <TextView
+                                android:id="@+id/txtClimaDetalle"
+                                style="@style/TextoSubtitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                tools:text="Mín 12° · Máx 24° · Lluvia 10% · Viento 8 km/h" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtImpactoClima"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_medio"
+                        android:background="@drawable/bg_banner_info"
+                        android:drawableStart="@drawable/ic_ia_chico"
+                        android:drawablePadding="8dp"
+                        android:drawableTint="@color/primario"
+                        android:padding="10dp"
+                        android:textColor="@color/texto_principal"
+                        android:textSize="@dimen/texto_cuerpo_chico"
+                        tools:text="Clima templado: se priorizan capas ligeras y se descartan abrigos pesados." />
+
+                    <TextView
+                        android:id="@+id/txtClimaActualizado"
+                        style="@style/TextoSubtitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_chico"
+                        android:textSize="@dimen/texto_micro"
+                        tools:text="Actualizado hace 12 min · OpenWeatherMap" />
+                </LinearLayout>
+
+                <!-- Título del carrusel -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margen_pantalla"
+                    android:layout_marginTop="@dimen/espacio_grande"
+                    android:layout_marginEnd="@dimen/margen_pantalla"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TextoSeccion"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/inicio_outfits_sugeridos" />
+
+                    <TextView
+                        android:id="@+id/txtCantidadOutfits"
+                        style="@style/Pill"
+                        tools:text="3 propuestas" />
+                </LinearLayout>
+
+                <!-- Carrusel de outfits (RecyclerView horizontal) -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvOutfits"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:clipToPadding="false"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/margen_pantalla"
+                    android:paddingEnd="@dimen/margen_pantalla"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="3"
+                    tools:listitem="@layout/item_outfit_carrusel" />
+
+                <!-- Estado: generando outfits / sin prendas suficientes -->
+                <include
+                    android:id="@+id/estadoOutfits"
+                    layout="@layout/layout_estado" />
+
+                <!-- Indicadores del carrusel -->
+                <LinearLayout
+                    android:id="@+id/layoutIndicadores"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="20dp"
+                        android:layout_height="6dp"
+                        android:background="@drawable/bg_pill_tag"
+                        android:backgroundTint="@color/primario" />
+
+                    <View
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_punto_gris" />
+
+                    <View
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_punto_gris" />
+                </LinearLayout>
+
+                <!-- Acciones sobre el outfit visible -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margen_pantalla"
+                    android:layout_marginTop="@dimen/espacio_normal"
+                    android:layout_marginEnd="@dimen/margen_pantalla"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/btnRegenerar"
+                        android:layout_width="@dimen/alto_boton"
+                        android:layout_height="@dimen/alto_boton"
+                        android:background="@drawable/bg_circulo_gris"
+                        android:clickable="true"
+                        android:contentDescription="@string/desc_regenerar"
+                        android:focusable="true"
+                        android:padding="14dp"
+                        android:src="@drawable/ic_refrescar"
+                        app:tint="@color/primario" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnElegirOutfit"
+                        style="@style/BotonPrincipal"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="@dimen/espacio_medio"
+                        android:layout_weight="1"
+                        android:text="@string/btn_elegir_outfit"
+                        app:icon="@drawable/ic_gancho" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPersonalizar"
+                    style="@style/BotonSecundario"
+                    android:layout_marginStart="@dimen/margen_pantalla"
+                    android:layout_marginTop="@dimen/espacio_chico"
+                    android:layout_marginEnd="@dimen/margen_pantalla"
+                    android:text="@string/btn_personalizar_outfit"
+                    app:icon="@drawable/ic_cambiar" />
+
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- Navegación inferior -->
+    <include layout="@layout/layout_bottom_nav" />
+
+</FrameLayout>

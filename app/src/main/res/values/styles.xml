@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estilos reutilizables: mantienen la UI consistente entre pantallas -->
+<resources>
+
+    <!-- ===== Contenedores ===== -->
+    <style name="Tarjeta">
+        <item name="android:background">@drawable/bg_tarjeta</item>
+        <item name="android:padding">@dimen/padding_tarjeta</item>
+        <item name="android:elevation">1dp</item>
+    </style>
+
+    <style name="BarraSuperior">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/alto_barra</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:background">@color/fondo</item>
+    </style>
+
+    <!-- Icono clickeable de 48dp (atrás, cerrar, ajustes...) -->
+    <style name="IconoAccion">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="tint">@color/texto_principal</item>
+    </style>
+
+    <!-- Icono decorativo dentro de un círculo verde suave -->
+    <style name="IconoCirculo">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:padding">9dp</item>
+        <item name="android:background">@drawable/bg_circulo_suave</item>
+        <item name="tint">@color/primario</item>
+    </style>
+
+    <!-- ===== Textos ===== -->
+    <style name="TextoTituloPantalla">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/texto_titulo_xl</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/texto_principal</item>
+    </style>
+
+    <style name="TituloBarra">
+        <item name="android:textSize">@dimen/texto_titulo</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/primario</item>
+    </style>
+
+    <style name="TextoSeccion">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/texto_subtitulo</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/texto_principal</item>
+    </style>
+
+    <style name="TextoSobretitulo">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/texto_micro</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/texto_secundario</item>
+    </style>
+
+    <style name="TextoEtiqueta">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/texto_principal</item>
+    </style>
+
+    <style name="TextoTitulo">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/texto_principal</item>
+    </style>
+
+    <style name="TextoCuerpo">
+        <item name="android:textSize">@dimen/texto_cuerpo</item>
+        <item name="android:textColor">@color/texto_principal</item>
+    </style>
+
+    <style name="TextoSubtitulo">
+        <item name="android:textSize">@dimen/texto_cuerpo_chico</item>
+        <item name="android:textColor">@color/texto_secundario</item>
+    </style>
+
+    <style name="TextoEnlace">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:padding">4dp</item>
+        <item name="android:textSize">@dimen/texto_cuerpo_chico</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/primario</item>
+    </style>
+
+    <!-- Pastilla informativa (clima, contador, estado) -->
+    <style name="Pill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/alto_pill</item>
+        <item name="android:background">@drawable/bg_pill_primario</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">@dimen/texto_etiqueta</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/primario</item>
+        <item name="android:drawableTint">@color/primario</item>
+    </style>
+
+    <style name="PillCoral" parent="Pill">
+        <item name="android:background">@drawable/bg_pill_coral</item>
+        <item name="android:textColor">@color/coral</item>
+        <item name="android:drawableTint">@color/coral</item>
+    </style>
+
+    <style name="PillGris" parent="Pill">
+        <item name="android:background">@drawable/bg_pill_gris</item>
+        <item name="android:textColor">@color/texto_principal</item>
+        <item name="android:drawableTint">@color/texto_secundario</item>
+    </style>
+
+    <!-- ===== Campos ===== -->
+    <style name="CampoTexto">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/alto_input</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:drawableTint">@color/texto_secundario</item>
+        <item name="android:textSize">@dimen/texto_cuerpo</item>
+        <item name="android:textColor">@color/texto_principal</item>
+        <item name="android:textColorHint">@color/texto_secundario</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- ===== Botones ===== -->
+    <style name="BotonPrincipal" parent="Widget.Material3.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/alto_boton</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/blanco</item>
+        <item name="backgroundTint">@color/primario</item>
+        <item name="iconTint">@color/blanco</item>
+        <item name="iconGravity">textStart</item>
+        <item name="cornerRadius">@dimen/radio_pill</item>
+    </style>
+
+    <style name="BotonSecundario" parent="BotonPrincipal">
+        <item name="android:textColor">@color/primario</item>
+        <item name="android:textStyle">normal</item>
+        <item name="backgroundTint">@color/primario_suave</item>
+        <item name="iconTint">@color/primario</item>
+        <item name="strokeColor">@color/primario_tag</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="BotonContorno" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/alto_boton</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/texto_principal</item>
+        <item name="iconTint">@color/texto_principal</item>
+        <item name="iconGravity">textStart</item>
+        <item name="strokeColor">@color/divisor</item>
+        <item name="cornerRadius">@dimen/radio_pill</item>
+    </style>
+
+    <style name="BotonPeligro" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:textSize">@dimen/texto_cuerpo_chico</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/coral</item>
+        <item name="strokeColor">@color/coral_medio</item>
+        <item name="cornerRadius">@dimen/radio_chico</item>
+    </style>
+
+    <style name="BotonTexto" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/texto_secundario</item>
+        <item name="iconTint">@color/texto_secundario</item>
+    </style>
+
+    <!-- ===== Chips ===== -->
+    <!-- Chip seleccionable (filtros, categoría, ocasión...) -->
+    <style name="ChipFiltro" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_fondo</item>
+        <item name="chipStrokeColor">@color/chip_borde</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">@dimen/radio_pill</item>
+        <item name="checkedIconTint">@color/primario</item>
+        <item name="android:textColor">@color/chip_texto</item>
+        <item name="android:textSize">@dimen/texto_cuerpo_chico</item>
+    </style>
+
+    <!-- Etiqueta con botón de quitar (#Lino, #Casual...) -->
+    <style name="ChipEtiqueta" parent="Widget.Material3.Chip.Input">
+        <item name="chipBackgroundColor">@color/superficie_variante</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipCornerRadius">@dimen/radio_pill</item>
+        <item name="android:checkable">false</item>
+        <item name="android:textColor">@color/texto_principal</item>
+        <item name="android:textSize">@dimen/texto_cuerpo_chico</item>
+    </style>
+
+    <!-- Segmento (RadioButton sin círculo, ej. temporada) -->
+    <style name="Segmento">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_segmento</item>
+        <item name="android:textColor">@color/segmento_texto</item>
+        <item name="android:textSize">@dimen/texto_cuerpo_chico</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Tarjeta-opción (RadioButton con icono arriba, ej. rango de temperatura) -->
+    <style name="OpcionTarjeta">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">72dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:background">@drawable/bg_opcion</item>
+        <item name="android:drawableTint">@color/chip_texto</item>
+        <item name="android:textColor">@color/chip_texto</item>
+        <item name="android:textSize">@dimen/texto_cuerpo_chico</item>
+    </style>
+
+    <!-- Muestra circular de color -->
+    <style name="MuestraColor">
+        <item name="android:layout_width">@dimen/tamano_color</item>
+        <item name="android:layout_height">@dimen/tamano_color</item>
+        <item name="android:background">@drawable/bg_muestra_color</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="TextoMuestraColor">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textSize">@dimen/texto_micro</item>
+        <item name="android:textColor">@color/texto_secundario</item>
+    </style>
+
+    <!-- Columna (muestra + texto) para paletas de colores -->
+    <style name="ColumnaColor">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- Fila clave/valor (atributos de prenda) -->
+    <style name="FilaAtributo">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="TextoClave">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/texto_secundario</item>
+    </style>
+
+    <style name="TextoValor">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/texto_principal</item>
+    </style>
+
+    <!-- Línea divisoria fina -->
+    <style name="Divisor">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">@color/divisor</item>
+    </style>
+
+    <!-- Asa (handle) superior de los bottom sheets -->
+    <style name="AsaBottomSheet">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">4dp</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/bg_asa</item>
+    </style>
+
+    <!-- ===== Barra de navegación inferior ===== -->
+    <style name="ItemNav">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="IconoNav">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="tint">@color/nav_icono</item>
+    </style>
+
+    <style name="TextoNav">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:textSize">@dimen/texto_micro</item>
+        <item name="android:textColor">@color/nav_icono</item>
+    </style>
+
+</resources>

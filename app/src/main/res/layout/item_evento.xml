@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Evento de la agenda del día -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Tarjeta"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/espacio_medio"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="horizontal"
+    android:padding="@dimen/espacio_medio">
+
+    <!-- Horario -->
+    <LinearLayout
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtHoraInicio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/texto_principal"
+            android:textSize="@dimen/texto_cuerpo"
+            android:textStyle="bold"
+            tools:text="11:30" />
+
+        <TextView
+            android:id="@+id/txtHoraFin"
+            style="@style/TextoSubtitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/texto_etiqueta"
+            tools:text="13:00" />
+    </LinearLayout>
+
+    <!-- Barra de color según el código de vestimenta -->
+    <View
+        android:id="@+id/barraCodigo"
+        android:layout_width="4dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="@dimen/espacio_medio"
+        android:background="@drawable/bg_pill_tag"
+        android:backgroundTint="@color/primario_medio" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtTituloEvento"
+            style="@style/TextoTitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textStyle="bold"
+            tools:text="Reunión &amp; almuerzo" />
+
+        <TextView
+            android:id="@+id/txtUbicacionEvento"
+            style="@style/TextoSubtitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_ubicacion_chico"
+            android:drawablePadding="4dp"
+            android:drawableTint="@color/texto_secundario"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="Rest. El Jardín · Al aire libre" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtCodigoEvento"
+                style="@style/Pill"
+                android:layout_height="22dp"
+                android:textSize="@dimen/texto_micro"
+                tools:text="Smart casual" />
+
+            <TextView
+                android:id="@+id/txtOrigenEvento"
+                style="@style/PillGris"
+                android:layout_height="22dp"
+                android:layout_marginStart="6dp"
+                android:textSize="@dimen/texto_micro"
+                android:textStyle="normal"
+                tools:text="Calendario" />
+
+            <!-- Visible si el evento cambió de horario o fue cancelado -->
+            <TextView
+                android:id="@+id/txtCambioEvento"
+                style="@style/PillCoral"
+                android:layout_height="22dp"
+                android:layout_marginStart="6dp"
+                android:textSize="@dimen/texto_micro"
+                android:visibility="gone"
+                tools:text="Horario cambiado"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

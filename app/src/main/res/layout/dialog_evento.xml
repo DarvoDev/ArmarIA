@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Diálogo para crear / editar un evento manual de la agenda -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/espacio_grande">
+
+        <TextView
+            android:id="@+id/txtTituloDialogo"
+            style="@style/TextoSeccion"
+            android:text="@string/evento_nuevo"
+            android:textSize="@dimen/texto_titulo" />
+
+        <TextView
+            style="@style/TextoEtiqueta"
+            android:layout_marginTop="@dimen/espacio_normal"
+            android:text="@string/etiqueta_titulo_evento" />
+
+        <EditText
+            android:id="@+id/etTituloEvento"
+            style="@style/CampoTexto"
+            android:hint="@string/hint_titulo_evento"
+            android:inputType="textCapSentences" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_normal"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/espacio_chico"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:text="@string/etiqueta_hora_inicio" />
+
+                <!-- No editable: abre un TimePicker -->
+                <EditText
+                    android:id="@+id/etHoraInicio"
+                    style="@style/CampoTexto"
+                    android:cursorVisible="false"
+                    android:drawableStart="@drawable/ic_reloj"
+                    android:focusable="false"
+                    android:hint="@string/hint_hora"
+                    android:inputType="none" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextoEtiqueta"
+                    android:text="@string/etiqueta_hora_fin" />
+
+                <EditText
+                    android:id="@+id/etHoraFin"
+                    style="@style/CampoTexto"
+                    android:cursorVisible="false"
+                    android:drawableStart="@drawable/ic_reloj"
+                    android:focusable="false"
+                    android:hint="@string/hint_hora"
+                    android:inputType="none" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            style="@style/TextoEtiqueta"
+            android:layout_marginTop="@dimen/espacio_normal"
+            android:text="@string/etiqueta_ubicacion" />
+
+        <EditText
+            android:id="@+id/etUbicacionEvento"
+            style="@style/CampoTexto"
+            android:drawableStart="@drawable/ic_ubicacion"
+            android:hint="@string/hint_ubicacion"
+            android:inputType="textCapSentences" />
+
+        <TextView
+            style="@style/TextoEtiqueta"
+            android:layout_marginTop="@dimen/espacio_normal"
+            android:text="@string/etiqueta_codigo_vestimenta" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupCodigo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCodigoCasual"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/ocasion_casual" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCodigoSmart"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/estilo_smart_casual" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCodigoFormal"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ocasion_formal" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCodigoDeporte"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ocasion_deporte" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCodigoFiesta"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ocasion_fiesta" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchAireLibre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:text="@string/evento_aire_libre"
+            android:textColor="@color/texto_principal"
+            android:textSize="@dimen/texto_cuerpo" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_grande"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelarEvento"
+                style="@style/BotonContorno"
+                android:layout_width="0dp"
+                android:layout_marginEnd="@dimen/espacio_chico"
+                android:layout_weight="1"
+                android:text="@string/btn_cancelar" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGuardarEvento"
+                style="@style/BotonPrincipal"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/btn_guardar" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEliminarEvento"
+            style="@style/BotonTexto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:text="@string/btn_eliminar_evento"
+            android:textColor="@color/error"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</ScrollView>

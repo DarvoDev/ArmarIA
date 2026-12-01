@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paleta "Smart Wardrobe & AI Stylist" (ver GUIA_UI / DESIGN.md) -->
+<resources>
+    <!-- Marca -->
+    <color name="primario">#22533E</color>
+    <color name="primario_medio">#3B6B55</color>
+    <color name="primario_suave">#E8F0EC</color>
+    <color name="primario_tag">#B5E9CE</color>
+    <color name="coral">#9C4141</color>
+    <color name="coral_medio">#F28482</color>
+    <color name="coral_suave">#FDF2F0</color>
+
+    <!-- Superficies -->
+    <color name="fondo">#FAFAF9</color>
+    <color name="superficie">#FFFFFF</color>
+    <color name="superficie_variante">#F4F4F5</color>
+    <color name="superficie_lila">#F6F2F7</color>
+    <color name="divisor">#E4E4E7</color>
+    <color name="borde_suave">#F0F0F2</color>
+
+    <!-- Texto -->
+    <color name="texto_principal">#18181B</color>
+    <color name="texto_secundario">#71717A</color>
+    <color name="texto_deshabilitado">#A1A1AA</color>
+
+    <!-- Estados -->
+    <color name="error">#BA1A1A</color>
+    <color name="error_suave">#FFDAD6</color>
+    <color name="advertencia_suave">#FFF4E0</color>
+    <color name="advertencia">#8A5A00</color>
+    <color name="scrim">#4D18181B</color>
+
+    <!-- Muestras de color para prendas -->
+    <color name="prenda_blanco">#FFFFFF</color>
+    <color name="prenda_marfil">#F7F3EA</color>
+    <color name="prenda_beige">#E6DCCB</color>
+    <color name="prenda_salvia">#8FAF9C</color>
+    <color name="prenda_verde">#3B6B55</color>
+    <color name="prenda_gris">#C4CCC8</color>
+    <color name="prenda_negro">#1E1E1E</color>
+    <color name="prenda_marino">#1F2A44</color>
+    <color name="prenda_terracota">#C97B63</color>
+    <color name="prenda_celeste">#AFC8E8</color>
+
+    <color name="blanco">#FFFFFF</color>
+    <color name="negro">#000000</color>
+    <color name="transparente">#00000000</color>
+</resources>

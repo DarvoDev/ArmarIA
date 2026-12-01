@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outfit en la línea de tiempo del historial -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <!-- Nodo + línea vertical -->
+    <LinearLayout
+        android:layout_width="24dp"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/nodoTiempo"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_linea_tiempo" />
+
+        <View
+            android:layout_width="2dp"
+            android:layout_height="match_parent"
+            android:background="@color/divisor" />
+    </LinearLayout>
+
+    <!-- Tarjeta -->
+    <LinearLayout
+        android:id="@+id/cardHistorial"
+        style="@style/Tarjeta"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/espacio_medio"
+        android:layout_marginBottom="@dimen/espacio_normal"
+        android:layout_weight="1"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:orientation="vertical">
+
+        <!-- Estado + clima registrado ese día -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtEstadoOutfit"
+                style="@style/Pill"
+                android:background="@drawable/bg_pill_tag"
+                android:drawableStart="@drawable/bg_punto_primario"
+                tools:text="En uso hoy" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/txtClimaOutfit"
+                style="@style/PillGris"
+                android:drawableStart="@drawable/ic_sol_chico"
+                android:textStyle="normal"
+                tools:text="21°C Soleado" />
+        </LinearLayout>
+
+        <!-- Miniaturas de las prendas -->
+        <LinearLayout
+            android:id="@+id/layoutMiniaturas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_medio"
+            android:background="@drawable/bg_tarjeta_lila"
+            android:orientation="horizontal"
+            android:padding="6dp">
+
+            <ImageView
+                android:id="@+id/imgMiniatura1"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/tamano_miniatura"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_imagen_blanca"
+                android:contentDescription="@string/desc_prenda"
+                android:padding="14dp"
+                android:src="@drawable/ic_gancho"
+                app:tint="@color/texto_deshabilitado" />
+
+            <ImageView
+                android:id="@+id/imgMiniatura2"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/tamano_miniatura"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_imagen_blanca"
+                android:contentDescription="@string/desc_prenda"
+                android:padding="14dp"
+                android:src="@drawable/ic_gancho"
+                app:tint="@color/texto_deshabilitado" />
+
+            <ImageView
+                android:id="@+id/imgMiniatura3"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/tamano_miniatura"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_imagen_blanca"
+                android:contentDescription="@string/desc_prenda"
+                android:padding="14dp"
+                android:src="@drawable/ic_gancho"
+                app:tint="@color/texto_deshabilitado" />
+
+            <ImageView
+                android:id="@+id/imgMiniatura4"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/tamano_miniatura"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_imagen_blanca"
+                android:contentDescription="@string/desc_prenda"
+                android:padding="14dp"
+                android:src="@drawable/ic_gancho"
+                app:tint="@color/texto_deshabilitado" />
+        </LinearLayout>
+
+        <!-- Nombre + fecha -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_medio"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtNombreOutfit"
+                style="@style/TextoSeccion"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Reunión ejecutiva" />
+
+            <TextView
+                android:id="@+id/txtFechaOutfit"
+                style="@style/TextoSubtitulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="25 Nov" />
+        </LinearLayout>
+
+        <!-- Evento del calendario asociado -->
+        <TextView
+            android:id="@+id/txtEventoOutfit"
+            style="@style/TextoSubtitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:drawableStart="@drawable/ic_trabajo_chico"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/texto_secundario"
+            android:textSize="@dimen/texto_cuerpo_chico"
+            tools:text="Presentación de presupuesto trimestral" />
+
+        <!-- Nota de cambio manual (solo si el usuario modificó el outfit) -->
+        <TextView
+            android:id="@+id/txtNotaCambio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_medio"
+            android:background="@drawable/bg_banner_info"
+            android:drawableStart="@drawable/ic_editar_chico"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/primario"
+            android:padding="10dp"
+            android:textColor="@color/primario"
+            android:textSize="@dimen/texto_etiqueta"
+            tools:text="Modificado manualmente: cambiaste camisa de lino por blazer estructurado (más formal)." />
+
+        <View
+            style="@style/Divisor"
+            android:layout_marginTop="@dimen/espacio_medio" />
+
+        <!-- Acciones -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnFavoritoHistorial"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:drawableStart="@drawable/ic_favorito_borde_chico"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/coral"
+                android:focusable="true"
+                android:padding="4dp"
+                android:text="@string/historial_favorito"
+                android:textColor="@color/coral"
+                android:textSize="@dimen/texto_cuerpo_chico" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnRepetirLook"
+                style="@style/TextoEnlace"
+                android:drawableStart="@drawable/ic_refrescar_chico"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/primario"
+                android:text="@string/historial_repetir_look" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

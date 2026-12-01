@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Agenda del día: eventos (sincronizados del calendario o creados a mano) que influyen en el outfit -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fitsSystemWindows="true"
+    tools:context=".AgendaActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Barra superior -->
+        <LinearLayout style="@style/BarraSuperior">
+
+            <ImageView
+                android:id="@+id/btnAtras"
+                style="@style/IconoAccion"
+                android:contentDescription="@string/desc_atras"
+                android:src="@drawable/ic_atras" />
+
+            <TextView
+                style="@style/TituloBarra"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_xs"
+                android:layout_weight="1"
+                android:text="@string/agenda_titulo" />
+
+            <ImageView
+                android:id="@+id/btnSincronizarAgenda"
+                style="@style/IconoAccion"
+                android:contentDescription="@string/desc_sincronizar"
+                android:src="@drawable/ic_refrescar"
+                app:tint="@color/primario" />
+        </LinearLayout>
+
+        <!-- Selector de día -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
+
+            <ImageView
+                android:id="@+id/btnDiaAnterior"
+                style="@style/IconoAccion"
+                android:contentDescription="@string/desc_dia_anterior"
+                android:rotation="180"
+                android:src="@drawable/ic_chevron_derecha" />
+
+            <TextView
+                android:id="@+id/txtDiaSeleccionado"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_blanco"
+                android:clickable="true"
+                android:drawableStart="@drawable/ic_calendario_chico"
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/primario"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="@color/texto_principal"
+                android:textSize="@dimen/texto_cuerpo"
+                android:textStyle="bold"
+                tools:text="Hoy, domingo 30 de noviembre" />
+
+            <ImageView
+                android:id="@+id/btnDiaSiguiente"
+                style="@style/IconoAccion"
+                android:contentDescription="@string/desc_dia_siguiente"
+                android:src="@drawable/ic_chevron_derecha" />
+        </LinearLayout>
+
+        <!-- Origen de los datos / última sincronización -->
+        <TextView
+            android:id="@+id/txtOrigenAgenda"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/margen_pantalla"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:layout_marginEnd="@dimen/margen_pantalla"
+            android:background="@drawable/bg_banner_info"
+            android:drawableStart="@drawable/ic_info_chico"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/primario"
+            android:padding="10dp"
+            android:textColor="@color/texto_principal"
+            android:textSize="@dimen/texto_etiqueta"
+            tools:text="3 eventos sincronizados desde tu calendario hace 5 min. Si un evento cambia, tu outfit se reevalúa." />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvEventos"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/margen_pantalla"
+            android:paddingTop="@dimen/espacio_medio"
+            android:paddingEnd="@dimen/margen_pantalla"
+            android:paddingBottom="96dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="3"
+            tools:listitem="@layout/item_evento" />
+
+        <include
+            android:id="@+id/estadoAgenda"
+            layout="@layout/layout_estado" />
+
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabNuevoEvento"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/margen_pantalla"
+        android:text="@string/btn_nuevo_evento"
+        android:textAllCaps="false"
+        android:textColor="@color/blanco"
+        app:backgroundTint="@color/primario"
+        app:icon="@drawable/ic_agregar"
+        app:iconTint="@color/blanco" />
+
+</FrameLayout>

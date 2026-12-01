@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom sheet "Cambiar prenda": sustituye UNA pieza del outfit conservando las demás -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/margen_pantalla">
+
+    <View style="@style/AsaBottomSheet" />
+
+    <!-- Encabezado -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_chico"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margen_pantalla"
+        android:paddingEnd="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtTituloCambio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/texto_principal"
+                android:textSize="@dimen/texto_titulo"
+                android:textStyle="bold"
+                tools:text="Cambiar prenda inferior" />
+
+            <TextView
+                android:id="@+id/txtCantidadAlternativas"
+                style="@style/TextoSubtitulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="7 alternativas compatibles en tu armario" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/btnCerrarCambio"
+            style="@style/IconoAccion"
+            android:contentDescription="@string/desc_cerrar"
+            android:src="@drawable/ic_cerrar" />
+    </LinearLayout>
+
+    <!-- Piezas que se conservan -->
+    <TextView
+        android:id="@+id/txtPiezasConservadas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margen_pantalla"
+        android:layout_marginTop="@dimen/espacio_medio"
+        android:layout_marginEnd="@dimen/margen_pantalla"
+        android:background="@drawable/bg_banner_info"
+        android:drawableStart="@drawable/ic_check_chico"
+        android:drawablePadding="8dp"
+        android:drawableTint="@color/primario"
+        android:padding="10dp"
+        android:textColor="@color/texto_principal"
+        android:textSize="@dimen/texto_etiqueta"
+        tools:text="Se conservan: Camisa popelina, Cardigan punto fino y Loafers cuero." />
+
+    <!-- Criterios para buscar la alternativa -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_medio"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/margen_pantalla"
+        android:paddingEnd="@dimen/margen_pantalla"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupCriterio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMismoEstilo"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/criterio_mismo_estilo" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMasFresco"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/criterio_mas_fresco" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMasAbrigado"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/criterio_mas_abrigado" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTonosNeutros"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/criterio_tonos_neutros" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMasFormal"
+                style="@style/ChipFiltro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/criterio_mas_formal" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <!-- Alternativas disponibles en el guardarropa -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvAlternativas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_medio"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margen_pantalla"
+        android:paddingEnd="@dimen/margen_pantalla"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:itemCount="3"
+        tools:listitem="@layout/item_prenda_alternativa" />
+
+    <!-- Sin alternativas compatibles -->
+    <TextView
+        android:id="@+id/txtSinAlternativas"
+        style="@style/TextoSubtitulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/margen_pantalla"
+        android:gravity="center"
+        android:text="@string/cambio_sin_alternativas"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnConservarCambio"
+        style="@style/BotonPrincipal"
+        android:layout_marginStart="@dimen/margen_pantalla"
+        android:layout_marginTop="@dimen/espacio_normal"
+        android:layout_marginEnd="@dimen/margen_pantalla"
+        android:text="@string/btn_conservar_cambio"
+        app:icon="@drawable/ic_check" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCancelarCambio"
+        style="@style/BotonSecundario"
+        android:layout_marginStart="@dimen/margen_pantalla"
+        android:layout_marginTop="@dimen/espacio_chico"
+        android:layout_marginEnd="@dimen/margen_pantalla"
+        android:text="@string/btn_cancelar_cambio"
+        app:backgroundTint="@color/superficie_lila"
+        app:strokeWidth="0dp" />
+
+</LinearLayout>

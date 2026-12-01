@@ -1,0 +1,566 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Perfil y ajustes: datos de la cuenta, preferencias de estilo, lo aprendido de las decisiones
+     del usuario y conexión con servicios externos (clima y calendario). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fitsSystemWindows="true"
+    tools:context=".PerfilActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Barra superior -->
+        <LinearLayout
+            style="@style/BarraSuperior"
+            android:paddingStart="@dimen/margen_pantalla">
+
+            <TextView
+                style="@style/TituloBarra"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/perfil_titulo" />
+
+            <ImageView
+                android:id="@+id/btnAjustes"
+                style="@style/IconoAccion"
+                android:contentDescription="@string/desc_ajustes"
+                android:src="@drawable/ic_ajustes"
+                app:tint="@color/texto_secundario" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/margen_pantalla"
+                android:paddingTop="@dimen/espacio_chico"
+                android:paddingEnd="@dimen/margen_pantalla"
+                android:paddingBottom="@dimen/espacio_bottom_nav">
+
+                <!-- Tarjeta de usuario -->
+                <LinearLayout
+                    style="@style/Tarjeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/imgAvatarPerfil"
+                            android:layout_width="@dimen/tamano_avatar_grande"
+                            android:layout_height="@dimen/tamano_avatar_grande"
+                            android:background="@drawable/bg_circulo_suave"
+                            android:contentDescription="@string/desc_avatar"
+                            android:padding="20dp"
+                            android:src="@drawable/ic_persona"
+                            app:tint="@color/primario" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/espacio_normal"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/txtNombreUsuario"
+                                style="@style/TextoSeccion"
+                                android:textSize="@dimen/texto_titulo"
+                                android:textStyle="normal"
+                                tools:text="Sofía Morales" />
+
+                            <TextView
+                                android:id="@+id/txtCorreoUsuario"
+                                style="@style/TextoSubtitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="@dimen/texto_cuerpo"
+                                tools:text="sofia.morales@correo.com" />
+
+                            <TextView
+                                android:id="@+id/txtCiudadUsuario"
+                                style="@style/Pill"
+                                android:layout_marginTop="6dp"
+                                android:background="@drawable/bg_pill_tag"
+                                android:drawableStart="@drawable/ic_ubicacion_chico"
+                                tools:text="Puebla, MX" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        style="@style/Divisor"
+                        android:layout_marginTop="@dimen/espacio_normal" />
+
+                    <!-- Estadísticas -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_medio"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/txtStatPrendas"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/primario"
+                                android:textSize="@dimen/texto_titulo"
+                                tools:text="48" />
+
+                            <TextView
+                                style="@style/TextoSubtitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/perfil_stat_prendas" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/divisor" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/txtStatOutfits"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/primario"
+                                android:textSize="@dimen/texto_titulo"
+                                tools:text="64" />
+
+                            <TextView
+                                style="@style/TextoSubtitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/perfil_stat_outfits" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/divisor" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/txtStatRotacion"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/primario"
+                                android:textSize="@dimen/texto_titulo"
+                                tools:text="92%" />
+
+                            <TextView
+                                style="@style/TextoSubtitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/perfil_stat_rotacion" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Preferencias de estilo -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_grande"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TextoSeccion"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/perfil_preferencias" />
+
+                    <TextView
+                        android:id="@+id/btnEditarPreferencias"
+                        style="@style/TextoEnlace"
+                        android:text="@string/btn_editar" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Tarjeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextoSubtitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/perfil_colores_favoritos" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutColoresFavoritos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_medio"
+                        android:orientation="horizontal">
+
+                        <LinearLayout style="@style/ColumnaColor">
+
+                            <View
+                                style="@style/MuestraColor"
+                                android:backgroundTint="@color/prenda_verde" />
+
+                            <TextView
+                                style="@style/TextoMuestraColor"
+                                android:text="@string/color_salvia" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/ColumnaColor">
+
+                            <View
+                                style="@style/MuestraColor"
+                                android:backgroundTint="@color/prenda_beige" />
+
+                            <TextView
+                                style="@style/TextoMuestraColor"
+                                android:text="@string/color_beige" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/ColumnaColor">
+
+                            <View
+                                style="@style/MuestraColor"
+                                android:backgroundTint="@color/prenda_terracota" />
+
+                            <TextView
+                                style="@style/TextoMuestraColor"
+                                android:text="@string/color_terracota" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/ColumnaColor">
+
+                            <View
+                                style="@style/MuestraColor"
+                                android:backgroundTint="@color/prenda_blanco" />
+
+                            <TextView
+                                style="@style/TextoMuestraColor"
+                                android:text="@string/color_blanco" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        style="@style/Divisor"
+                        android:layout_marginTop="@dimen/espacio_normal"
+                        android:layout_marginBottom="@dimen/espacio_medio" />
+
+                    <TextView
+                        style="@style/TextoSubtitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/perfil_estilos_preferidos" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupEstilosPerfil"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_xs">
+
+                        <com.google.android.material.chip.Chip
+                            style="@style/ChipFiltro"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="false"
+                            app:chipBackgroundColor="@color/primario_tag"
+                            app:chipStrokeWidth="0dp"
+                            tools:text="Smart casual" />
+
+                        <com.google.android.material.chip.Chip
+                            style="@style/ChipFiltro"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="false"
+                            app:chipBackgroundColor="@color/primario_tag"
+                            app:chipStrokeWidth="0dp"
+                            tools:text="Minimalista" />
+                    </com.google.android.material.chip.ChipGroup>
+
+                    <View
+                        style="@style/Divisor"
+                        android:layout_marginTop="@dimen/espacio_medio"
+                        android:layout_marginBottom="@dimen/espacio_medio" />
+
+                    <TextView
+                        style="@style/TextoSubtitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/perfil_reglas_descarte" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupEvitarPerfil"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_xs">
+
+                        <com.google.android.material.chip.Chip
+                            style="@style/ChipFiltro"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="false"
+                            android:textColor="@color/coral"
+                            app:chipBackgroundColor="@color/error_suave"
+                            app:chipIcon="@drawable/ic_prohibido_chico"
+                            app:chipIconTint="@color/coral"
+                            app:chipIconVisible="true"
+                            app:chipStrokeWidth="0dp"
+                            tools:text="Evitar estampado animal" />
+                    </com.google.android.material.chip.ChipGroup>
+                </LinearLayout>
+
+                <!-- Aprendido de las decisiones del usuario -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_grande"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TextoSeccion"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/perfil_aprendizaje" />
+
+                    <TextView
+                        style="@style/Pill"
+                        android:drawableStart="@drawable/ic_ia_chico"
+                        android:text="@string/etiqueta_ia" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Tarjeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/txtAprendizaje1"
+                        style="@style/TextoCuerpo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawableStart="@drawable/ic_cambiar_chico"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/primario"
+                        tools:text="Cambias seguido las camisas estampadas (5 veces este mes)." />
+
+                    <TextView
+                        android:id="@+id/txtAprendizaje2"
+                        style="@style/TextoCuerpo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_medio"
+                        android:drawableStart="@drawable/ic_paleta_chico"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/primario"
+                        tools:text="Prefieres tonos neutros y verdes en días laborales." />
+
+                    <TextView
+                        android:id="@+id/txtAprendizaje3"
+                        style="@style/TextoCuerpo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_medio"
+                        android:drawableStart="@drawable/ic_cerrar_chico"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/coral"
+                        tools:text="Descartaste 3 outfits con sandalias: se recomendarán menos." />
+
+                    <TextView
+                        android:id="@+id/btnReiniciarAprendizaje"
+                        style="@style/TextoEnlace"
+                        android:layout_marginTop="@dimen/espacio_medio"
+                        android:text="@string/btn_reiniciar_aprendizaje"
+                        android:textColor="@color/texto_secundario" />
+                </LinearLayout>
+
+                <!-- Servicios externos -->
+                <TextView
+                    style="@style/TextoSeccion"
+                    android:layout_marginTop="@dimen/espacio_grande"
+                    android:text="@string/perfil_conexiones" />
+
+                <!-- Calendario -->
+                <LinearLayout
+                    style="@style/Tarjeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_imagen"
+                        android:contentDescription="@string/desc_agenda"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_calendario"
+                        app:tint="@color/primario" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/espacio_medio"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextoTitulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/servicio_calendario" />
+
+                        <TextView
+                            android:id="@+id/txtEstadoCalendario"
+                            style="@style/TextoSubtitulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:drawableStart="@drawable/bg_punto_primario"
+                            android:drawablePadding="6dp"
+                            android:textSize="@dimen/texto_etiqueta"
+                            tools:text="Sincronizado · próxima lectura en 15 min" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendario"
+                        style="@style/BotonPeligro"
+                        android:text="@string/btn_desincronizar" />
+                </LinearLayout>
+
+                <!-- Clima -->
+                <LinearLayout
+                    style="@style/Tarjeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_imagen"
+                        android:contentDescription="@string/desc_clima"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_sol"
+                        app:tint="@color/primario" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/espacio_medio"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextoTitulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/servicio_clima" />
+
+                        <TextView
+                            android:id="@+id/txtEstadoClima"
+                            style="@style/TextoSubtitulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:drawableStart="@drawable/bg_punto_primario"
+                            android:drawablePadding="6dp"
+                            android:textSize="@dimen/texto_etiqueta"
+                            tools:text="Conectado · Puebla, MX (actualización horaria)" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnClima"
+                        style="@style/BotonPeligro"
+                        android:text="@string/btn_desincronizar" />
+                </LinearLayout>
+
+                <!-- Sincronización manual -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSincronizarAhora"
+                    style="@style/BotonSecundario"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:text="@string/btn_sincronizar_ahora"
+                    app:icon="@drawable/ic_refrescar" />
+
+                <TextView
+                    android:id="@+id/txtUltimaSincronizacion"
+                    style="@style/TextoSubtitulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_xs"
+                    android:gravity="center"
+                    android:textSize="@dimen/texto_etiqueta"
+                    tools:text="Última sincronización: hoy 08:15" />
+
+                <!-- Cerrar sesión -->
+                <TextView
+                    android:id="@+id/btnCerrarSesion"
+                    style="@style/TextoEnlace"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/espacio_grande"
+                    android:drawableStart="@drawable/ic_cerrar_sesion_chico"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/coral"
+                    android:padding="8dp"
+                    android:text="@string/btn_cerrar_sesion"
+                    android:textColor="@color/coral"
+                    android:textSize="@dimen/texto_cuerpo" />
+
+                <TextView
+                    style="@style/TextoSubtitulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_chico"
+                    android:gravity="center"
+                    android:text="@string/perfil_version"
+                    android:textColor="@color/texto_deshabilitado"
+                    android:textSize="@dimen/texto_etiqueta" />
+
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+    <include layout="@layout/layout_bottom_nav" />
+
+</FrameLayout>

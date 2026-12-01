@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catálogo del guardarropa digital: búsqueda, filtros rápidos y cuadrícula de prendas -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fitsSystemWindows="true"
+    tools:context=".GuardarropaActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include layout="@layout/layout_header" />
+
+        <!-- Título + contador -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/margen_pantalla"
+            android:paddingTop="@dimen/espacio_chico"
+            android:paddingEnd="@dimen/margen_pantalla">
+
+            <TextView
+                style="@style/TextoTituloPantalla"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/guardarropa_titulo" />
+
+            <TextView
+                android:id="@+id/txtTotalPrendas"
+                style="@style/Pill"
+                android:background="@drawable/bg_pill_tag"
+                android:drawableStart="@drawable/bg_punto_primario"
+                tools:text="48 prendas registradas" />
+        </LinearLayout>
+
+        <!-- Buscador + botón de filtros avanzados -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_normal"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/margen_pantalla"
+            android:paddingEnd="@dimen/margen_pantalla">
+
+            <EditText
+                android:id="@+id/etBuscar"
+                style="@style/CampoTexto"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:drawableStart="@drawable/ic_buscar"
+                android:hint="@string/hint_buscar_prenda"
+                android:imeOptions="actionSearch"
+                android:inputType="text" />
+
+            <ImageView
+                android:id="@+id/btnFiltros"
+                android:layout_width="@dimen/alto_input"
+                android:layout_height="@dimen/alto_input"
+                android:layout_marginStart="@dimen/espacio_chico"
+                android:background="@drawable/bg_tarjeta"
+                android:clickable="true"
+                android:contentDescription="@string/desc_filtros"
+                android:elevation="1dp"
+                android:focusable="true"
+                android:padding="12dp"
+                android:src="@drawable/ic_filtros"
+                app:tint="@color/texto_principal" />
+        </LinearLayout>
+
+        <!-- Filtros rápidos por categoría -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/margen_pantalla"
+            android:paddingEnd="@dimen/margen_pantalla"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCategorias"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTodas"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/categoria_todas" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSuperiores"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_superiores" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipInferiores"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_inferiores" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAbrigos"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_abrigos" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCalzado"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_calzado" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAccesorios"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_accesorios" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFavoritas"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categoria_favoritas" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <!-- Cuadrícula de prendas (2 columnas) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvPrendas"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingStart="12dp"
+            android:paddingTop="@dimen/espacio_chico"
+            android:paddingEnd="12dp"
+            android:paddingBottom="@dimen/espacio_bottom_nav"
+            app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+            app:spanCount="2"
+            tools:itemCount="6"
+            tools:listitem="@layout/item_prenda" />
+
+        <!-- Estado vacío / cargando (sin prendas o sin resultados de búsqueda) -->
+        <include
+            android:id="@+id/estadoGuardarropa"
+            layout="@layout/layout_estado" />
+
+    </LinearLayout>
+
+    <include layout="@layout/layout_bottom_nav" />
+
+</FrameLayout>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un cambio registrado sobre un outfit (generación, sustitución, actualización por clima/agenda) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <!-- Nodo + línea -->
+    <LinearLayout
+        android:layout_width="20dp"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/nodoCambio"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_linea_tiempo" />
+
+        <View
+            android:layout_width="2dp"
+            android:layout_height="match_parent"
+            android:background="@color/divisor" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/espacio_medio"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/espacio_grande">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtTipoCambio"
+                style="@style/Pill"
+                android:layout_height="22dp"
+                android:textSize="@dimen/texto_micro"
+                tools:text="Sustitución" />
+
+            <TextView
+                android:id="@+id/txtFechaCambio"
+                style="@style/TextoSubtitulo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/espacio_chico"
+                android:layout_weight="1"
+                android:textSize="@dimen/texto_etiqueta"
+                tools:text="25 Nov · 08:42" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtDescripcionCambio"
+            style="@style/TextoCuerpo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            tools:text="Cambiaste la prenda superior para un look más formal." />
+
+        <!-- Antes → Después -->
+        <LinearLayout
+            android:id="@+id/layoutAntesDespues"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtAntes"
+                style="@style/PillCoral"
+                android:layout_height="24dp"
+                android:textStyle="normal"
+                tools:text="Camisa lino" />
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/desc_cambio_a"
+                android:src="@drawable/ic_flecha_derecha_chico" />
+
+            <TextView
+                android:id="@+id/txtDespues"
+                style="@style/Pill"
+                android:layout_height="24dp"
+                android:textStyle="normal"
+                tools:text="Blazer estructurado" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,43 @@
+<resources>
+    <!-- Tema base: Material 3 claro, sin ActionBar (cada pantalla dibuja su barra) -->
+    <style name="Base.Theme.ArmarioInteligente" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primario</item>
+        <item name="colorOnPrimary">@color/blanco</item>
+        <item name="colorPrimaryContainer">@color/primario_suave</item>
+        <item name="colorOnPrimaryContainer">@color/primario</item>
+        <item name="colorSecondary">@color/coral</item>
+        <item name="colorOnSecondary">@color/blanco</item>
+        <item name="colorSecondaryContainer">@color/coral_suave</item>
+        <item name="colorControlActivated">@color/primario</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorSurface">@color/superficie</item>
+        <item name="colorOnSurface">@color/texto_principal</item>
+        <item name="android:colorBackground">@color/fondo</item>
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:textColorPrimary">@color/texto_principal</item>
+        <item name="android:textColorSecondary">@color/texto_secundario</item>
+        <item name="android:statusBarColor">@color/fondo</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="bottomSheetDialogTheme">@style/Tema.BottomSheet</item>
+    </style>
+
+    <style name="Theme.ArmarioInteligente" parent="Base.Theme.ArmarioInteligente" />
+
+    <!-- Bottom sheets con esquinas superiores redondeadas -->
+    <style name="Tema.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Estilo.BottomSheet</item>
+    </style>
+
+    <style name="Estilo.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/superficie</item>
+        <item name="shapeAppearance">@style/Forma.BottomSheet</item>
+    </style>
+
+    <style name="Forma.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+</resources>

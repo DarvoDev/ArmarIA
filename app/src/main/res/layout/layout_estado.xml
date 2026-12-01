@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estado genérico de carga / vacío / error. Se incluye en las pantallas con listas o datos remotos.
+     Desde Java se muestra el ProgressBar (cargando) o el icono + textos + botón (vacío / error). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layoutEstado"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/espacio_grande"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <ProgressBar
+        android:id="@+id/progressEstado"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:indeterminateTint="@color/primario"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/imgEstado"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:background="@drawable/bg_circulo_suave"
+        android:contentDescription="@string/desc_estado"
+        android:padding="18dp"
+        android:src="@drawable/ic_gancho"
+        app:tint="@color/primario" />
+
+    <TextView
+        android:id="@+id/txtEstadoTitulo"
+        style="@style/TextoSeccion"
+        android:layout_marginTop="@dimen/espacio_normal"
+        android:gravity="center"
+        android:text="@string/estado_vacio_titulo" />
+
+    <TextView
+        android:id="@+id/txtEstadoMensaje"
+        style="@style/TextoSubtitulo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_xs"
+        android:gravity="center"
+        android:text="@string/estado_vacio_mensaje" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnEstadoAccion"
+        style="@style/BotonSecundario"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="@dimen/espacio_normal"
+        android:paddingStart="@dimen/espacio_grande"
+        android:paddingEnd="@dimen/espacio_grande"
+        android:text="@string/btn_reintentar"
+        app:icon="@drawable/ic_refrescar" />
+
+</LinearLayout>

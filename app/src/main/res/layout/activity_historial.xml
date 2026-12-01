@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Historial de outfits: línea de tiempo con los outfits usados/generados y sus cambios -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fitsSystemWindows="true"
+    tools:context=".HistorialActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include layout="@layout/layout_header" />
+
+        <TextView
+            style="@style/TextoTituloPantalla"
+            android:layout_marginStart="@dimen/margen_pantalla"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:text="@string/historial_titulo"
+            android:textSize="@dimen/texto_titulo" />
+
+        <!-- Pestañas de filtro -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/margen_pantalla"
+            android:paddingEnd="@dimen/margen_pantalla"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupHistorial"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRecientes"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/historial_recientes" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFavoritos"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/historial_favoritos" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipModificados"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/historial_modificados" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipGeneradosIa"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/historial_generados_ia" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDescartados"
+                    style="@style/ChipFiltro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/historial_descartados" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <!-- Mes + total -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/margen_pantalla"
+            android:paddingEnd="@dimen/margen_pantalla">
+
+            <TextView
+                android:id="@+id/btnSeleccionarMes"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_pill_blanco"
+                android:clickable="true"
+                android:drawableStart="@drawable/ic_calendario_chico"
+                android:drawableEnd="@drawable/ic_expandir_chico"
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/texto_principal"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="@color/texto_principal"
+                android:textSize="@dimen/texto_cuerpo_chico"
+                tools:text="Noviembre 2026" />
+
+            <TextView
+                android:id="@+id/txtTotalHistorial"
+                style="@style/TextoSubtitulo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                tools:text="18 combinaciones registradas" />
+        </LinearLayout>
+
+        <!-- Línea de tiempo -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHistorial"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/margen_pantalla"
+            android:paddingTop="@dimen/espacio_medio"
+            android:paddingEnd="@dimen/margen_pantalla"
+            android:paddingBottom="@dimen/espacio_bottom_nav"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="3"
+            tools:listitem="@layout/item_historial_outfit" />
+
+        <include
+            android:id="@+id/estadoHistorial"
+            layout="@layout/layout_estado" />
+
+    </LinearLayout>
+
+    <include layout="@layout/layout_bottom_nav" />
+
+</FrameLayout>

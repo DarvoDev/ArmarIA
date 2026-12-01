@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Armario Inteligente</string>
+
+    <!-- ===== Navegación inferior ===== -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_guardarropa">Guardarropa</string>
+    <string name="nav_agregar">Agregar</string>
+    <string name="nav_historial">Historial</string>
+    <string name="nav_perfil">Perfil</string>
+
+    <!-- ===== Splash ===== -->
+    <string name="splash_lema">Tu estilo diario, potenciado por IA</string>
+    <string name="splash_cargando">Sincronizando clima y agenda…</string>
+
+    <!-- ===== Login ===== -->
+    <string name="login_ejemplo_match" formatted="false">98% match con tu día</string>
+    <string name="login_ejemplo_contexto">Reunión 11:00 + clima templado</string>
+    <string name="login_ejemplo_clima">21°C</string>
+    <string name="login_titulo_1">Tu estilo diario,</string>
+    <string name="login_titulo_2">potenciado por IA</string>
+    <string name="login_descripcion">Digitaliza tu guardarropa, combina prendas según el clima y tu agenda, y viste siempre impecable.</string>
+    <string name="login_error">Correo o contraseña incorrectos.</string>
+    <string name="login_sin_cuenta">¿No tienes cuenta?</string>
+    <string name="login_registrate">Regístrate</string>
+    <string name="login_terminos">Al continuar, aceptas los Términos de servicio y la Política de privacidad.</string>
+    <string name="btn_iniciar_sesion">Iniciar sesión</string>
+
+    <!-- ===== Registro ===== -->
+    <string name="registro_titulo">Crear cuenta</string>
+    <string name="registro_descripcion">Tu guardarropa, outfits e historial quedarán asociados a esta cuenta.</string>
+    <string name="registro_ciudad_ayuda">Se usa para consultar el clima del día y adaptar tus outfits.</string>
+    <string name="registro_error">Revisa los datos: las contraseñas no coinciden o el correo ya está registrado.</string>
+    <string name="registro_ya_tienes_cuenta">¿Ya tienes cuenta?</string>
+    <string name="registro_inicia_sesion">Inicia sesión</string>
+    <string name="btn_crear_cuenta">Crear cuenta</string>
+
+    <!-- ===== Campos de formulario ===== -->
+    <string name="etiqueta_nombre">Nombre</string>
+    <string name="etiqueta_correo">Correo electrónico</string>
+    <string name="etiqueta_contrasena">Contraseña</string>
+    <string name="etiqueta_confirmar_contrasena">Confirmar contraseña</string>
+    <string name="etiqueta_ciudad">Ciudad</string>
+    <string name="etiqueta_sensibilidad">Sensibilidad a la temperatura</string>
+    <string name="hint_nombre">Tu nombre completo</string>
+    <string name="hint_correo">ejemplo@correo.com</string>
+    <string name="hint_contrasena">Tu contraseña</string>
+    <string name="hint_contrasena_nueva">Mínimo 6 caracteres</string>
+    <string name="hint_confirmar_contrasena">Repite la contraseña</string>
+    <string name="hint_ciudad">Ej. Puebla, MX</string>
+    <string name="sensibilidad_friolento">Friolento</string>
+    <string name="sensibilidad_normal">Normal</string>
+    <string name="sensibilidad_caluroso">Caluroso</string>
+
+    <!-- ===== Inicio ===== -->
+    <string name="inicio_sincronizado">Calendario y clima sincronizados</string>
+    <string name="inicio_sin_conexion">Sin conexión. Mostrando el último clima y agenda guardados.</string>
+    <string name="inicio_agenda_del_dia">Agenda del día</string>
+    <string name="inicio_clima_hoy">Clima de hoy</string>
+    <string name="inicio_outfits_sugeridos">Outfits sugeridos</string>
+    <string name="btn_actualizar">Actualizar</string>
+    <string name="btn_reintentar">Reintentar</string>
+    <string name="btn_elegir_outfit">Elegir este outfit para hoy</string>
+    <string name="btn_personalizar_outfit">Personalizar o cambiar una prenda</string>
+
+    <!-- ===== Estados genéricos ===== -->
+    <string name="estado_vacio_titulo">Aún no hay nada por aquí</string>
+    <string name="estado_vacio_mensaje">Agrega prendas a tu guardarropa para empezar a generar outfits.</string>
+
+    <!-- ===== Guardarropa ===== -->
+    <string name="guardarropa_titulo">Mi Armario</string>
+    <string name="hint_buscar_prenda">Buscar camisa, color, tejido…</string>
+    <string name="categoria_todas">Todas</string>
+    <string name="categoria_superiores">Partes de arriba</string>
+    <string name="categoria_inferiores">Partes de abajo</string>
+    <string name="categoria_abrigos">Abrigos y chaquetas</string>
+    <string name="categoria_calzado">Calzado</string>
+    <string name="categoria_accesorios">Accesorios</string>
+    <string name="categoria_favoritas">Favoritas</string>
+
+    <!-- ===== Filtros ===== -->
+    <string name="filtros_titulo">Filtros</string>
+    <string name="btn_restablecer">Restablecer</string>
+    <string name="filtro_categoria">Categoría</string>
+    <string name="filtro_temporada">Temporada</string>
+    <string name="filtro_temperatura">Rango de temperatura</string>
+    <string name="filtro_clima_actual_ejemplo">Clima actual: 18°C</string>
+    <string name="filtro_ocasion">Ocasión / código de vestimenta</string>
+    <string name="filtro_color">Color principal</string>
+    <string name="filtro_uso">Disponibilidad y uso</string>
+    <string name="temporada_primavera_verano">Primavera-Verano</string>
+    <string name="temporada_otono_invierno">Otoño-Invierno</string>
+    <string name="temporada_atemporal">Atemporal</string>
+    <string name="temperatura_frio">Frío\n&lt;15°C</string>
+    <string name="temperatura_templado">Templado\n15–22°C</string>
+    <string name="temperatura_calido">Cálido\n&gt;22°C</string>
+    <string name="uso_solo_disponibles">Solo disponibles</string>
+    <string name="uso_nunca_usadas">Nunca usadas</string>
+    <string name="uso_poco_usadas">Poco usadas</string>
+    <string name="uso_mas_usadas">Más usadas</string>
+    <string name="etiqueta_ia">IA</string>
+    <string name="btn_limpiar">Limpiar</string>
+    <string name="btn_aplicar_filtros">Aplicar filtros</string>
+
+    <!-- ===== Ocasiones y estilos ===== -->
+    <string name="ocasion_casual">Casual</string>
+    <string name="ocasion_trabajo">Oficina / Trabajo</string>
+    <string name="ocasion_formal">Formal</string>
+    <string name="ocasion_deporte">Deporte</string>
+    <string name="ocasion_fiesta">Fiesta / Evento</string>
+    <string name="estilo_smart_casual">Smart casual</string>
+    <string name="estilo_minimalista">Minimalista</string>
+    <string name="estilo_sastreria">Sastrería</string>
+    <string name="estilo_urbano">Urbano</string>
+    <string name="estilo_deportivo">Deportivo</string>
+    <string name="estilo_bohemio">Bohemio</string>
+
+    <!-- ===== Colores ===== -->
+    <string name="color_blanco">Blanco</string>
+    <string name="color_negro">Negro</string>
+    <string name="color_marino">Marino</string>
+    <string name="color_beige">Beige</string>
+    <string name="color_salvia">Salvia</string>
+    <string name="color_gris">Gris</string>
+    <string name="color_marfil">Marfil</string>
+    <string name="color_terracota">Terracota</string>
+    <string name="color_otro">Otro</string>
+
+    <!-- ===== Agregar prenda ===== -->
+    <string name="agregar_titulo">Añadir nueva prenda</string>
+    <string name="paso_captura">1. Captura</string>
+    <string name="paso_edicion">2. Edición</string>
+    <string name="paso_confirmacion">3. Confirmación</string>
+    <string name="paso_completado">Completado</string>
+    <string name="paso_en_progreso">EN PROGRESO</string>
+    <string name="paso_siguiente">Siguiente</string>
+    <string name="agregar_procesamiento_ia">Procesamiento IA</string>
+    <string name="agregar_original">ORIGINAL</string>
+    <string name="agregar_fondo_removido">Fondo removido</string>
+    <string name="agregar_fondo_detalle">Automático · detección de prenda</string>
+    <string name="agregar_procesando">Eliminando fondo…</string>
+    <string name="agregar_sugerido_ia">Sugerido por IA · puedes corregirlo</string>
+    <string name="agregar_sugerencia_ia">Sugerencia IA</string>
+    <string name="agregar_apta_lluvia">Apta para lluvia</string>
+    <string name="btn_ajustar">Ajustar</string>
+    <string name="btn_tomar_foto">Tomar foto</string>
+    <string name="btn_galeria">Galería</string>
+    <string name="btn_agregar_tag">+ Añadir tag</string>
+    <string name="btn_guardar_prenda">Guardar en mi armario</string>
+    <string name="etiqueta_nombre_prenda">Nombre de la prenda</string>
+    <string name="etiqueta_marca_material">Marca y material</string>
+    <string name="etiqueta_categoria">Categoría detectada</string>
+    <string name="etiqueta_color">Color dominante</string>
+    <string name="etiqueta_temporada">Temporada recomendada</string>
+    <string name="etiqueta_nivel_abrigo">Nivel de abrigo</string>
+    <string name="etiqueta_ocasion">Ocasión</string>
+    <string name="etiqueta_tags">Etiquetas inteligentes</string>
+    <string name="hint_nombre_prenda">Ej. Camisa de lino blanca</string>
+    <string name="hint_marca">Marca</string>
+    <string name="hint_material">Material</string>
+    <string name="tipo_camisa">Camisa / Blusa</string>
+    <string name="tipo_sweater">Sweater / Top</string>
+    <string name="tipo_pantalon">Pantalón</string>
+    <string name="tipo_falda_vestido">Falda / Vestido</string>
+    <string name="tipo_abrigo">Abrigo / Chaqueta</string>
+    <string name="tipo_calzado">Calzado</string>
+    <string name="tipo_accesorio">Accesorio</string>
+    <string name="temporada_primavera">Primavera</string>
+    <string name="temporada_verano">Verano</string>
+    <string name="temporada_otono">Otoño</string>
+    <string name="temporada_invierno">Invierno</string>
+    <string name="temporada_todo_anio">Todo el año</string>
+    <string name="abrigo_ligero">Ligero</string>
+    <string name="abrigo_medio">Medio</string>
+    <string name="abrigo_alto">Abrigador</string>
+
+    <!-- ===== Detalle de prenda ===== -->
+    <string name="detalle_sobretitulo">Prenda</string>
+    <string name="detalle_metricas">Métricas de uso</string>
+    <string name="detalle_analisis_ia">Análisis IA</string>
+    <string name="detalle_outfits_mes">Outfits este mes</string>
+    <string name="detalle_ultimo_uso">Último uso</string>
+    <string name="detalle_combinables">Combinables</string>
+    <string name="detalle_atributos">Atributos de la prenda</string>
+    <string name="detalle_combinaciones">Combinaciones recomendadas</string>
+    <string name="atributo_tipo">Tipo</string>
+    <string name="atributo_color">Color principal</string>
+    <string name="atributo_temporada">Temporada</string>
+    <string name="atributo_nivel_abrigo">Abrigo / lluvia</string>
+    <string name="atributo_material">Material</string>
+    <string name="atributo_ocasion">Ocasión</string>
+    <string name="atributo_registro">Registrada el</string>
+    <string name="btn_ver_todas">Ver todas</string>
+    <string name="btn_editar">Editar</string>
+    <string name="btn_crear_outfit">Crear outfit</string>
+    <string name="btn_eliminar_prenda">Eliminar prenda del armario</string>
+
+    <!-- ===== Cambiar prenda ===== -->
+    <string name="criterio_mismo_estilo">Mismo estilo</string>
+    <string name="criterio_mas_fresco">Más fresco</string>
+    <string name="criterio_mas_abrigado">Más abrigado</string>
+    <string name="criterio_tonos_neutros">Tonos neutros</string>
+    <string name="criterio_mas_formal">Más formal</string>
+    <string name="cambio_sin_alternativas">No hay otras prendas compatibles con el clima y el evento de hoy. Prueba otro criterio.</string>
+    <string name="btn_conservar_cambio">Conservar cambio y actualizar outfit</string>
+    <string name="btn_cancelar_cambio">Cancelar y volver al original</string>
+
+    <!-- ===== Historial ===== -->
+    <string name="historial_titulo">Historial de outfits</string>
+    <string name="historial_recientes">Usados recientemente</string>
+    <string name="historial_favoritos">Favoritos</string>
+    <string name="historial_modificados">Modificados por mí</string>
+    <string name="historial_generados_ia">Generados por IA</string>
+    <string name="historial_descartados">Descartados</string>
+    <string name="historial_favorito">Favorito</string>
+    <string name="historial_repetir_look">Repetir look</string>
+
+    <!-- ===== Detalle de outfit ===== -->
+    <string name="detalle_outfit_titulo">Detalle del outfit</string>
+    <string name="detalle_outfit_contexto">Contexto al generarse</string>
+    <string name="detalle_outfit_cambios">Evolución de la propuesta</string>
+    <string name="contexto_clima">Clima</string>
+    <string name="contexto_agenda">Agenda</string>
+    <string name="btn_repetir_outfit">Usar este outfit de nuevo</string>
+    <string name="btn_eliminar_outfit">Eliminar del historial</string>
+
+    <!-- ===== Perfil ===== -->
+    <string name="perfil_titulo">Mi perfil y ajustes</string>
+    <string name="perfil_stat_prendas">prendas</string>
+    <string name="perfil_stat_outfits">outfits creados</string>
+    <string name="perfil_stat_rotacion">rotación</string>
+    <string name="perfil_preferencias">Preferencias de estilo y colores</string>
+    <string name="perfil_colores_favoritos">Colores favoritos</string>
+    <string name="perfil_estilos_preferidos">Estilos preferidos</string>
+    <string name="perfil_reglas_descarte">Reglas de descarte / evitar</string>
+    <string name="perfil_aprendizaje">Aprendido de tus decisiones</string>
+    <string name="perfil_conexiones">Conexiones y servicios externos</string>
+    <string name="perfil_version">Armario Inteligente v1.0</string>
+    <string name="servicio_calendario">Calendario</string>
+    <string name="servicio_clima">Clima</string>
+    <string name="btn_desincronizar">Desconectar</string>
+    <string name="btn_sincronizar_ahora">Sincronizar ahora</string>
+    <string name="btn_reiniciar_aprendizaje">Reiniciar lo aprendido</string>
+    <string name="btn_cerrar_sesion">Cerrar sesión</string>
+
+    <!-- ===== Editar preferencias ===== -->
+    <string name="preferencias_titulo">Editar preferencias</string>
+    <string name="preferencias_generador">Qué considera el generador</string>
+    <string name="evitar_estampado_animal">Estampado animal</string>
+    <string name="evitar_fluorescentes">Colores fluorescentes</string>
+    <string name="evitar_tacones">Tacones altos</string>
+    <string name="evitar_ajustado">Prendas muy ajustadas</string>
+    <string name="switch_usar_clima">Usar el clima del día</string>
+    <string name="switch_usar_agenda">Usar mi agenda / calendario</string>
+    <string name="switch_aprender">Aprender de mis cambios</string>
+    <string name="switch_avisos_cambio">Avisarme si el clima o la agenda cambian</string>
+    <string name="btn_guardar_cambios">Guardar cambios</string>
+
+    <!-- ===== Agenda ===== -->
+    <string name="agenda_titulo">Agenda del día</string>
+    <string name="btn_nuevo_evento">Nuevo evento</string>
+    <string name="evento_nuevo">Nuevo evento</string>
+    <string name="evento_aire_libre">Actividad al aire libre</string>
+    <string name="etiqueta_titulo_evento">Título</string>
+    <string name="etiqueta_hora_inicio">Inicio</string>
+    <string name="etiqueta_hora_fin">Fin</string>
+    <string name="etiqueta_ubicacion">Ubicación</string>
+    <string name="etiqueta_codigo_vestimenta">Código de vestimenta</string>
+    <string name="hint_titulo_evento">Ej. Reunión con el equipo</string>
+    <string name="hint_hora">00:00</string>
+    <string name="hint_ubicacion">Lugar del evento</string>
+    <string name="btn_cancelar">Cancelar</string>
+    <string name="btn_guardar">Guardar</string>
+    <string name="btn_eliminar_evento">Eliminar evento</string>
+
+    <!-- ===== Descripciones de accesibilidad ===== -->
+    <string name="desc_logo">Logo de Armario Inteligente</string>
+    <string name="desc_avatar">Foto de perfil</string>
+    <string name="desc_atras">Volver</string>
+    <string name="desc_cerrar">Cerrar</string>
+    <string name="desc_ayuda">Ayuda</string>
+    <string name="desc_ajustes">Ajustes</string>
+    <string name="desc_mas_opciones">Más opciones</string>
+    <string name="desc_favorito">Marcar como favorito</string>
+    <string name="desc_filtros">Filtros avanzados</string>
+    <string name="desc_prenda">Imagen de la prenda</string>
+    <string name="desc_prenda_sin_fondo">Prenda con el fondo eliminado</string>
+    <string name="desc_foto_original">Foto original</string>
+    <string name="desc_cambiar_prenda">Cambiar esta prenda</string>
+    <string name="desc_cambio_a">cambiado por</string>
+    <string name="desc_seleccionado">Seleccionado</string>
+    <string name="desc_regenerar">Generar otros outfits</string>
+    <string name="desc_clima">Clima</string>
+    <string name="desc_agenda">Agenda</string>
+    <string name="desc_aviso">Aviso</string>
+    <string name="desc_sin_conexion">Sin conexión</string>
+    <string name="desc_estado">Estado</string>
+    <string name="desc_ia">Inteligencia artificial</string>
+    <string name="desc_sincronizar">Sincronizar</string>
+    <string name="desc_dia_anterior">Día anterior</string>
+    <string name="desc_dia_siguiente">Día siguiente</string>
+</resources>

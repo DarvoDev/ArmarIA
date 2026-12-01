@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta de una prenda en la cuadrícula del guardarropa -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="4dp"
+    android:background="@drawable/bg_tarjeta"
+    android:clickable="true"
+    android:elevation="1dp"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <!-- Imagen (fondo removido) con categoría, favorito y estado -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:background="@drawable/bg_imagen">
+
+        <ImageView
+            android:id="@+id/imgPrenda"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/desc_prenda"
+            android:padding="28dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_gancho"
+            app:tint="@color/texto_deshabilitado" />
+
+        <TextView
+            android:id="@+id/txtCategoriaPrenda"
+            style="@style/Pill"
+            android:layout_height="22dp"
+            android:layout_gravity="top|start"
+            android:layout_margin="6dp"
+            android:background="@drawable/bg_pill_blanco"
+            android:textColor="@color/texto_principal"
+            android:textSize="@dimen/texto_micro"
+            android:textStyle="normal"
+            tools:text="Camisas" />
+
+        <ImageView
+            android:id="@+id/btnFavoritoPrenda"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="6dp"
+            android:background="@drawable/bg_circulo_blanco"
+            android:clickable="true"
+            android:contentDescription="@string/desc_favorito"
+            android:focusable="true"
+            android:padding="6dp"
+            android:src="@drawable/ic_favorito_borde"
+            app:tint="@color/texto_secundario" />
+
+        <!-- Disponible / En lavandería / Prestada -->
+        <TextView
+            android:id="@+id/txtEstadoPrenda"
+            style="@style/Pill"
+            android:layout_height="22dp"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="6dp"
+            android:drawableStart="@drawable/bg_punto_primario"
+            android:textSize="@dimen/texto_micro"
+            tools:text="Disponible" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/txtNombrePrenda"
+        style="@style/TextoTitulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_chico"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="@dimen/texto_cuerpo"
+        tools:text="Camisa Oxford celeste" />
+
+    <TextView
+        android:id="@+id/txtDetallePrenda"
+        style="@style/TextoSubtitulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="@dimen/texto_etiqueta"
+        tools:text="Celeste · 100% algodón" />
+
+    <View
+        style="@style/Divisor"
+        android:layout_marginTop="@dimen/espacio_chico" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtUsosPrenda"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:drawableStart="@drawable/ic_refrescar_chico"
+            android:drawablePadding="4dp"
+            android:drawableTint="@color/primario"
+            android:maxLines="1"
+            android:textColor="@color/primario"
+            android:textSize="@dimen/texto_micro"
+            tools:text="Usada 6 veces" />
+
+        <TextView
+            android:id="@+id/txtTemporadaPrenda"
+            style="@style/TextoSubtitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textSize="@dimen/texto_micro"
+            tools:text="12°–24°C" />
+    </LinearLayout>
+
+</LinearLayout>
