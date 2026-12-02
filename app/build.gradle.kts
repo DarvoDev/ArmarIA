@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -18,6 +20,17 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Llave de OpenWeatherMap: se pone en local.properties (no se sube a git)
+        //   OWM_API_KEY=tu_llave
+        val props = Properties()
+        val archivo = rootProject.file("local.properties")
+        if (archivo.exists()) archivo.inputStream().use { props.load(it) }
+        buildConfigField("String", "OWM_API_KEY", "\"${props.getProperty("OWM_API_KEY", "")}\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
@@ -38,6 +51,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation(libs.volley)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

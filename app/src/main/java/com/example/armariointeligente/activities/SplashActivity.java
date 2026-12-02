@@ -1,25 +1,53 @@
 package com.example.armariointeligente.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.armariointeligente.R;
+import com.example.armariointeligente.database.DatosDemo;
+import com.example.armariointeligente.database.UsuarioDao;
+import com.example.armariointeligente.utils.DbExecutor;
+import com.example.armariointeligente.utils.SessionManager;
 
 /**
- * Pantalla de arranque.
+ * Pantalla de arranque. Dueño: Integrante 1.
  * Layout: activity_splash.xml
  *
- * Pendiente (lógica):
- * - Revisar si hay una sesión guardada (SessionManager).
- * - Precargar clima y agenda (Volley -> SQLite).
- * - Ir a LoginActivity o a MainActivity.
+ * Revisa si hay sesión guardada y abre Inicio o Login.
+ * (Precargar clima y agenda lo agrega el Integrante 3 con ContextoRepository.)
  */
 public class SplashActivity extends AppCompatActivity {
+
+    private static final long ESPERA_MINIMA = 800; // ms, para que se vea el logo
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+
+        long inicio = System.currentTimeMillis();
+        DbExecutor.ejecutar(() -> {
+            // TODO(integración): quitar DatosDemo antes de la entrega
+            DatosDemo.cargarSiHaceFalta(this);
+
+            SessionManager sesion = new SessionManager(this);
+            boolean sesionValida = sesion.haySesion()
+                    && new UsuarioDao(this).obtener(sesion.getUsuarioId()) != null;
+            if (!sesionValida) sesion.cerrarSesion();
+
+            long faltante = Math.max(0, ESPERA_MINIMA - (System.currentTimeMillis() - inicio));
+            try {
+                Thread.sleep(faltante);
+            } catch (InterruptedException ignored) {
+            }
+            DbExecutor.enUi(() -> abrir(sesionValida ? MainActivity.class : LoginActivity.class));
+        });
+    }
+
+    private void abrir(Class<?> destino) {
+        startActivity(new Intent(this, destino));
+        finish();
     }
 }

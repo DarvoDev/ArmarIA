@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings del módulo Cuenta (Integrante 1). Prefijo: cuenta_ -->
+<resources>
+    <!-- Comunes -->
+    <string name="cuenta_error_titulo">Algo salió mal</string>
+    <string name="cuenta_error_bd">No se pudo leer la base de datos.</string>
+
+    <!-- Login y registro -->
+    <string name="cuenta_campos_vacios">Escribe tu correo y tu contraseña.</string>
+    <string name="cuenta_correo_invalido">El correo no es válido.</string>
+    <string name="cuenta_credenciales">Correo o contraseña incorrectos.</string>
+    <string name="cuenta_falta_nombre">Escribe tu nombre.</string>
+    <string name="cuenta_contrasena_corta">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="cuenta_contrasenas_distintas">Las contraseñas no coinciden.</string>
+    <string name="cuenta_falta_ciudad">Escribe tu ciudad para consultar el clima.</string>
+    <string name="cuenta_correo_repetido">Ya existe una cuenta con ese correo.</string>
+    <string name="cuenta_bienvenida">¡Bienvenido, %1$s!</string>
+
+    <!-- Perfil -->
+    <string name="cuenta_sin_preferencias">Sin definir</string>
+    <string name="cuenta_sin_aprendizaje">Todavía no hay suficientes decisiones para aprender.</string>
+    <string name="cuenta_reiniciar_titulo">Reiniciar aprendizaje</string>
+    <string name="cuenta_reiniciar_mensaje">Se borrará todo lo que la app aprendió de tus decisiones. ¿Continuar?</string>
+    <string name="cuenta_reiniciado">Aprendizaje reiniciado</string>
+    <string name="cuenta_servicio_activo">Activo · se usa para generar outfits</string>
+    <string name="cuenta_servicio_inactivo">Desactivado</string>
+    <string name="cuenta_btn_activar">Activar</string>
+    <string name="cuenta_btn_desactivar">Desactivar</string>
+    <string name="cuenta_sync_pendiente">La sincronización la conecta el módulo de contexto (Integrante 3).</string>
+    <string name="cuenta_sync_nunca">Sin sincronizar todavía</string>
+    <string name="cuenta_sin_dato">—</string>
+
+    <!-- Editar preferencias -->
+    <string name="cuenta_guardado">Cambios guardados</string>
+
+    <!-- Historial -->
+    <string name="cuenta_total_historial">%1$d combinaciones registradas</string>
+    <string name="cuenta_todos_meses">Todos los meses</string>
+    <string name="cuenta_elegir_mes">Elegir mes</string>
+    <string name="cuenta_historial_vacio">Sin outfits</string>
+    <string name="cuenta_historial_vacio_msg">No hay outfits con este filtro. Genera uno desde Inicio.</string>
+    <string name="cuenta_estado_actual">Actual</string>
+    <string name="cuenta_estado_pasado">Pasado</string>
+    <string name="cuenta_estado_descartado">Descartado</string>
+    <string name="cuenta_estado_desactualizado">Desactualizado</string>
+    <string name="cuenta_quitar_favorito">Quitar</string>
+
+    <!-- Detalle outfit -->
+    <string name="cuenta_origen_ia">Generado 100 % por IA</string>
+    <string name="cuenta_origen_modificado">Modificado por ti</string>
+    <string name="cuenta_version">Versión %1$d</string>
+    <string name="cuenta_total_cambios">%1$d cambios</string>
+    <string name="cuenta_sin_clima">Sin datos de clima</string>
+    <string name="cuenta_sin_evento">Sin evento</string>
+    <string name="cuenta_prenda_no_disponible">Prenda #%1$d</string>
+    <string name="cuenta_outfit_no_existe">El outfit ya no existe.</string>
+    <string name="cuenta_eliminar_titulo">Eliminar outfit</string>
+    <string name="cuenta_eliminar_mensaje">Se borrará del historial junto con sus cambios. ¿Continuar?</string>
+    <string name="cuenta_eliminado">Outfit eliminado</string>
+    <string name="cuenta_eliminar">Eliminar</string>
+    <string name="cuenta_cancelar">Cancelar</string>
+</resources>

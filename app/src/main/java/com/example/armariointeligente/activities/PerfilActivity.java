@@ -1,27 +1,219 @@
 package com.example.armariointeligente.activities;
 
+import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.example.armariointeligente.R;
+import com.example.armariointeligente.database.OutfitDao;
+import com.example.armariointeligente.database.PreferenciaDao;
+import com.example.armariointeligente.database.PrendaDao;
+import com.example.armariointeligente.database.UsuarioDao;
+import com.example.armariointeligente.logic.MotorAprendizaje;
+import com.example.armariointeligente.models.Preferencia;
+import com.example.armariointeligente.models.Usuario;
+import com.example.armariointeligente.utils.Constantes;
+import com.example.armariointeligente.utils.DbExecutor;
+import com.example.armariointeligente.utils.NavegacionHelper;
+import com.example.armariointeligente.utils.SessionManager;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
+import java.util.List;
 
 /**
- * Perfil del usuario y ajustes.
+ * Perfil del usuario y ajustes. Dueño: Integrante 1.
  * Layout: activity_perfil.xml
- *
- * Pendiente (lógica):
- * - Mostrar datos del usuario, estadísticas y preferencias.
- * - Mostrar lo aprendido de las decisiones del usuario.
- * - Estado de los servicios de clima y calendario; btnSincronizarAhora.
- * - btnEditarPreferencias -> EditarPreferenciasActivity; btnCerrarSesion.
- * - Navegación inferior (layout_bottom_nav).
  */
 public class PerfilActivity extends AppCompatActivity {
+
+    private long usuarioId;
+    private Usuario usuario;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_perfil);
+        NavegacionHelper.configurar(this, Constantes.TAB_PERFIL);
+        usuarioId = new SessionManager(this).getUsuarioId();
+
+        View.OnClickListener editar = v -> startActivity(new Intent(this, EditarPreferenciasActivity.class));
+        findViewById(R.id.btnAjustes).setOnClickListener(editar);
+        findViewById(R.id.btnEditarPreferencias).setOnClickListener(editar);
+        findViewById(R.id.btnReiniciarAprendizaje).setOnClickListener(v -> confirmarReinicio());
+        findViewById(R.id.btnCalendario).setOnClickListener(v -> alternarServicio(false));
+        findViewById(R.id.btnClima).setOnClickListener(v -> alternarServicio(true));
+        // TODO(3): llamar ContextoRepository.sincronizar cuando exista
+        findViewById(R.id.btnSincronizarAhora).setOnClickListener(v ->
+                Toast.makeText(this, R.string.cuenta_sync_pendiente, Toast.LENGTH_SHORT).show());
+        findViewById(R.id.btnCerrarSesion).setOnClickListener(v -> cerrarSesion());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargar(); // se recarga al volver de Editar preferencias
+    }
+
+    private void cargar() {
+        DbExecutor.ejecutar(() -> {
+            Usuario u = new UsuarioDao(this).obtener(usuarioId);
+            int prendas = new PrendaDao(this).contar(usuarioId);
+            int outfits = new OutfitDao(this).contar(usuarioId);
+            PreferenciaDao prefDao = new PreferenciaDao(this);
+            List<Preferencia> colores = prefDao.listarPorTipo(usuarioId, Constantes.PREF_COLOR_FAV);
+            List<Preferencia> estilos = prefDao.listarPorTipo(usuarioId, Constantes.PREF_ESTILO);
+            List<Preferencia> evitar = prefDao.listarPorTipo(usuarioId, Constantes.PREF_EVITAR);
+            List<String> aprendido = new MotorAprendizaje(this).resumen(usuarioId, 3);
+
+            DbExecutor.enUi(() -> {
+                if (u == null) { // la cuenta ya no existe
+                    cerrarSesion();
+                    return;
+                }
+                usuario = u;
+                mostrarUsuario(u, prendas, outfits);
+                mostrarColores(colores);
+                llenarChips(R.id.chipGroupEstilosPerfil, estilos);
+                llenarChips(R.id.chipGroupEvitarPerfil, evitar);
+                mostrarAprendizaje(aprendido);
+                mostrarServicios(u);
+            });
+        });
+    }
+
+    private void mostrarUsuario(Usuario u, int prendas, int outfits) {
+        ((TextView) findViewById(R.id.txtNombreUsuario)).setText(u.getNombre());
+        ((TextView) findViewById(R.id.txtCorreoUsuario)).setText(u.getCorreo());
+        ((TextView) findViewById(R.id.txtCiudadUsuario)).setText(u.getCiudad());
+        ((TextView) findViewById(R.id.txtStatPrendas)).setText(String.valueOf(prendas));
+        ((TextView) findViewById(R.id.txtStatOutfits)).setText(String.valueOf(outfits));
+        // Rotación: se recortó (ver DIVISION_TRABAJO, sección 6)
+        ((TextView) findViewById(R.id.txtStatRotacion)).setText(R.string.cuenta_sin_dato);
+    }
+
+    /** Usa las columnas que ya trae el layout: pone nombre y color, y oculta las que sobran. */
+    private void mostrarColores(List<Preferencia> colores) {
+        LinearLayout layout = findViewById(R.id.layoutColoresFavoritos);
+        for (int i = 0; i < layout.getChildCount(); i++) {
+            ViewGroup columna = (ViewGroup) layout.getChildAt(i);
+            if (i < colores.size()) {
+                String nombre = colores.get(i).getValor();
+                columna.setVisibility(View.VISIBLE);
+                columna.getChildAt(0).setBackgroundTintList(
+                        ColorStateList.valueOf(ContextCompat.getColor(this, colorDe(nombre))));
+                ((TextView) columna.getChildAt(1)).setText(nombre);
+            } else {
+                columna.setVisibility(i == 0 ? View.VISIBLE : View.GONE);
+                if (i == 0) ((TextView) columna.getChildAt(1)).setText(R.string.cuenta_sin_preferencias);
+            }
+        }
+    }
+
+    private void llenarChips(int chipGroupId, List<Preferencia> prefs) {
+        ChipGroup grupo = findViewById(chipGroupId);
+        grupo.removeAllViews();
+        if (prefs.isEmpty()) {
+            agregarChip(grupo, getString(R.string.cuenta_sin_preferencias));
+        }
+        for (Preferencia p : prefs) {
+            agregarChip(grupo, p.getValor());
+        }
+    }
+
+    private void agregarChip(ChipGroup grupo, String texto) {
+        Chip chip = new Chip(this);
+        chip.setText(texto);
+        chip.setClickable(false);
+        chip.setCheckable(false);
+        grupo.addView(chip);
+    }
+
+    private void mostrarAprendizaje(List<String> frases) {
+        int[] ids = {R.id.txtAprendizaje1, R.id.txtAprendizaje2, R.id.txtAprendizaje3};
+        for (int i = 0; i < ids.length; i++) {
+            TextView txt = findViewById(ids[i]);
+            if (i < frases.size()) {
+                txt.setVisibility(View.VISIBLE);
+                txt.setText(frases.get(i));
+            } else if (i == 0) {
+                txt.setVisibility(View.VISIBLE);
+                txt.setText(R.string.cuenta_sin_aprendizaje);
+            } else {
+                txt.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    /** Las tarjetas de servicios muestran y cambian los switches usar_clima / usar_agenda. */
+    private void mostrarServicios(Usuario u) {
+        pintarServicio(R.id.txtEstadoClima, R.id.btnClima, u.isUsarClima());
+        pintarServicio(R.id.txtEstadoCalendario, R.id.btnCalendario, u.isUsarAgenda());
+        // TODO(3): mostrar la última sincronización con ContextoRepository.estadoServicios()
+        ((TextView) findViewById(R.id.txtUltimaSincronizacion)).setText(R.string.cuenta_sync_nunca);
+    }
+
+    private void pintarServicio(int txtId, int btnId, boolean activo) {
+        ((TextView) findViewById(txtId)).setText(activo
+                ? R.string.cuenta_servicio_activo : R.string.cuenta_servicio_inactivo);
+        ((Button) findViewById(btnId)).setText(activo
+                ? R.string.cuenta_btn_desactivar : R.string.cuenta_btn_activar);
+    }
+
+    private void alternarServicio(boolean clima) {
+        if (usuario == null) return;
+        if (clima) usuario.setUsarClima(!usuario.isUsarClima());
+        else usuario.setUsarAgenda(!usuario.isUsarAgenda());
+        mostrarServicios(usuario);
+        Usuario copia = usuario;
+        DbExecutor.ejecutar(() -> new UsuarioDao(this).actualizar(copia));
+    }
+
+    private void confirmarReinicio() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.cuenta_reiniciar_titulo)
+                .setMessage(R.string.cuenta_reiniciar_mensaje)
+                .setNegativeButton(R.string.cuenta_cancelar, null)
+                .setPositiveButton(R.string.btn_reiniciar_aprendizaje, (d, w) ->
+                        DbExecutor.ejecutar(() -> {
+                            new MotorAprendizaje(this).reiniciar(usuarioId);
+                            DbExecutor.enUi(() -> {
+                                Toast.makeText(this, R.string.cuenta_reiniciado, Toast.LENGTH_SHORT).show();
+                                cargar();
+                            });
+                        }))
+                .show();
+    }
+
+    private void cerrarSesion() {
+        new SessionManager(this).cerrarSesion();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+    }
+
+    /** Color de muestra según el nombre que se guardó en la preferencia. */
+    static int colorDe(String nombre) {
+        switch (nombre) {
+            case "Salvia": return R.color.prenda_salvia;
+            case "Beige": return R.color.prenda_beige;
+            case "Terracota": return R.color.prenda_terracota;
+            case "Blanco": return R.color.prenda_blanco;
+            case "Negro": return R.color.prenda_negro;
+            case "Marino": return R.color.prenda_marino;
+            case "Gris": return R.color.prenda_gris;
+            case "Marfil": return R.color.prenda_marfil;
+            default: return R.color.prenda_celeste;
+        }
     }
 }

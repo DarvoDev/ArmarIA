@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carpetas que FileProvider puede compartir con la app de cámara -->
+<paths>
+    <files-path
+        name="prendas"
+        path="prendas/" />
+    <cache-path
+        name="fotos_temp"
+        path="fotos/" />
+</paths>
