@@ -22,11 +22,15 @@
     <string name="cuenta_reiniciar_titulo">Reiniciar aprendizaje</string>
     <string name="cuenta_reiniciar_mensaje">Se borrará todo lo que la app aprendió de tus decisiones. ¿Continuar?</string>
     <string name="cuenta_reiniciado">Aprendizaje reiniciado</string>
-    <string name="cuenta_servicio_activo">Activo · se usa para generar outfits</string>
     <string name="cuenta_servicio_inactivo">Desactivado</string>
     <string name="cuenta_btn_activar">Activar</string>
     <string name="cuenta_btn_desactivar">Desactivar</string>
-    <string name="cuenta_sync_pendiente">La sincronización la conecta el módulo de contexto (Integrante 3).</string>
+    <string name="cuenta_sincronizando">Sincronizando…</string>
+    <string name="cuenta_sync_ok">Clima y agenda actualizados</string>
+    <string name="cuenta_sync_sin_conexion">Sin conexión: se usan los datos guardados</string>
+    <string name="cuenta_sync_con_errores">No se pudo actualizar todo. Revisa el estado de los servicios.</string>
+    <string name="cuenta_sync_outfits">Cambió el clima o tu agenda: revisa tus outfits en Inicio</string>
+    <string name="cuenta_sync_ultima">Última sincronización: %1$s</string>
     <string name="cuenta_sync_nunca">Sin sincronizar todavía</string>
     <string name="cuenta_sin_dato">—</string>
     <string name="cuenta_porcentaje">%1$d%%</string>
@@ -35,7 +39,10 @@
     <string name="cuenta_guardado">Cambios guardados</string>
 
     <!-- Historial -->
-    <string name="cuenta_total_historial">%1$d combinaciones registradas</string>
+    <plurals name="cuenta_total_historial">
+        <item quantity="one">%1$d combinación registrada</item>
+        <item quantity="other">%1$d combinaciones registradas</item>
+    </plurals>
     <string name="cuenta_todos_meses">Todos los meses</string>
     <string name="cuenta_elegir_mes">Elegir mes</string>
     <string name="cuenta_historial_vacio">Sin outfits</string>
@@ -50,7 +57,10 @@
     <string name="cuenta_origen_ia">Generado 100 % por IA</string>
     <string name="cuenta_origen_modificado">Modificado por ti</string>
     <string name="cuenta_version">Versión %1$d</string>
-    <string name="cuenta_total_cambios">%1$d cambios</string>
+    <plurals name="cuenta_total_cambios">
+        <item quantity="one">%1$d cambio</item>
+        <item quantity="other">%1$d cambios</item>
+    </plurals>
     <string name="cuenta_sin_clima">Sin datos de clima</string>
     <string name="cuenta_sin_evento">Sin evento</string>
     <string name="cuenta_prenda_no_disponible">Prenda #%1$d</string>

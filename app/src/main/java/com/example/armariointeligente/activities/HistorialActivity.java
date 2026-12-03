@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -38,6 +39,8 @@ import java.util.List;
  */
 public class HistorialActivity extends AppCompatActivity implements HistorialAdapter.Listener {
 
+    private static final String CLAVE_MES = "mes";
+
     private long usuarioId;
     private String filtro = Constantes.FILTRO_RECIENTES;
     private int mes = 0;       // 0 = todos los meses
@@ -71,8 +74,16 @@ public class HistorialActivity extends AppCompatActivity implements HistorialAda
             cargar();
         });
 
-        btnMes.setText(R.string.cuenta_todos_meses);
+        if (savedInstanceState != null) mes = savedInstanceState.getInt(CLAVE_MES);
+        btnMes.setText(textoMes(mes));
         btnMes.setOnClickListener(v -> elegirMes());
+    }
+
+    /** Al rotar se conserva el mes elegido (los chips se guardan solos). */
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(CLAVE_MES, mes);
     }
 
     @Override
@@ -82,7 +93,7 @@ public class HistorialActivity extends AppCompatActivity implements HistorialAda
     }
 
     private void cargar() {
-        estado.mostrarCargando();
+        if (adapter.getItemCount() == 0) estado.mostrarCargando(); // al recargar no mueve la lista
         DbExecutor.ejecutar(() -> {
             try {
                 List<HistorialAdapter.Item> items = armarItems();
@@ -123,7 +134,8 @@ public class HistorialActivity extends AppCompatActivity implements HistorialAda
 
     private void mostrar(List<HistorialAdapter.Item> items) {
         adapter.setItems(items);
-        txtTotal.setText(getString(R.string.cuenta_total_historial, items.size()));
+        txtTotal.setText(getResources().getQuantityString(
+                R.plurals.cuenta_total_historial, items.size(), items.size()));
         if (items.isEmpty()) {
             estado.mostrarVacio(getString(R.string.cuenta_historial_vacio),
                     getString(R.string.cuenta_historial_vacio_msg));
@@ -143,9 +155,8 @@ public class HistorialActivity extends AppCompatActivity implements HistorialAda
     /** Lista simple: "Todos los meses" + los 12 meses del año actual. */
     private void elegirMes() {
         String[] opciones = new String[13];
-        opciones[0] = getString(R.string.cuenta_todos_meses);
-        for (int i = 1; i <= 12; i++) {
-            opciones[i] = FechaUtils.nombreMes(i) + " " + anio;
+        for (int i = 0; i <= 12; i++) {
+            opciones[i] = textoMes(i);
         }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.cuenta_elegir_mes)
@@ -155,6 +166,11 @@ public class HistorialActivity extends AppCompatActivity implements HistorialAda
                     cargar();
                 })
                 .show();
+    }
+
+    /** @param m 1..12, o 0 para todos los meses */
+    private String textoMes(int m) {
+        return m == 0 ? getString(R.string.cuenta_todos_meses) : FechaUtils.nombreMes(m) + " " + anio;
     }
 
     // --- Acciones de cada fila ---

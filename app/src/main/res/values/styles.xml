@@ -347,6 +347,8 @@
         <item name="android:duplicateParentState">true</item>
         <item name="android:textSize">@dimen/texto_micro</item>
         <item name="android:textColor">@color/nav_icono</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
 </resources>
