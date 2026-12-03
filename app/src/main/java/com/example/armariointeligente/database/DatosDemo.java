@@ -12,7 +12,7 @@ import com.example.armariointeligente.utils.SessionManager;
  * Dueño: Líder. Se borra (o se deja solo en debug) en la integración final.
  *
  * <p>Si la tabla usuario está vacía inserta: usuario demo (demo@armaria.app / demo1234),
- * 12 prendas, 1 clima, 2 eventos de hoy, 3 outfits con piezas y cambios, y preferencias.
+ * 14 prendas, 1 clima, 2 eventos de hoy, 3 outfits con piezas y cambios, y preferencias.
  * También deja la sesión iniciada con ese usuario.
  */
 public final class DatosDemo {
@@ -41,7 +41,7 @@ public final class DatosDemo {
                             + "VALUES (1, 'Usuario Demo', ?, ?, 'Guadalajara', 'NORMAL', ?)",
                     new Object[]{CORREO, HashUtil.crear(CONTRASENA), ahora});
 
-            // 12 prendas: id, nombre, categoria, tipo, color, hex, temporadas, abrigo, lluvia, ocasiones
+            // 14 prendas: id, nombre, categoria, tipo, color, hex, temporadas, abrigo, lluvia, ocasiones
             Object[][] prendas = {
                     {1, "Camisa blanca de lino", "SUPERIOR", "Camisa", "Blanco", "#FFFFFF", "TODO_EL_AÑO", 1, 0, "CASUAL,TRABAJO,FORMAL"},
                     {2, "Playera negra básica", "SUPERIOR", "Playera", "Negro", "#1E1E1E", "TODO_EL_AÑO", 1, 0, "CASUAL"},
@@ -55,6 +55,8 @@ public final class DatosDemo {
                     {10, "Tenis blancos", "CALZADO", "Tenis", "Blanco", "#FFFFFF", "TODO_EL_AÑO", 1, 0, "CASUAL,DEPORTE"},
                     {11, "Botines negros", "CALZADO", "Botines", "Negro", "#1E1E1E", "OTOÑO,INVIERNO", 2, 1, "CASUAL,TRABAJO,FORMAL"},
                     {12, "Mocasines cafés", "CALZADO", "Mocasines", "Terracota", "#C97B63", "TODO_EL_AÑO", 1, 0, "TRABAJO,FORMAL"},
+                    {13, "Suéter cuello alto negro", "SUPERIOR", "Suéter", "Negro", "#1E1E1E", "TODO_EL_AÑO", 2, 0, "CASUAL,TRABAJO,FORMAL"},
+                    {14, "Camisa de franela gris", "SUPERIOR", "Camisa", "Gris", "#C4CCC8", "TODO_EL_AÑO", 2, 0, "CASUAL,TRABAJO,FORMAL"},
             };
             for (Object[] p : prendas) {
                 db.execSQL("INSERT INTO prenda (id, usuario_id, nombre, categoria, tipo, color, color_hex, temporadas, "

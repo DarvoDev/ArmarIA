@@ -27,6 +27,7 @@ import com.example.armariointeligente.utils.EstadoView;
 import com.example.armariointeligente.utils.FechaUtils;
 import com.example.armariointeligente.utils.NavegacionHelper;
 import com.example.armariointeligente.utils.SessionManager;
+import com.example.armariointeligente.utils.TarjetasContexto;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
@@ -90,6 +91,7 @@ public class HistorialActivity extends AppCompatActivity implements HistorialAda
     protected void onResume() {
         super.onResume();
         cargar(); // al volver del detalle puede haber cambios
+        TarjetasContexto.cargarHeader(this, usuarioId); // clima del encabezado
     }
 
     private void cargar() {
