@@ -203,6 +203,21 @@ public class PrendaDao {
         }
     }
 
+    /**
+     * Métrica del detalle: outfits en los que aparece la prenda desde {@code desde} (epoch ms),
+     * sin contar los descartados. Solo lee {@code outfit} y {@code outfit_prenda}.
+     */
+    public int contarOutfitsDesde(long prendaId, long desde) {
+        try (Cursor c = helper.getReadableDatabase().rawQuery(
+                "SELECT COUNT(DISTINCT o.id) FROM outfit o "
+                        + "JOIN outfit_prenda op ON op.outfit_id = o.id "
+                        + "WHERE op.prenda_id = ? AND o.fecha >= ? AND o.estado <> ?",
+                new String[]{String.valueOf(prendaId), String.valueOf(desde),
+                        Constantes.OUTFIT_DESCARTADO})) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
+    }
+
     // ---------------------------------------------------------------------
 
     /** Columnas editables de la prenda. */

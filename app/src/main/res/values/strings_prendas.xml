@@ -1,4 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings del módulo. Prefijo: prendas_ -->
 <resources>
+    <!-- Guardarropa -->
+    <plurals name="prendas_total">
+        <item quantity="one">%1$d prenda registrada</item>
+        <item quantity="other">%1$d prendas registradas</item>
+    </plurals>
+    <string name="prendas_vacio_titulo">Tu armario está vacío</string>
+    <string name="prendas_vacio_msg">Toca el botón + para registrar tu primera prenda con una foto.</string>
+    <string name="prendas_sin_resultados_titulo">Sin resultados</string>
+    <string name="prendas_sin_resultados_msg">Ninguna prenda coincide con la búsqueda o el filtro.</string>
+    <string name="prendas_error_bd">No se pudieron cargar tus prendas.</string>
+
+    <!-- Categorías (singular, para la pastilla de cada prenda) -->
+    <string name="prendas_cat_superior">Arriba</string>
+    <string name="prendas_cat_inferior">Abajo</string>
+    <string name="prendas_cat_vestido">Vestido</string>
+    <string name="prendas_cat_abrigo">Abrigo</string>
+    <string name="prendas_cat_calzado">Calzado</string>
+    <string name="prendas_cat_accesorio">Accesorio</string>
+
+    <!-- Estados -->
+    <string name="prendas_estado_disponible">Disponible</string>
+    <string name="prendas_estado_lavanderia">En lavandería</string>
+    <string name="prendas_estado_prestada">Prestada</string>
+    <string name="prendas_estado_eliminada">Eliminada</string>
+
+    <!-- Uso y temperatura -->
+    <string name="prendas_nunca_usada">Sin usar</string>
+    <plurals name="prendas_usada_veces">
+        <item quantity="one">Usada %1$d vez</item>
+        <item quantity="other">Usada %1$d veces</item>
+    </plurals>
+    <string name="prendas_temp_ligero">15°C o más</string>
+    <string name="prendas_temp_medio">Hasta 22°C</string>
+    <string name="prendas_temp_abrigador">Menos de 15°C</string>
+
+    <!-- Detalle de prenda -->
+    <string name="prendas_no_existe">La prenda ya no existe.</string>
+    <string name="prendas_ideal">Ideal %1$s</string>
+    <string name="prendas_versatil">%1$d%% versátil</string>
+    <string name="prendas_match">%1$d%% match</string>
+    <string name="prendas_detalle_disponible">Disponible en tu armario</string>
+    <string name="prendas_detalle_lavanderia">En lavandería</string>
+    <string name="prendas_detalle_prestada">Prestada</string>
+    <string name="prendas_detalle_eliminada">Eliminada del armario</string>
+    <string name="prendas_sin_marca">Sin marca</string>
+    <string name="prendas_sin_dato">—</string>
+    <string name="prendas_nunca">Nunca</string>
+    <string name="prendas_apta_lluvia">Apta para lluvia</string>
+    <string name="prendas_no_apta_lluvia">No apta para lluvia</string>
+    <string name="prendas_sin_combinaciones">Sin combinaciones disponibles</string>
+    <string name="prendas_ver_menos">Ver menos</string>
+    <string name="prendas_no_disponible_outfit">La prenda debe estar disponible para crear un outfit.</string>
+
+    <!-- Más opciones / eliminar -->
+    <string name="prendas_menu_disponible">Marcar como disponible</string>
+    <string name="prendas_menu_lavanderia">Mandar a lavandería</string>
+    <string name="prendas_menu_prestada">Marcar como prestada</string>
+    <string name="prendas_menu_editar">Editar</string>
+    <string name="prendas_menu_eliminar">Eliminar</string>
+    <string name="prendas_eliminar_titulo">¿Eliminar esta prenda?</string>
+    <string name="prendas_eliminar_msg">Ya no aparecerá en tu armario ni en nuevos outfits. Los outfits de tu historial la conservan.</string>
+    <string name="prendas_eliminar_ok">Eliminar</string>
+    <string name="prendas_cancelar">Cancelar</string>
+    <string name="prendas_eliminada_toast">Prenda eliminada</string>
+    <string name="prendas_estado_cambiado">Estado actualizado: %1$s</string>
+    <string name="prendas_error_guardar">No se pudo guardar el cambio.</string>
+
+    <!-- Agregar / editar prenda -->
+    <string name="prendas_titulo_editar">Editar prenda</string>
+    <string name="prendas_guardar_cambios">Guardar cambios</string>
+    <string name="prendas_tipo_falda">Falda</string>
+    <string name="prendas_tipo_vestido">Vestido</string>
+    <string name="prendas_color_sin_elegir">Elige un color</string>
+    <string name="prendas_otro_color_titulo">Otro color</string>
+    <string name="prendas_tag_titulo">Nueva etiqueta</string>
+    <string name="prendas_tag_hint">Ej. lino, transpirable</string>
+    <string name="prendas_tag_agregar">Agregar</string>
+    <string name="prendas_falta_categoria">Elige el tipo de prenda.</string>
+    <string name="prendas_falta_color">Elige el color de la prenda.</string>
+    <string name="prendas_falta_temporada">Elige al menos una temporada.</string>
+    <string name="prendas_guardada">Prenda guardada en tu armario</string>
+    <string name="prendas_actualizada">Cambios guardados</string>
+    <string name="prendas_ayuda_titulo">¿Cómo agregar una prenda?</string>
+    <string name="prendas_ayuda_msg">1. Toma una foto o elige una de tu galería: el fondo se elimina automáticamente.\n\n2. Revisa la clasificación: tipo, color y temporada son obligatorios. El nivel de abrigo, la lluvia y la ocasión ayudan a recomendarla con el clima y tu agenda.\n\n3. Guarda la prenda en tu armario.</string>
+    <string name="prendas_entendido">Entendido</string>
+
+    <!-- Foto -->
+    <string name="prendas_permiso_camara">Sin permiso de cámara. Puedes elegir una foto de la galería.</string>
+    <string name="prendas_sin_camara">No hay una app de cámara disponible.</string>
+    <string name="prendas_error_foto">No se pudo cargar la foto.</string>
+    <string name="prendas_foto_lista">Foto original</string>
+    <string name="prendas_foto_sin_fondo">Sin quitar el fondo todavía</string>
+
+    <!-- Fondo -->
+    <string name="prendas_etiqueta_sin_fondo">SIN FONDO</string>
+    <string name="prendas_fondo_usara_original">Se usará la foto original</string>
+    <string name="prendas_fondo_toca_original">Toca la miniatura para usar la original</string>
+    <string name="prendas_fondo_toca_sin_fondo">Toca la miniatura para usar la versión sin fondo</string>
+    <string name="prendas_fondo_error">No se pudo quitar el fondo</string>
+    <string name="prendas_btn_quitar_fondo">Quitar fondo</string>
+    <string name="prendas_btn_reintentar">Reintentar</string>
+    <string name="prendas_ajustar_titulo">¿Qué foto quieres usar?</string>
+    <string name="prendas_opcion_sin_fondo">Usar sin fondo</string>
+    <string name="prendas_opcion_original">Usar foto original</string>
+    <string name="prendas_opcion_repetir">Volver a quitar el fondo</string>
+    <string name="prendas_modelo_ia">IA · %1$s</string>
+    <string name="prendas_paso_pendiente">Pendiente</string>
+
+    <!-- Filtros avanzados -->
+    <string name="prendas_filtro_sin_clima">Sin datos de clima</string>
+    <string name="prendas_filtro_clima">Clima actual: %1$d°C · %2$s (toca para usarlo)</string>
+    <string name="prendas_rango_frio">frío</string>
+    <string name="prendas_rango_templado">templado</string>
+    <string name="prendas_rango_calido">cálido</string>
+    <string name="prendas_filtros_activos">Filtros avanzados (%1$d activos)</string>
+
+    <!-- Colores extra del selector "Otro" (se guardan con este nombre) -->
+    <string name="prendas_color_celeste">Celeste</string>
+    <string name="prendas_color_verde">Verde</string>
+    <string name="prendas_color_azul">Azul</string>
+    <string name="prendas_color_cafe">Café</string>
+    <string name="prendas_color_rojo">Rojo</string>
+    <string name="prendas_color_rosa">Rosa</string>
+    <string name="prendas_color_amarillo">Amarillo</string>
+    <string name="prendas_color_morado">Morado</string>
 </resources>
