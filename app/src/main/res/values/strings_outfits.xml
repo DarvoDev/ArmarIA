@@ -54,6 +54,10 @@
     <string name="outfits_saludo_nombre">¡Hola, %1$s!</string>
     <string name="outfits_saludo_generico">¡Hola!</string>
     <string name="outfits_sync_cache">Usando datos guardados en el dispositivo</string>
+    <string name="outfits_sincronizando">Sincronizando clima y agenda…</string>
+    <string name="outfits_sync_sin_conexion">Sin conexión · usando datos guardados</string>
+    <string name="outfits_sync_error_parcial">No se pudo actualizar todo: %1$s</string>
+    <string name="outfits_regenerar_sin_nuevos">No encontramos combinaciones nuevas con el clima y evento actuales; conservamos tus propuestas vigentes.</string>
     <string name="outfits_clima_pill">%1$d°C · %2$d%%</string>
     <string name="outfits_clima_sin_datos">Sin clima</string>
     <string name="outfits_clima_resumen">%1$d°C · %2$s</string>

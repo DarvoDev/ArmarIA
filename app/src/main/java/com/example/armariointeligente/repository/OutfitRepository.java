@@ -180,29 +180,41 @@ public class OutfitRepository {
                 Map<Long, Prenda> mapaPrendas = indexarPrendas(prendas);
 
                 List<Outfit> actuales = outfitDao.listarDelDia(usuarioId, ahora);
+                List<Outfit> aDescartar = new ArrayList<>();
                 List<Outfit> conservados = new ArrayList<>();
                 for (Outfit o : actuales) {
                     if (Constantes.OUTFIT_ELEGIDO.equals(o.getEstado())
                             || Constantes.OUTFIT_USADO.equals(o.getEstado())) {
                         conservados.add(o);
                     } else {
-                        rellenarPrendasOutfit(o, mapaPrendas);
-                        outfitDao.actualizarEstado(o.getId(), Constantes.OUTFIT_DESCARTADO);
-                        cambioDao.insertar(new CambioOutfit(
-                                o.getId(), Constantes.CAMBIO_DESCARTADO, "Regeneraste las propuestas del día"));
-                        motorAprendizaje.registrarDescarte(usuarioId, o);
+                        aDescartar.add(o);
                     }
                 }
 
                 Prenda fija = prendaFijaId > 0 ? obtenerPrenda(prendaFijaId, mapaPrendas) : null;
-                // Recargar preferencias tras los descartes para que el aprendizaje influya de inmediato
-                List<Preferencia> prefsActualizadas = preferenciaDao.listar(usuarioId);
 
-                List<Outfit> nuevos = generarYGuardar(
-                        usuarioId, prendas, clima, eventosHoy, prefsActualizadas, usuario, fija,
-                        "Propuesta regenerada por IA");
+                // Generar primero en memoria antes de descartar los outfits anteriores
+                List<Outfit> candidatosNuevos = generador.generar(
+                        prendas, clima, eventosHoy, preferencias, usuario, fija);
+                if (candidatosNuevos.isEmpty()) {
+                    notificarError(cb,
+                            "No hay suficientes prendas compatibles para generar nuevas combinaciones; conservamos tus propuestas vigentes.");
+                    return;
+                }
 
-                List<Outfit> resultado = new ArrayList<>(nuevos);
+                // Solo si hay propuestas nuevas, descartar las anteriores no elegidas
+                for (Outfit o : aDescartar) {
+                    rellenarPrendasOutfit(o, mapaPrendas);
+                    outfitDao.actualizarEstado(o.getId(), Constantes.OUTFIT_DESCARTADO);
+                    cambioDao.insertar(new CambioOutfit(
+                            o.getId(), Constantes.CAMBIO_DESCARTADO, "Regeneraste las propuestas del día"));
+                    motorAprendizaje.registrarDescarte(usuarioId, o);
+                }
+
+                List<Outfit> nuevosGuardados = guardarOutfitsGenerados(
+                        usuarioId, candidatosNuevos, "Propuesta regenerada por IA");
+
+                List<Outfit> resultado = new ArrayList<>(nuevosGuardados);
                 resultado.addAll(conservados);
                 rellenarPrendas(resultado, mapaPrendas);
 
@@ -419,6 +431,10 @@ public class OutfitRepository {
                                          Usuario usuario, Prenda prendaFija, String notaCambio) {
         List<Outfit> generados = generador.generar(
                 prendas, clima, eventosHoy, preferencias, usuario, prendaFija);
+        return guardarOutfitsGenerados(usuarioId, generados, notaCambio);
+    }
+
+    private List<Outfit> guardarOutfitsGenerados(long usuarioId, List<Outfit> generados, String notaCambio) {
         List<Outfit> guardados = new ArrayList<>();
         for (Outfit o : generados) {
             o.setUsuarioId(usuarioId);
@@ -547,13 +563,16 @@ public class OutfitRepository {
     }
 
     private Clima cargarClimaActual(Usuario usuario) {
-        if (usuario != null && usuario.getCiudad() != null && !usuario.getCiudad().trim().isEmpty()) {
-            Clima ultimo = climaDao.ultimo(usuario.getCiudad().trim());
-            if (ultimo != null) {
-                return ultimo;
-            }
+        if (usuario == null || usuario.getCiudad() == null || usuario.getCiudad().trim().isEmpty()) {
+            return null;
         }
-        return climaDao.obtener(1);
+        String ciudadUsuario = usuario.getCiudad().trim();
+        Clima ultimo = climaDao.ultimo(ciudadUsuario);
+        if (ultimo != null && ultimo.getCiudad() != null
+                && ultimo.getCiudad().trim().equalsIgnoreCase(ciudadUsuario)) {
+            return ultimo;
+        }
+        return null;
     }
 
     // =====================================================================
