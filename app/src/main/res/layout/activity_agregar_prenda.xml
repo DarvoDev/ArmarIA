@@ -228,8 +228,9 @@
                         android:src="@drawable/ic_gancho"
                         app:tint="@color/texto_deshabilitado" />
 
-                    <!-- Miniatura de la foto original -->
+                    <!-- Miniatura: la otra versión de la foto (original o sin fondo). Al tocarla se intercambian -->
                     <FrameLayout
+                        android:id="@+id/layoutMiniatura"
                         android:layout_width="76dp"
                         android:layout_height="96dp"
                         android:layout_gravity="top|start"
@@ -249,6 +250,7 @@
                             app:tint="@color/texto_deshabilitado" />
 
                         <TextView
+                            android:id="@+id/txtEtiquetaMiniatura"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_gravity="bottom"

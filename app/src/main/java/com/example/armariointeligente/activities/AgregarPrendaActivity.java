@@ -29,6 +29,7 @@ import androidx.core.content.ContextCompat;
 import com.example.armariointeligente.R;
 import com.example.armariointeligente.database.PrendaDao;
 import com.example.armariointeligente.models.Prenda;
+import com.example.armariointeligente.network.FondoApi;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
 import com.example.armariointeligente.utils.ImagenUtils;
@@ -57,9 +58,13 @@ import java.util.Locale;
  *
  * <p>Foto: cámara ({@code TakePicture} + FileProvider, con permiso CAMERA en tiempo de ejecución)
  * o galería ({@code GetContent}). La imagen se escala y se guarda en files/prendas/ con
- * {@link ImagenUtils}; si el usuario sale sin guardar, el archivo nuevo se borra.
+ * {@link ImagenUtils} y en seguida se envía a {@link FondoApi} para quitarle el fondo.
  *
- * <p>Pendiente (paso 6): remoción de fondo.
+ * <p>Fondo: el usuario elige qué versión usar tocando la miniatura o con "Ajustar".
+ * "Sin fondo" guarda ruta_original + ruta_sin_fondo; "Original" guarda solo ruta_original y
+ * borra el PNG (volver a la versión sin fondo implica llamar otra vez a la API). Si la API
+ * falla, se guarda la original y se ofrece "Reintentar". Los archivos que no terminan
+ * guardados (salir sin guardar, foto reemplazada) se borran.
  */
 public class AgregarPrendaActivity extends AppCompatActivity {
 
@@ -67,6 +72,11 @@ public class AgregarPrendaActivity extends AppCompatActivity {
     private static final String CLAVE_COLOR_HEX = "color_hex";
     private static final String CLAVE_TAGS = "tags";
     private static final String CLAVE_FOTO_NUEVA = "foto_nueva";
+    private static final String CLAVE_FONDO_NUEVO = "fondo_nuevo";
+    private static final String CLAVE_USAR_SIN_FONDO = "usar_sin_fondo";
+    private static final String CLAVE_ERROR_FONDO = "error_fondo";
+    private static final String CLAVE_ERROR_REINTENTABLE = "error_reintentable";
+    private static final String CLAVE_MODELO = "modelo_fondo";
     private static final String CLAVE_ARCHIVO_CAMARA = "archivo_camara";
 
     private static final String TODO_EL_ANIO = "TODO_EL_AÑO";
@@ -91,10 +101,16 @@ public class AgregarPrendaActivity extends AppCompatActivity {
     private String colorHex;
     private final ArrayList<String> tags = new ArrayList<>();
 
-    // Foto
-    private String fotoNueva;              // foto tomada en esta pantalla y aún no guardada en la BD
+    // Foto y fondo (los "nuevos" son archivos creados en esta pantalla y aún no guardados en la BD)
+    private String fotoNueva;              // original nueva (JPEG)
+    private String fondoNuevo;             // versión sin fondo nueva (PNG de la API)
+    private boolean usarSinFondo = true;   // elección del usuario; por defecto, sin fondo
+    private String errorFondo;             // último error de la API (null = sin error)
+    private boolean errorReintentable;
+    private String modeloFondo;            // modelo que procesó la foto (header X-Model-Used)
+    private boolean procesando;
     private File archivoCamara;            // temporal en cache/fotos/ donde escribe la app de cámara
-    private boolean guardado;              // true tras guardar: la foto nueva ya pertenece a la prenda
+    private boolean guardado;              // true tras guardar: los archivos nuevos ya pertenecen a la prenda
     private ActivityResultLauncher<Uri> lanzadorCamara;
     private ActivityResultLauncher<String> lanzadorGaleria;
     private ActivityResultLauncher<String> lanzadorPermiso;
@@ -148,6 +164,8 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         findViewById(R.id.btnAgregarTag).setOnClickListener(v -> pedirTag());
         findViewById(R.id.btnTomarFoto).setOnClickListener(v -> tomarFoto());
         findViewById(R.id.btnGaleria).setOnClickListener(v -> lanzadorGaleria.launch("image/*"));
+        findViewById(R.id.layoutMiniatura).setOnClickListener(v -> intercambiarFoto());
+        findViewById(R.id.btnAjustarFondo).setOnClickListener(v -> ajustarFondo());
         btnGuardar.setOnClickListener(v -> guardar());
 
         if (prendaId != -1) {
@@ -162,10 +180,15 @@ public class AgregarPrendaActivity extends AppCompatActivity {
             ArrayList<String> guardados = savedInstanceState.getStringArrayList(CLAVE_TAGS);
             if (guardados != null) tags.addAll(guardados);
             fotoNueva = savedInstanceState.getString(CLAVE_FOTO_NUEVA);
+            fondoNuevo = savedInstanceState.getString(CLAVE_FONDO_NUEVO);
+            usarSinFondo = savedInstanceState.getBoolean(CLAVE_USAR_SIN_FONDO, true);
+            errorFondo = savedInstanceState.getString(CLAVE_ERROR_FONDO);
+            errorReintentable = savedInstanceState.getBoolean(CLAVE_ERROR_REINTENTABLE);
+            modeloFondo = savedInstanceState.getString(CLAVE_MODELO);
             String camara = savedInstanceState.getString(CLAVE_ARCHIVO_CAMARA);
             if (camara != null) archivoCamara = new File(camara);
         }
-        if (fotoNueva != null) mostrarFoto(fotoNueva, fotoNueva);
+        mostrarFoto();
         pintarColorSeleccionado();
         pintarTags();
         actualizarPasos();
@@ -183,14 +206,25 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         outState.putStringArrayList(CLAVE_TAGS, tags);
         // La app de cámara puede cerrar nuestro proceso: hay que recordar dónde iba a escribir
         outState.putString(CLAVE_FOTO_NUEVA, fotoNueva);
+        outState.putString(CLAVE_FONDO_NUEVO, fondoNuevo);
+        outState.putBoolean(CLAVE_USAR_SIN_FONDO, usarSinFondo);
+        outState.putString(CLAVE_ERROR_FONDO, errorFondo);
+        outState.putBoolean(CLAVE_ERROR_REINTENTABLE, errorReintentable);
+        outState.putString(CLAVE_MODELO, modeloFondo);
         outState.putString(CLAVE_ARCHIVO_CAMARA, archivoCamara == null ? null : archivoCamara.getAbsolutePath());
     }
 
     @Override
     protected void onDestroy() {
-        // Salir sin guardar: la foto nueva quedaría huérfana en files/prendas/
+        // Una respuesta que llegue después ya no tiene pantalla donde mostrarse.
+        // Al rotar se cancela también: la pantalla nueva ofrece "Quitar fondo" otra vez.
+        FondoApi.cancelar(this, this);
+        // Salir sin guardar: los archivos nuevos quedarían huérfanos en files/prendas/
         if (isFinishing()) {
-            if (!guardado) ImagenUtils.borrar(fotoNueva);
+            if (!guardado) {
+                ImagenUtils.borrar(fotoNueva);
+                ImagenUtils.borrar(fondoNuevo);
+            }
             if (archivoCamara != null) ImagenUtils.borrar(archivoCamara.getAbsolutePath());
         }
         super.onDestroy();
@@ -243,7 +277,7 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         }
     }
 
-    /** Escala y guarda la imagen en segundo plano; luego la muestra. */
+    /** Escala y guarda la imagen en segundo plano; luego la muestra y pide quitarle el fondo. */
     private void procesarImagen(Uri origen) {
         File temporal = archivoCamara;
         mostrarProcesando(true);
@@ -267,49 +301,214 @@ public class AgregarPrendaActivity extends AppCompatActivity {
                     aviso(R.string.prendas_error_foto);
                     return;
                 }
-                ImagenUtils.borrar(fotoNueva); // si ya había tomado otra sin guardar
+                // Foto nueva: lo que hubiera de una foto anterior sin guardar ya no sirve
+                ImagenUtils.borrar(fotoNueva);
+                ImagenUtils.borrar(fondoNuevo);
                 fotoNueva = resultado;
-                mostrarFoto(resultado, resultado);
+                fondoNuevo = null;
+                modeloFondo = null;
+                errorFondo = null;
+                usarSinFondo = true;
+                mostrarFoto();
                 pintarColorSeleccionado();
+                actualizarPasos();
+                quitarFondo();
+            });
+        });
+    }
+
+    // =====================================================================
+    // Fondo: API, elección sin fondo / original
+    // =====================================================================
+
+    /** Envía la original a la API. El resultado queda como "fondo nuevo" hasta guardar. */
+    private void quitarFondo() {
+        String original = rutaOriginal();
+        if (original == null || procesando) return;
+        errorFondo = null;
+        mostrarProcesando(true);
+        DbExecutor.ejecutar(() -> {
+            byte[] jpeg;
+            try {
+                jpeg = ImagenUtils.leerBytes(original);
+            } catch (Exception e) {
+                DbExecutor.enUi(() -> fondoFallo(getString(R.string.prendas_error_foto), true));
+                return;
+            }
+            DbExecutor.enUi(() -> {
+                if (isDestroyed()) return;
+                FondoApi.quitarFondo(this, jpeg, this, new FondoApi.Listener() {
+                    @Override
+                    public void onExito(FondoApi.Resultado r) {
+                        guardarPng(r);
+                    }
+
+                    @Override
+                    public void onError(FondoApi.ErrorFondo e) {
+                        fondoFallo(e.mensaje, e.reintentable);
+                    }
+                });
+            });
+        });
+    }
+
+    /** El PNG llega en el hilo principal: se escribe en disco en segundo plano. */
+    private void guardarPng(FondoApi.Resultado r) {
+        DbExecutor.ejecutar(() -> {
+            String ruta;
+            try {
+                ruta = ImagenUtils.guardarPngSinFondo(this, r.png);
+            } catch (Exception e) {
+                DbExecutor.enUi(() -> fondoFallo(getString(R.string.prendas_error_foto), true));
+                return;
+            }
+            DbExecutor.enUi(() -> {
+                if (isDestroyed()) {
+                    ImagenUtils.borrar(ruta);
+                    return;
+                }
+                ImagenUtils.borrar(fondoNuevo); // un resultado anterior sin guardar
+                fondoNuevo = ruta;
+                modeloFondo = r.modelo;
+                usarSinFondo = true;
+                mostrarProcesando(false);
+                mostrarFoto();
                 actualizarPasos();
             });
         });
     }
 
-    /**
-     * @param principal la imagen grande (sin fondo si existe)
-     * @param original  la miniatura "ORIGINAL"
-     */
-    private void mostrarFoto(String principal, String original) {
-        imgPrendaProcesada.setImageTintList(null);
-        imgPrendaProcesada.setImageURI(Uri.fromFile(new File(principal)));
-
-        ImageView imgOriginal = findViewById(R.id.imgOriginal);
-        imgOriginal.setImageURI(Uri.fromFile(new File(original)));
-        ((View) imgOriginal.getParent()).setVisibility(View.VISIBLE);
-
-        // Paso 6 cambia estos textos según el resultado de la API de fondo
-        findViewById(R.id.layoutResultadoFondo).setVisibility(View.VISIBLE);
-        boolean sinFondo = !principal.equals(original);
-        ((TextView) findViewById(R.id.txtEstadoFondo)).setText(
-                sinFondo ? R.string.agregar_fondo_removido : R.string.prendas_foto_lista);
-        ((TextView) findViewById(R.id.txtDetalleFondo)).setText(
-                sinFondo ? R.string.agregar_fondo_detalle : R.string.prendas_foto_sin_fondo);
-        findViewById(R.id.btnAjustarFondo).setVisibility(View.GONE);
+    private void fondoFallo(String mensaje, boolean reintentable) {
+        if (isDestroyed()) return;
+        errorFondo = mensaje;
+        errorReintentable = reintentable;
+        mostrarProcesando(false);
+        mostrarFoto();
+        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show();
     }
 
-    private void mostrarProcesando(boolean visible) {
-        findViewById(R.id.layoutProcesando).setVisibility(visible ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btnTomarFoto).setEnabled(!visible);
-        findViewById(R.id.btnGaleria).setEnabled(!visible);
-        btnGuardar.setEnabled(!visible);
+    /** Tocar la miniatura: la otra versión pasa a ser la que se guarda. */
+    private void intercambiarFoto() {
+        if (procesando || rutaSinFondo() == null) return;
+        usarSinFondo = !usarSinFondo;
+        mostrarFoto();
+    }
+
+    /** "Ajustar" (si ya hay versión sin fondo) o "Quitar fondo" / "Reintentar" (si no). */
+    private void ajustarFondo() {
+        if (procesando) return;
+        if (rutaSinFondo() == null) {
+            quitarFondo();
+            return;
+        }
+        String[] opciones = {getString(R.string.prendas_opcion_sin_fondo),
+                getString(R.string.prendas_opcion_original),
+                getString(R.string.prendas_opcion_repetir)};
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.prendas_ajustar_titulo)
+                .setItems(opciones, (d, i) -> {
+                    if (i == 2) {
+                        quitarFondo();
+                    } else {
+                        usarSinFondo = i == 0;
+                        mostrarFoto();
+                    }
+                })
+                .show();
+    }
+
+    /** Original vigente: la nueva de esta pantalla o la que ya tenía la prenda. */
+    private String rutaOriginal() {
+        if (fotoNueva != null) return fotoNueva;
+        return prendaEditada == null ? null : siExiste(prendaEditada.getRutaOriginal());
+    }
+
+    /** Versión sin fondo vigente. Si hay foto nueva, la sin fondo vieja ya no le corresponde. */
+    private String rutaSinFondo() {
+        if (fondoNuevo != null) return fondoNuevo;
+        if (fotoNueva != null || prendaEditada == null) return null;
+        return siExiste(prendaEditada.getRutaSinFondo());
+    }
+
+    private static String siExiste(String ruta) {
+        return ruta != null && new File(ruta).exists() ? ruta : null;
     }
 
     private boolean hayFoto() {
-        if (fotoNueva != null) return true;
-        if (prendaEditada == null) return false;
-        String ruta = prendaEditada.getRutaImagen();
-        return ruta != null && new File(ruta).exists();
+        return rutaOriginal() != null || rutaSinFondo() != null;
+    }
+
+    /**
+     * Pinta la foto grande, la miniatura y la tarjeta de estado según las dos versiones
+     * disponibles y la elección del usuario.
+     */
+    private void mostrarFoto() {
+        String original = rutaOriginal();
+        String sinFondo = rutaSinFondo();
+        if (original == null && sinFondo == null) {
+            ocultarResultadoFoto();
+            return;
+        }
+        boolean muestraSinFondo = sinFondo != null && (usarSinFondo || original == null);
+        String principal = muestraSinFondo ? sinFondo : original;
+        String otra = muestraSinFondo ? original : sinFondo;
+
+        imgPrendaProcesada.setImageTintList(null);
+        imgPrendaProcesada.setImageURI(null); // fuerza a recargar si la ruta es la misma
+        imgPrendaProcesada.setImageURI(Uri.fromFile(new File(principal)));
+
+        View miniatura = findViewById(R.id.layoutMiniatura);
+        if (otra != null) {
+            ImageView imgOtra = findViewById(R.id.imgOriginal);
+            imgOtra.setImageTintList(null); // el layout trae un tinte gris para el icono vacío
+            imgOtra.setImageURI(null);
+            imgOtra.setImageURI(Uri.fromFile(new File(otra)));
+            ((TextView) findViewById(R.id.txtEtiquetaMiniatura)).setText(
+                    muestraSinFondo ? R.string.agregar_original : R.string.prendas_etiqueta_sin_fondo);
+            miniatura.setVisibility(View.VISIBLE);
+        } else {
+            miniatura.setVisibility(View.GONE);
+        }
+
+        // Tarjeta de estado: qué se va a guardar y qué se puede hacer
+        TextView txtEstado = findViewById(R.id.txtEstadoFondo);
+        TextView txtDetalle = findViewById(R.id.txtDetalleFondo);
+        TextView btnAjustar = findViewById(R.id.btnAjustarFondo);
+        findViewById(R.id.layoutResultadoFondo).setVisibility(View.VISIBLE);
+        if (sinFondo != null) {
+            txtEstado.setText(muestraSinFondo ? R.string.agregar_fondo_removido : R.string.prendas_fondo_usara_original);
+            txtDetalle.setText(muestraSinFondo ? R.string.prendas_fondo_toca_original : R.string.prendas_fondo_toca_sin_fondo);
+            btnAjustar.setText(R.string.btn_ajustar);
+            btnAjustar.setVisibility(View.VISIBLE);
+        } else if (errorFondo != null) {
+            txtEstado.setText(R.string.prendas_fondo_error);
+            txtDetalle.setText(errorFondo);
+            btnAjustar.setText(R.string.prendas_btn_reintentar);
+            btnAjustar.setVisibility(errorReintentable ? View.VISIBLE : View.GONE);
+        } else {
+            txtEstado.setText(R.string.prendas_foto_lista);
+            txtDetalle.setText(R.string.prendas_foto_sin_fondo);
+            btnAjustar.setText(R.string.prendas_btn_quitar_fondo);
+            btnAjustar.setVisibility(FondoApi.hayLlave() ? View.VISIBLE : View.GONE);
+        }
+
+        // En lugar de un % inventado, el modelo que realmente procesó la foto
+        TextView txtModelo = findViewById(R.id.txtPrecisionIa);
+        if (muestraSinFondo && modeloFondo != null) {
+            txtModelo.setText(getString(R.string.prendas_modelo_ia, modeloFondo));
+            txtModelo.setVisibility(View.VISIBLE);
+        } else {
+            txtModelo.setVisibility(View.GONE);
+        }
+    }
+
+    private void mostrarProcesando(boolean visible) {
+        procesando = visible;
+        findViewById(R.id.layoutProcesando).setVisibility(visible ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnTomarFoto).setEnabled(!visible);
+        findViewById(R.id.btnGaleria).setEnabled(!visible);
+        findViewById(R.id.btnAjustarFondo).setEnabled(!visible);
+        btnGuardar.setEnabled(!visible);
     }
 
     /** Indicador 1-2-3: el paso 1 (captura) se completa cuando hay foto. */
@@ -340,14 +539,14 @@ public class AgregarPrendaActivity extends AppCompatActivity {
                 tipoOriginal = p.getTipo();
                 chipCategoriaOriginal = chipDeCategoria(p);
                 if (llenarFormulario) llenarFormulario(p);
-                // Foto que ya tenía la prenda (si no se tomó una nueva en esta pantalla)
-                if (fotoNueva == null && hayFoto()) {
-                    String original = p.getRutaOriginal() != null ? p.getRutaOriginal() : p.getRutaImagen();
-                    mostrarFoto(p.getRutaImagen(), original);
+                // Si la prenda se guardó con la original, la elección arranca en "original"
+                if (llenarFormulario && fotoNueva == null) {
+                    usarSinFondo = siExiste(p.getRutaSinFondo()) != null;
                 }
+                mostrarFoto(); // la foto que ya tenía (o la nueva, si se tomó antes de rotar)
                 pintarColorSeleccionado();
                 actualizarPasos();
-                btnGuardar.setEnabled(true);
+                btnGuardar.setEnabled(!procesando);
             });
         });
     }
@@ -455,13 +654,24 @@ public class AgregarPrendaActivity extends AppCompatActivity {
             p.setEstado(Constantes.PRENDA_DISPONIBLE);
         }
 
-        // Foto nueva: reemplaza a la anterior. La versión sin fondo vieja ya no corresponde.
-        String originalAnterior = p.getRutaOriginal();
-        String sinFondoAnterior = p.getRutaSinFondo();
-        boolean cambioFoto = fotoNueva != null;
-        if (cambioFoto) {
-            p.setRutaOriginal(fotoNueva);
-            p.setRutaSinFondo(null); // paso 6: aquí irá el PNG de la API
+        // Fotos: se guarda la original y, si el usuario eligió "sin fondo", también el PNG.
+        // Todo archivo que deje de usarse (foto anterior, PNG descartado) se borra al guardar.
+        List<String> candidatos = new ArrayList<>();
+        candidatos.add(p.getRutaOriginal());   // los de la prenda antes de editar
+        candidatos.add(p.getRutaSinFondo());
+        candidatos.add(fotoNueva);
+        candidatos.add(fondoNuevo);
+        if (hayFoto()) {
+            String sinFondo = rutaSinFondo();
+            p.setRutaOriginal(rutaOriginal());
+            p.setRutaSinFondo(usarSinFondo ? sinFondo : null);
+        }
+        List<String> sobrantes = new ArrayList<>();
+        for (String ruta : candidatos) {
+            if (ruta != null && !ruta.equals(p.getRutaOriginal()) && !ruta.equals(p.getRutaSinFondo())
+                    && !sobrantes.contains(ruta)) {
+                sobrantes.add(ruta);
+            }
         }
 
         btnGuardar.setEnabled(false);
@@ -473,10 +683,9 @@ public class AgregarPrendaActivity extends AppCompatActivity {
             } catch (Exception e) {
                 ok = false;
             }
-            if (ok && cambioFoto && !esAlta) {
-                // Ya guardada la nueva, se borran los archivos de la foto anterior
-                ImagenUtils.borrar(originalAnterior);
-                ImagenUtils.borrar(sinFondoAnterior);
+            if (ok) {
+                // Solo después de guardar: si fallara, la prenda seguiría apuntando a ellos
+                for (String ruta : sobrantes) ImagenUtils.borrar(ruta);
             }
             boolean exito = ok;
             DbExecutor.enUi(() -> {

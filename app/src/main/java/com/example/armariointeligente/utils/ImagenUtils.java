@@ -95,6 +95,21 @@ public final class ImagenUtils {
         return destino.getAbsolutePath();
     }
 
+    /** Bytes de un archivo (p. ej. la foto guardada, para enviarla a la API de fondo). */
+    public static byte[] leerBytes(String ruta) throws IOException {
+        File f = new File(ruta);
+        byte[] datos = new byte[(int) f.length()];
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            int leidos = 0;
+            while (leidos < datos.length) {
+                int n = in.read(datos, leidos, datos.length - leidos);
+                if (n < 0) throw new IOException("Archivo incompleto: " + ruta);
+                leidos += n;
+            }
+        }
+        return datos;
+    }
+
     /** Borra un archivo si existe. Ignora null y rutas vacías. */
     public static void borrar(String ruta) {
         if (ruta == null || ruta.isEmpty()) return;

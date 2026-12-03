@@ -91,8 +91,22 @@
     <string name="prendas_permiso_camara">Sin permiso de cámara. Puedes elegir una foto de la galería.</string>
     <string name="prendas_sin_camara">No hay una app de cámara disponible.</string>
     <string name="prendas_error_foto">No se pudo cargar la foto.</string>
-    <string name="prendas_foto_lista">Foto guardada</string>
+    <string name="prendas_foto_lista">Foto original</string>
     <string name="prendas_foto_sin_fondo">Sin quitar el fondo todavía</string>
+
+    <!-- Fondo -->
+    <string name="prendas_etiqueta_sin_fondo">SIN FONDO</string>
+    <string name="prendas_fondo_usara_original">Se usará la foto original</string>
+    <string name="prendas_fondo_toca_original">Toca la miniatura para usar la original</string>
+    <string name="prendas_fondo_toca_sin_fondo">Toca la miniatura para usar la versión sin fondo</string>
+    <string name="prendas_fondo_error">No se pudo quitar el fondo</string>
+    <string name="prendas_btn_quitar_fondo">Quitar fondo</string>
+    <string name="prendas_btn_reintentar">Reintentar</string>
+    <string name="prendas_ajustar_titulo">¿Qué foto quieres usar?</string>
+    <string name="prendas_opcion_sin_fondo">Usar sin fondo</string>
+    <string name="prendas_opcion_original">Usar foto original</string>
+    <string name="prendas_opcion_repetir">Volver a quitar el fondo</string>
+    <string name="prendas_modelo_ia">IA · %1$s</string>
     <string name="prendas_paso_pendiente">Pendiente</string>
 
     <!-- Colores extra del selector "Otro" (se guardan con este nombre) -->
