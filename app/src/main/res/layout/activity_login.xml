@@ -64,9 +64,11 @@
                     android:layout_height="match_parent"
                     android:background="@drawable/bg_imagen"
                     android:contentDescription="@string/desc_prenda"
-                    android:padding="32dp"
-                    android:src="@drawable/ic_gancho"
-                    app:tint="@color/texto_deshabilitado" />
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="4dp"
+                    android:src="@drawable/img_login" />
             </LinearLayout>
 
             <LinearLayout
@@ -113,6 +115,7 @@
             <TextView
                 style="@style/Pill"
                 android:layout_gravity="top|end"
+                android:elevation="4dp"
                 android:drawableStart="@drawable/ic_sol_chico"
                 android:text="@string/login_ejemplo_clima" />
         </FrameLayout>
