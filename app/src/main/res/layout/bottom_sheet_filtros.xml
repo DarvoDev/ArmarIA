@@ -252,6 +252,7 @@
                 android:layout_marginTop="@dimen/espacio_grande"
                 android:text="@string/filtro_color" />
 
+            <!-- Varios colores a la vez: se combinan con O -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -260,53 +261,32 @@
 
                 <LinearLayout style="@style/ColumnaColor">
 
-                    <View
-                        android:id="@+id/colorBlanco"
-                        style="@style/MuestraColor"
-                        android:backgroundTint="@color/prenda_blanco" />
+                    <FrameLayout
+                        android:layout_width="@dimen/tamano_color"
+                        android:layout_height="@dimen/tamano_color">
+
+                        <View
+                            android:id="@+id/filtroColorBlanco"
+                            style="@style/MuestraColor"
+                            android:backgroundTint="@color/prenda_blanco" />
+
+                        <ImageView
+                            android:id="@+id/checkFiltroBlanco"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/desc_seleccionado"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_check"
+                            android:visibility="gone"
+                            app:tint="@color/primario" />
+                    </FrameLayout>
 
                     <TextView
+                        android:id="@+id/txtFiltroBlanco"
                         style="@style/TextoMuestraColor"
                         android:text="@string/color_blanco" />
                 </LinearLayout>
 
-                <LinearLayout style="@style/ColumnaColor">
-
-                    <View
-                        android:id="@+id/colorNegro"
-                        style="@style/MuestraColor"
-                        android:backgroundTint="@color/prenda_negro" />
-
-                    <TextView
-                        style="@style/TextoMuestraColor"
-                        android:text="@string/color_negro" />
-                </LinearLayout>
-
-                <LinearLayout style="@style/ColumnaColor">
-
-                    <View
-                        android:id="@+id/colorMarino"
-                        style="@style/MuestraColor"
-                        android:backgroundTint="@color/prenda_marino" />
-
-                    <TextView
-                        style="@style/TextoMuestraColor"
-                        android:text="@string/color_marino" />
-                </LinearLayout>
-
-                <LinearLayout style="@style/ColumnaColor">
-
-                    <View
-                        android:id="@+id/colorBeige"
-                        style="@style/MuestraColor"
-                        android:backgroundTint="@color/prenda_beige" />
-
-                    <TextView
-                        style="@style/TextoMuestraColor"
-                        android:text="@string/color_beige" />
-                </LinearLayout>
-
-                <!-- Color seleccionado: muestra con check encima -->
                 <LinearLayout style="@style/ColumnaColor">
 
                     <FrameLayout
@@ -314,34 +294,135 @@
                         android:layout_height="@dimen/tamano_color">
 
                         <View
-                            android:id="@+id/colorSalvia"
+                            android:id="@+id/filtroColorNegro"
                             style="@style/MuestraColor"
-                            android:backgroundTint="@color/prenda_verde" />
+                            android:backgroundTint="@color/prenda_negro" />
 
                         <ImageView
+                            android:id="@+id/checkFiltroNegro"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="@string/desc_seleccionado"
                             android:padding="10dp"
                             android:src="@drawable/ic_check"
-                            app:tint="@color/blanco" />
+                            android:visibility="gone"
+                            app:tint="@color/primario" />
                     </FrameLayout>
 
                     <TextView
+                        android:id="@+id/txtFiltroNegro"
                         style="@style/TextoMuestraColor"
-                        android:text="@string/color_salvia"
-                        android:textColor="@color/primario"
-                        android:textStyle="bold" />
+                        android:text="@string/color_negro" />
                 </LinearLayout>
 
                 <LinearLayout style="@style/ColumnaColor">
 
-                    <View
-                        android:id="@+id/colorGris"
-                        style="@style/MuestraColor"
-                        android:backgroundTint="@color/prenda_gris" />
+                    <FrameLayout
+                        android:layout_width="@dimen/tamano_color"
+                        android:layout_height="@dimen/tamano_color">
+
+                        <View
+                            android:id="@+id/filtroColorMarino"
+                            style="@style/MuestraColor"
+                            android:backgroundTint="@color/prenda_marino" />
+
+                        <ImageView
+                            android:id="@+id/checkFiltroMarino"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/desc_seleccionado"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_check"
+                            android:visibility="gone"
+                            app:tint="@color/primario" />
+                    </FrameLayout>
 
                     <TextView
+                        android:id="@+id/txtFiltroMarino"
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_marino" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/tamano_color"
+                        android:layout_height="@dimen/tamano_color">
+
+                        <View
+                            android:id="@+id/filtroColorBeige"
+                            style="@style/MuestraColor"
+                            android:backgroundTint="@color/prenda_beige" />
+
+                        <ImageView
+                            android:id="@+id/checkFiltroBeige"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/desc_seleccionado"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_check"
+                            android:visibility="gone"
+                            app:tint="@color/primario" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/txtFiltroBeige"
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_beige" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/tamano_color"
+                        android:layout_height="@dimen/tamano_color">
+
+                        <View
+                            android:id="@+id/filtroColorSalvia"
+                            style="@style/MuestraColor"
+                            android:backgroundTint="@color/prenda_salvia" />
+
+                        <ImageView
+                            android:id="@+id/checkFiltroSalvia"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/desc_seleccionado"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_check"
+                            android:visibility="gone"
+                            app:tint="@color/primario" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/txtFiltroSalvia"
+                        style="@style/TextoMuestraColor"
+                        android:text="@string/color_salvia" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/ColumnaColor">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/tamano_color"
+                        android:layout_height="@dimen/tamano_color">
+
+                        <View
+                            android:id="@+id/filtroColorGris"
+                            style="@style/MuestraColor"
+                            android:backgroundTint="@color/prenda_gris" />
+
+                        <ImageView
+                            android:id="@+id/checkFiltroGris"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/desc_seleccionado"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_check"
+                            android:visibility="gone"
+                            app:tint="@color/primario" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/txtFiltroGris"
                         style="@style/TextoMuestraColor"
                         android:text="@string/color_gris" />
                 </LinearLayout>

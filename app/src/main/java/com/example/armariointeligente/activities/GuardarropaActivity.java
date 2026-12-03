@@ -1,24 +1,30 @@
 package com.example.armariointeligente.activities;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.armariointeligente.R;
 import com.example.armariointeligente.adapters.PrendaAdapter;
 import com.example.armariointeligente.database.PrendaDao;
+import com.example.armariointeligente.fragments.FiltrosBottomSheet;
 import com.example.armariointeligente.models.Prenda;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
 import com.example.armariointeligente.utils.EstadoView;
+import com.example.armariointeligente.utils.FiltrosPrenda;
 import com.example.armariointeligente.utils.NavegacionHelper;
 import com.example.armariointeligente.utils.SessionManager;
 import com.example.armariointeligente.utils.TarjetasContexto;
@@ -32,15 +38,23 @@ import java.util.List;
  *
  * <p>Flujo: UI → PrendaDao (en DbExecutor) → UI. Cuadrícula de 2 columnas (definida en el XML),
  * contador, buscador, chips de categoría/favoritas y estados de carga, vacío y error.
- * Pendiente (paso 7, recortable): btnFiltros → FiltrosBottomSheet.
+ *
+ * <p>Filtros: el buscador y los chips rápidos van en la consulta SQL (PrendaDao.buscar); los
+ * filtros avanzados de {@link FiltrosBottomSheet} se aplican en memoria sobre ese resultado
+ * ({@link FiltrosPrenda}). Las categorías del sheet y el chip rápido de categoría no se
+ * combinan: elegir uno limpia el otro.
  */
 public class GuardarropaActivity extends AppCompatActivity implements PrendaAdapter.Listener {
 
     private static final long ESPERA_BUSQUEDA_MS = 250;
+    private static final String CLAVE_FILTROS = "filtros";
 
     private long usuarioId;
     private String categoria;          // null = todas
     private boolean soloFavoritas;
+    private FiltrosPrenda filtros = new FiltrosPrenda();
+    private boolean sincronizandoChips; // true mientras el código (no el usuario) cambia el chip rápido
+    private ImageView btnFiltros;
 
     private PrendaAdapter adapter;
     private EstadoView estado;
@@ -65,13 +79,32 @@ public class GuardarropaActivity extends AppCompatActivity implements PrendaAdap
         RecyclerView rv = findViewById(R.id.rvPrendas); // GridLayoutManager de 2 columnas en el XML
         rv.setAdapter(adapter);
 
+        if (savedInstanceState != null) {
+            Object f = savedInstanceState.getSerializable(CLAVE_FILTROS);
+            if (f instanceof FiltrosPrenda) filtros = (FiltrosPrenda) f;
+        }
+
         ChipGroup chips = findViewById(R.id.chipGroupCategorias);
         aplicarChip(chips.getCheckedChipId()); // al rotar el chip se restaura solo
         chips.setOnCheckedStateChangeListener((group, ids) -> {
             if (ids.isEmpty()) return;
             aplicarChip(ids.get(0));
+            // El usuario eligió una categoría rápida: manda sobre las categorías del sheet
+            if (!sincronizandoChips && categoria != null) {
+                filtros.categorias.clear();
+                actualizarBotonFiltros();
+            }
             cargar();
         });
+
+        btnFiltros = findViewById(R.id.btnFiltros);
+        btnFiltros.setOnClickListener(v -> abrirFiltros());
+        getSupportFragmentManager().setFragmentResultListener(FiltrosBottomSheet.RESULTADO, this,
+                (clave, resultado) -> {
+                    Object f = resultado.getSerializable(FiltrosBottomSheet.ARG_FILTROS);
+                    if (f instanceof FiltrosPrenda) aplicarFiltros((FiltrosPrenda) f);
+                });
+        actualizarBotonFiltros();
 
         etBuscar.addTextChangedListener(new TextWatcher() {
             @Override
@@ -99,9 +132,45 @@ public class GuardarropaActivity extends AppCompatActivity implements PrendaAdap
     }
 
     @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putSerializable(CLAVE_FILTROS, filtros);
+    }
+
+    @Override
     protected void onDestroy() {
         handler.removeCallbacks(buscarDiferido);
         super.onDestroy();
+    }
+
+    // --- Filtros avanzados ---
+
+    private void abrirFiltros() {
+        // Evita abrir dos sheets con un doble toque
+        if (getSupportFragmentManager().findFragmentByTag(FiltrosBottomSheet.TAG) != null) return;
+        FiltrosBottomSheet.nuevaInstancia(filtros).show(getSupportFragmentManager(), FiltrosBottomSheet.TAG);
+    }
+
+    private void aplicarFiltros(FiltrosPrenda nuevos) {
+        filtros = nuevos;
+        // Si el sheet trae categorías, el chip rápido vuelve a "Todas" para no contradecirse
+        if (!filtros.categorias.isEmpty() && categoria != null) {
+            sincronizandoChips = true;
+            ((ChipGroup) findViewById(R.id.chipGroupCategorias)).check(R.id.chipTodas);
+            sincronizandoChips = false;
+        }
+        actualizarBotonFiltros();
+        cargar();
+    }
+
+    /** El botón se pinta de verde cuando hay filtros avanzados activos. */
+    private void actualizarBotonFiltros() {
+        int activos = filtros.contarActivos();
+        btnFiltros.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
+                activos > 0 ? R.color.primario : R.color.texto_principal)));
+        btnFiltros.setContentDescription(activos > 0
+                ? getString(R.string.prendas_filtros_activos, activos)
+                : getString(R.string.desc_filtros));
     }
 
     private void aplicarChip(int chipId) {
@@ -119,13 +188,14 @@ public class GuardarropaActivity extends AppCompatActivity implements PrendaAdap
         String texto = etBuscar.getText().toString();
         String cat = categoria;
         boolean favs = soloFavoritas;
-        boolean conFiltro = cat != null || favs || !texto.trim().isEmpty();
+        FiltrosPrenda avanzados = filtros.copia(); // el hilo de fondo no ve cambios a medias
+        boolean conFiltro = cat != null || favs || !texto.trim().isEmpty() || !avanzados.estaVacio();
 
         DbExecutor.ejecutar(() -> {
             try {
                 PrendaDao dao = new PrendaDao(this);
                 int total = dao.contar(usuarioId);
-                List<Prenda> lista = dao.buscar(usuarioId, texto, cat, favs);
+                List<Prenda> lista = avanzados.aplicar(dao.buscar(usuarioId, texto, cat, favs));
                 DbExecutor.enUi(() -> mostrar(lista, total, conFiltro));
             } catch (Exception e) {
                 DbExecutor.enUi(() -> estado.mostrarError(getString(R.string.prendas_error_bd), this::cargar));
