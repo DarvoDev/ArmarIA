@@ -168,6 +168,9 @@ public class GuardarropaActivity extends AppCompatActivity implements PrendaAdap
         int activos = filtros.contarActivos();
         btnFiltros.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
                 activos > 0 ? R.color.primario : R.color.texto_principal)));
+        // Fondo verde claro: el ícono solo cambia de tono y no se distinguía bien
+        btnFiltros.setBackgroundTintList(activos > 0
+                ? ColorStateList.valueOf(ContextCompat.getColor(this, R.color.primario_tag)) : null);
         btnFiltros.setContentDescription(activos > 0
                 ? getString(R.string.prendas_filtros_activos, activos)
                 : getString(R.string.desc_filtros));

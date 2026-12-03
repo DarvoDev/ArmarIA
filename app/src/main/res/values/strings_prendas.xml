@@ -110,6 +110,7 @@
     <string name="prendas_paso_pendiente">Pendiente</string>
 
     <!-- Filtros avanzados -->
+    <string name="prendas_temp_primavera_verano">Primavera\nVerano</string>
     <string name="prendas_filtro_sin_clima">Sin datos de clima</string>
     <string name="prendas_filtro_clima">Clima actual: %1$d°C · %2$s (toca para usarlo)</string>
     <string name="prendas_rango_frio">frío</string>
