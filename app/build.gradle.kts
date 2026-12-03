@@ -24,11 +24,13 @@ android {
         // Llaves de las APIs: se ponen en local.properties (no se sube a git)
         //   OWM_API_KEY=llave de OpenWeatherMap (clima)
         //   MOCKAPI_KEY=llave de MockAPI (calendario)
+        //   X-API-Key=llave del servicio que quita el fondo de las fotos
         val props = Properties()
         val archivo = rootProject.file("local.properties")
         if (archivo.exists()) archivo.inputStream().use { props.load(it) }
         buildConfigField("String", "OWM_API_KEY", "\"${props.getProperty("OWM_API_KEY", "")}\"")
         buildConfigField("String", "MOCKAPI_KEY", "\"${props.getProperty("MOCKAPI_KEY", "")}\"")
+        buildConfigField("String", "FONDO_API_KEY", "\"${props.getProperty("X-API-Key", "")}\"")
     }
 
     buildFeatures {
