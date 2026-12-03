@@ -1,6 +1,7 @@
 package com.example.armariointeligente.activities;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
@@ -16,6 +17,7 @@ import com.example.armariointeligente.database.EventoDao;
 import com.example.armariointeligente.fragments.EventoDialog;
 import com.example.armariointeligente.models.Evento;
 import com.example.armariointeligente.repository.ContextoRepository;
+import com.example.armariointeligente.repository.OutfitRepository;
 import com.example.armariointeligente.repository.ResultadoSync;
 import com.example.armariointeligente.utils.Callback;
 import com.example.armariointeligente.utils.Constantes;
@@ -43,6 +45,7 @@ import java.util.Locale;
 public class AgendaActivity extends AppCompatActivity
         implements EventoAdapter.Listener, EventoDialog.Listener {
 
+    private static final String TAG = "AgendaActivity";
     private static final String ESTADO_DIA = "dia";
     private static final String TAG_DIALOGO = "evento";
     private static final Locale ES = new Locale("es", "MX");
@@ -205,6 +208,9 @@ public class AgendaActivity extends AppCompatActivity
                 } else if (manual) {
                     avisar(R.string.contexto_sync_listo);
                 }
+                // Igual que Perfil: si cambió algo de hoy, los outfits se revisan AQUÍ.
+                // Si no, Inicio nunca se enteraría (el cambio ya quedó "consumido").
+                revisarOutfits(r.isClimaCambio(), r.isAgendaCambio());
             }
 
             @Override
@@ -252,6 +258,7 @@ public class AgendaActivity extends AppCompatActivity
                             ? R.string.contexto_evento_guardado
                             : R.string.contexto_evento_guardado_local);
                     irAlDiaDe(creado);
+                    revisarOutfits(false, esDeHoy(creado));
                 }
 
                 @Override
@@ -266,6 +273,9 @@ public class AgendaActivity extends AppCompatActivity
                     if (isDestroyed()) return;
                     avisar(R.string.contexto_evento_actualizado);
                     irAlDiaDe(actualizado);
+                    // El diálogo no cambia la FECHA (solo la hora), así que "antes" y "después"
+                    // son el mismo día: basta revisar uno.
+                    revisarOutfits(false, esDeHoy(actualizado));
                 }
 
                 @Override
@@ -284,6 +294,7 @@ public class AgendaActivity extends AppCompatActivity
                 if (isDestroyed()) return;
                 avisar(R.string.contexto_evento_eliminado);
                 cargar();
+                revisarOutfits(false, esDeHoy(evento));
             }
 
             @Override
@@ -291,6 +302,42 @@ public class AgendaActivity extends AppCompatActivity
                 if (!isDestroyed()) avisar(mensaje);
             }
         });
+    }
+
+    // =====================================================================
+    // Avisar a los outfits (contrato del Integrante 4)
+    // =====================================================================
+
+    /**
+     * Pide a OutfitRepository que revise los outfits de HOY. Los que ya no encajan quedan
+     * DESACTUALIZADO y, al volver a Inicio, aparece el aviso del Integrante 4.
+     * Es lo mismo que hace Perfil después de sincronizar.
+     */
+    private void revisarOutfits(boolean climaCambio, boolean agendaCambio) {
+        if (!climaCambio && !agendaCambio) return; // nada que revisar: ni se toca la BD
+        new OutfitRepository(this).reevaluarOutfitsDelDia(usuarioId, climaCambio, agendaCambio,
+                new Callback<Boolean>() {
+                    @Override
+                    public void onExito(Boolean algunoDesactualizado) {
+                        if (!Boolean.TRUE.equals(algunoDesactualizado) || isDestroyed()) return;
+                        // Reemplaza al Snackbar anterior ("Evento actualizado"): esto importa más.
+                        // La Agenda se abre desde Inicio, así que volver = finish().
+                        Snackbar.make(fab, R.string.contexto_outfit_desactualizado, Snackbar.LENGTH_LONG)
+                                .setAnchorView(fab)
+                                .setAction(R.string.contexto_accion_ver_inicio, v -> finish())
+                                .show();
+                    }
+
+                    @Override
+                    public void onError(String mensaje) {
+                        // No es grave: los outfits se quedan como estaban (mismo criterio que Perfil)
+                        Log.w(TAG, "No se pudieron revisar los outfits: " + mensaje);
+                    }
+                });
+    }
+
+    private static boolean esDeHoy(Evento e) {
+        return EventoDao.inicioDelDia(e.getInicio()) == EventoDao.inicioDelDia(System.currentTimeMillis());
     }
 
     // =====================================================================

@@ -1,5 +1,6 @@
 package com.example.armariointeligente.utils;
 
+import android.app.Activity;
 import android.content.Context;
 import android.text.TextUtils;
 import android.view.View;
@@ -14,6 +15,7 @@ import com.example.armariointeligente.R;
 import com.example.armariointeligente.logic.ReglasClima;
 import com.example.armariointeligente.models.Clima;
 import com.example.armariointeligente.models.Evento;
+import com.example.armariointeligente.repository.ContextoRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +25,7 @@ import java.util.List;
  *
  * <p>Solo PINTA lo que recibe: no pide datos (eso es ContextoRepository). Así las tarjetas se
  * ven igual en todas las pantallas que las usan (contrato: Integrantes 1, 2 y 4).
+ * Única excepción: {@link #cargarHeader}, un atajo de una línea para la pastilla del header.
  *
  * <p>Los textos están en {@code res/values/strings_contexto.xml}, no aquí.
  */
@@ -91,7 +94,9 @@ public final class TarjetasContexto {
     }
 
     /**
-     * Llena la pastilla de clima del header (layout_header → txtClimaHeader): "18°C · 0%".
+     * Llena la pastilla de clima del encabezado: "18°C · 0%".
+     * Sirve para layout_header (txtClimaHeader: Historial, Guardarropa) y para la de Inicio
+     * (txtClima de activity_main).
      *
      * @param header el include del header, o la vista raíz de la pantalla.
      * @param clima  null = "--°C".
@@ -99,6 +104,7 @@ public final class TarjetasContexto {
     public static void pintarHeader(View header, Clima clima) {
         if (header == null) return;
         TextView txt = header.findViewById(R.id.txtClimaHeader);
+        if (txt == null) txt = header.findViewById(R.id.txtClima); // la de Inicio
         if (txt == null) return;
         Context ctx = header.getContext();
 
@@ -109,6 +115,28 @@ public final class TarjetasContexto {
                     redondear(clima.getTemperatura()),
                     porcentaje(clima.getProbLluvia())));
         }
+    }
+
+    /**
+     * Atajo para Historial y Guardarropa: pide el clima (cache-first) y llena la pastilla del
+     * header en una línea. Es la ÚNICA función de esta clase que pide datos; existe para que
+     * esas pantallas no tengan que manejar ContextoRepository solo por una pastilla.
+     *
+     * <p>Uso, en onResume: {@code TarjetasContexto.cargarHeader(this, usuarioId);}
+     */
+    public static void cargarHeader(Activity pantalla, long usuarioId) {
+        View raiz = pantalla.findViewById(android.R.id.content);
+        new ContextoRepository(pantalla).obtenerClima(usuarioId, new Callback<Clima>() {
+            @Override
+            public void onExito(Clima clima) {
+                if (!pantalla.isDestroyed()) pintarHeader(raiz, clima);
+            }
+
+            @Override
+            public void onError(String mensaje) { // sin ciudad o sin datos: "--°C"
+                if (!pantalla.isDestroyed()) pintarHeader(raiz, null);
+            }
+        });
     }
 
     // =====================================================================
@@ -163,8 +191,17 @@ public final class TarjetasContexto {
         return proximo != null ? proximo : ultimo;
     }
 
-    /** Pinta un evento; {@code otros} = cuántos eventos más hay ese día. */
-    private static void pintarAgenda(View card, Evento evento, int otros) {
+    /**
+     * Pinta un evento que ELIGIÓ QUIEN LLAMA, con "+N eventos más".
+     *
+     * <p>Para Inicio (Integrante 4): ahí la tarjeta debe mostrar el MISMO evento para el que se
+     * generó el outfit (su eventoPrincipal, el más formal), no "el próximo". Si no, la tarjeta
+     * diría "Junta · Smart casual" mientras el outfit es para la "Presentación · Formal".
+     *
+     * @param evento null = "Sin eventos hoy".
+     * @param otros  cuántos eventos más (no cancelados) hay ese día; 0 = no se muestra.
+     */
+    public static void pintarAgenda(View card, Evento evento, int otros) {
         if (card == null) return;
         Context ctx = card.getContext();
 

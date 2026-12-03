@@ -68,6 +68,8 @@
     <string name="contexto_evento_eliminado">Evento eliminado</string>
     <string name="contexto_evento_ya_cancelado">Este evento se canceló en tu calendario</string>
     <string name="contexto_accion_quitar">Quitar</string>
+    <string name="contexto_outfit_desactualizado">Tu outfit de hoy ya no encaja con tu agenda o el clima</string>
+    <string name="contexto_accion_ver_inicio">Ver en Inicio</string>
     <plurals name="contexto_agenda_n_eventos">
         <item quantity="one">%d evento</item>
         <item quantity="many">%d eventos</item>
