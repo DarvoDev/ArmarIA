@@ -2,7 +2,7 @@
 
 Aplicación Android (**Java + XML**) que digitaliza el guardarropa del usuario: las prendas se registran con una foto (se elimina el fondo) y se clasifican. A partir de ese catálogo, el **clima** y la **agenda** del día, la app genera outfits en un carrusel, permite **cambiar una sola prenda** y guarda el **historial de cambios**. Usa **SQLite** como almacenamiento local y **Volley** para las APIs externas.
 
-**Estado:** interfaz completa en XML, base común y módulo de cuenta, perfil e historial funcionando. `OutfitDao`, `ClimaDao` y `EventoDao` listos. Pendientes: guardarropa (`PrendaDao` y sus pantallas), conexión con las APIs (`ContextoRepository`), agenda, e Inicio con el carrusel de outfits.
+**Estado:** interfaz completa en XML, base común y módulo de cuenta, perfil e historial funcionando. Inicio genera outfits en el carrusel, y el clima y el calendario se sincronizan desde Perfil. Pendientes: guardarropa (`PrendaDao` y sus pantallas) y la pantalla de agenda.
 
 Todo el contexto (requisitos, stack, pantallas, modelo de datos, APIs, lógica de recomendación y próximos pasos) está en **[CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md)**.
 

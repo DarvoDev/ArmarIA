@@ -114,7 +114,8 @@ public class DetalleOutfitActivity extends AppCompatActivity {
         texto(R.id.txtContextoEvento, evento == null ? getString(R.string.cuenta_sin_evento)
                 : evento.getTitulo() + " · " + FechaUtils.hora(evento.getInicio()) + " · " + evento.getCodigo());
 
-        texto(R.id.txtTotalCambios, getString(R.string.cuenta_total_cambios, cambios.size()));
+        texto(R.id.txtTotalCambios, getResources().getQuantityString(
+                R.plurals.cuenta_total_cambios, cambios.size(), cambios.size()));
         cambioAdapter.setCambios(cambios);
     }
 

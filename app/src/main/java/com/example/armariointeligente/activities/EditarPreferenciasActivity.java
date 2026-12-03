@@ -6,6 +6,7 @@ import android.widget.EditText;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.armariointeligente.R;
@@ -30,6 +31,8 @@ import java.util.List;
  * (COLOR_FAV, ESTILO y EVITAR). Los switches se guardan en la tabla usuario.
  */
 public class EditarPreferenciasActivity extends AppCompatActivity {
+
+    private static final String CLAVE_CARGADO = "cargado";
 
     private long usuarioId;
     private Usuario usuario;
@@ -59,10 +62,17 @@ public class EditarPreferenciasActivity extends AppCompatActivity {
         findViewById(R.id.btnAtras).setOnClickListener(v -> finish());
         findViewById(R.id.btnGuardarPreferencias).setOnClickListener(v -> guardar());
 
-        cargar();
+        cargar(savedInstanceState != null && savedInstanceState.getBoolean(CLAVE_CARGADO));
     }
 
-    private void cargar() {
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(CLAVE_CARGADO, usuario != null);
+    }
+
+    /** @param yaLleno true al rotar: Android restaura el formulario y no hay que pisar lo escrito. */
+    private void cargar(boolean yaLleno) {
         DbExecutor.ejecutar(() -> {
             Usuario u = new UsuarioDao(this).obtener(usuarioId);
             PreferenciaDao dao = new PreferenciaDao(this);
@@ -76,6 +86,7 @@ public class EditarPreferenciasActivity extends AppCompatActivity {
                     return;
                 }
                 usuario = u;
+                if (yaLleno) return;
                 etNombre.setText(u.getNombre());
                 etCiudad.setText(u.getCiudad());
                 if (Constantes.SENS_FRIOLENTO.equals(u.getSensibilidad())) rgSensibilidad.check(R.id.rbFriolento);
