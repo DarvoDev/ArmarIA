@@ -16,6 +16,7 @@ import com.example.armariointeligente.models.Preferencia;
 import com.example.armariointeligente.models.Usuario;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
+import com.example.armariointeligente.utils.PrecargaContexto;
 import com.example.armariointeligente.utils.SessionManager;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -118,6 +119,9 @@ public class EditarPreferenciasActivity extends AppCompatActivity {
             return;
         }
 
+        // ¿Cambió la ciudad? "puebla" → "Puebla" no cuenta (la caché ignora mayúsculas).
+        boolean cambioCiudad = usuario.getCiudad() == null
+                || !usuario.getCiudad().trim().equalsIgnoreCase(ciudad);
         usuario.setNombre(nombre);
         usuario.setCiudad(ciudad);
         int sens = rgSensibilidad.getCheckedRadioButtonId();
@@ -140,6 +144,8 @@ public class EditarPreferenciasActivity extends AppCompatActivity {
             dao.reemplazar(usuarioId, Constantes.PREF_EVITAR, evitar);
             DbExecutor.enUi(() -> {
                 Toast.makeText(this, R.string.cuenta_guardado, Toast.LENGTH_SHORT).show();
+                // Clima de la ciudad nueva (Integrante 3). No espera: corre en segundo plano.
+                if (cambioCiudad) PrecargaContexto.enSegundoPlano(this, usuarioId);
                 finish();
             });
         });
