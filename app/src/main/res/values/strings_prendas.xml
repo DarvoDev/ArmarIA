@@ -35,4 +35,36 @@
     <string name="prendas_temp_ligero">15°C o más</string>
     <string name="prendas_temp_medio">Hasta 22°C</string>
     <string name="prendas_temp_abrigador">Menos de 15°C</string>
+
+    <!-- Detalle de prenda -->
+    <string name="prendas_no_existe">La prenda ya no existe.</string>
+    <string name="prendas_ideal">Ideal %1$s</string>
+    <string name="prendas_versatil">%1$d%% versátil</string>
+    <string name="prendas_match">%1$d%% match</string>
+    <string name="prendas_detalle_disponible">Disponible en tu armario</string>
+    <string name="prendas_detalle_lavanderia">En lavandería</string>
+    <string name="prendas_detalle_prestada">Prestada</string>
+    <string name="prendas_detalle_eliminada">Eliminada del armario</string>
+    <string name="prendas_sin_marca">Sin marca</string>
+    <string name="prendas_sin_dato">—</string>
+    <string name="prendas_nunca">Nunca</string>
+    <string name="prendas_apta_lluvia">Apta para lluvia</string>
+    <string name="prendas_no_apta_lluvia">No apta para lluvia</string>
+    <string name="prendas_sin_combinaciones">Sin combinaciones disponibles</string>
+    <string name="prendas_ver_menos">Ver menos</string>
+    <string name="prendas_no_disponible_outfit">La prenda debe estar disponible para crear un outfit.</string>
+
+    <!-- Más opciones / eliminar -->
+    <string name="prendas_menu_disponible">Marcar como disponible</string>
+    <string name="prendas_menu_lavanderia">Mandar a lavandería</string>
+    <string name="prendas_menu_prestada">Marcar como prestada</string>
+    <string name="prendas_menu_editar">Editar</string>
+    <string name="prendas_menu_eliminar">Eliminar</string>
+    <string name="prendas_eliminar_titulo">¿Eliminar esta prenda?</string>
+    <string name="prendas_eliminar_msg">Ya no aparecerá en tu armario ni en nuevos outfits. Los outfits de tu historial la conservan.</string>
+    <string name="prendas_eliminar_ok">Eliminar</string>
+    <string name="prendas_cancelar">Cancelar</string>
+    <string name="prendas_eliminada_toast">Prenda eliminada</string>
+    <string name="prendas_estado_cambiado">Estado actualizado: %1$s</string>
+    <string name="prendas_error_guardar">No se pudo guardar el cambio.</string>
 </resources>

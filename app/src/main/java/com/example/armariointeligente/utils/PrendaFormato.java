@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.net.Uri;
+import android.text.TextUtils;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -12,6 +13,10 @@ import com.example.armariointeligente.database.PrendaDao;
 import com.example.armariointeligente.models.Prenda;
 
 import java.io.File;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Textos y vistas de una prenda que se repiten en el guardarropa y en el detalle.
@@ -74,6 +79,61 @@ public final class PrendaFormato {
         return ctx.getResources().getQuantityString(R.plurals.prendas_usada_veces, veces, veces);
     }
 
+    /** "Primavera / Verano" a partir de "PRIMAVERA,VERANO". Acepta valores con o sin ñ. */
+    public static String temporadas(Context ctx, Prenda p) {
+        List<String> textos = new ArrayList<>();
+        for (String t : p.getTemporadasLista()) {
+            String clave = sinAcentos(t);
+            if (clave.equals("PRIMAVERA")) textos.add(ctx.getString(R.string.temporada_primavera));
+            else if (clave.equals("VERANO")) textos.add(ctx.getString(R.string.temporada_verano));
+            else if (clave.equals("OTONO")) textos.add(ctx.getString(R.string.temporada_otono));
+            else if (clave.equals("INVIERNO")) textos.add(ctx.getString(R.string.temporada_invierno));
+            else if (clave.startsWith("TODO")) textos.add(ctx.getString(R.string.temporada_todo_anio));
+            else textos.add(t);
+        }
+        return textos.isEmpty() ? ctx.getString(R.string.prendas_sin_dato) : TextUtils.join(" / ", textos);
+    }
+
+    /** "Casual · Formal" a partir de "CASUAL,FORMAL". */
+    public static String ocasiones(Context ctx, Prenda p) {
+        List<String> textos = new ArrayList<>();
+        for (String o : p.getOcasionesLista()) {
+            String clave = sinAcentos(o);
+            if (clave.equals("CASUAL")) textos.add(ctx.getString(R.string.ocasion_casual));
+            else if (clave.equals("TRABAJO") || clave.equals(Constantes.CODIGO_SMART)) textos.add(ctx.getString(R.string.ocasion_trabajo));
+            else if (clave.equals("FORMAL")) textos.add(ctx.getString(R.string.ocasion_formal));
+            else if (clave.equals("DEPORTE")) textos.add(ctx.getString(R.string.ocasion_deporte));
+            else if (clave.equals("FIESTA")) textos.add(ctx.getString(R.string.ocasion_fiesta));
+            else textos.add(o);
+        }
+        return textos.isEmpty() ? ctx.getString(R.string.prendas_sin_dato) : TextUtils.join(" · ", textos);
+    }
+
+    /** "Medio · No apta para lluvia". */
+    public static String abrigoYLluvia(Context ctx, Prenda p) {
+        int nivel;
+        if (p.getNivelAbrigo() >= 3) nivel = R.string.abrigo_alto;
+        else if (p.getNivelAbrigo() == 2) nivel = R.string.abrigo_medio;
+        else nivel = R.string.abrigo_ligero;
+        return ctx.getString(nivel) + " · " + ctx.getString(
+                p.isAptaLluvia() ? R.string.prendas_apta_lluvia : R.string.prendas_no_apta_lluvia);
+    }
+
+    /** Color de la prenda (o gris si el hex no es válido). */
+    public static int colorDe(Prenda p) {
+        try {
+            if (p.getColorHex() != null) return Color.parseColor(p.getColorHex());
+        } catch (IllegalArgumentException ignored) {
+            // hex inválido
+        }
+        return Color.GRAY;
+    }
+
+    private static String sinAcentos(String texto) {
+        return Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toUpperCase(Locale.ROOT);
+    }
+
     /** "Color · material" (o lo que haya de los dos). */
     public static String detalle(Prenda p) {
         StringBuilder sb = new StringBuilder();
@@ -98,12 +158,6 @@ public final class PrendaFormato {
             return;
         }
         img.setImageResource(R.drawable.ic_gancho);
-        int tinte = Color.GRAY;
-        try {
-            if (p.getColorHex() != null) tinte = Color.parseColor(p.getColorHex());
-        } catch (IllegalArgumentException ignored) {
-            // hex inválido: gris
-        }
-        img.setImageTintList(ColorStateList.valueOf(tinte));
+        img.setImageTintList(ColorStateList.valueOf(colorDe(p)));
     }
 }
