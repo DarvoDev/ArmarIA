@@ -15,6 +15,7 @@ import com.example.armariointeligente.R;
 import com.example.armariointeligente.database.UsuarioDao;
 import com.example.armariointeligente.models.Usuario;
 import com.example.armariointeligente.utils.DbExecutor;
+import com.example.armariointeligente.utils.PrecargaContexto;
 import com.example.armariointeligente.utils.HashUtil;
 import com.example.armariointeligente.utils.SessionManager;
 
@@ -67,15 +68,16 @@ public class LoginActivity extends AppCompatActivity {
             Usuario u = new UsuarioDao(this).obtenerPorCorreo(correo);
             boolean ok = u != null && HashUtil.verificar(contrasena, u.getContrasenaHash());
             DbExecutor.enUi(() -> {
-                cargando(false);
                 if (!ok) {
+                    cargando(false);
                     mostrarError(getString(R.string.cuenta_credenciales));
                     return;
                 }
                 new SessionManager(this).guardarUsuario(u.getId());
                 Intent intent = new Intent(this, MainActivity.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
+                // Clima y agenda antes de Inicio (Integrante 3). El progress sigue visible.
+                PrecargaContexto.ejecutar(this, u.getId(), () -> startActivity(intent));
             });
         });
     }

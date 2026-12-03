@@ -10,6 +10,7 @@ import com.example.armariointeligente.R;
 import com.example.armariointeligente.database.DatosDemo;
 import com.example.armariointeligente.database.UsuarioDao;
 import com.example.armariointeligente.utils.DbExecutor;
+import com.example.armariointeligente.utils.PrecargaContexto;
 import com.example.armariointeligente.utils.SessionManager;
 
 /**
@@ -17,7 +18,7 @@ import com.example.armariointeligente.utils.SessionManager;
  * Layout: activity_splash.xml
  *
  * Revisa si hay sesión guardada y abre Inicio o Login.
- * (Precargar clima y agenda lo agrega el Integrante 3 con ContextoRepository.)
+ * Con sesión, antes de abrir Inicio precarga clima y agenda (PrecargaContexto, Integrante 3).
  */
 public class SplashActivity extends AppCompatActivity {
 
@@ -34,8 +35,9 @@ public class SplashActivity extends AppCompatActivity {
             if (BuildConfig.DEBUG) DatosDemo.cargarSiHaceFalta(this);
 
             SessionManager sesion = new SessionManager(this);
+            long usuarioId = sesion.getUsuarioId();
             boolean sesionValida = sesion.haySesion()
-                    && new UsuarioDao(this).obtener(sesion.getUsuarioId()) != null;
+                    && new UsuarioDao(this).obtener(usuarioId) != null;
             if (!sesionValida) sesion.cerrarSesion();
 
             long faltante = Math.max(0, ESPERA_MINIMA - (System.currentTimeMillis() - inicio));
@@ -43,7 +45,13 @@ public class SplashActivity extends AppCompatActivity {
                 Thread.sleep(faltante);
             } catch (InterruptedException ignored) {
             }
-            DbExecutor.enUi(() -> abrir(sesionValida ? MainActivity.class : LoginActivity.class));
+            DbExecutor.enUi(() -> {
+                if (sesionValida) {
+                    PrecargaContexto.ejecutar(this, usuarioId, () -> abrir(MainActivity.class));
+                } else {
+                    abrir(LoginActivity.class);
+                }
+            });
         });
     }
 
