@@ -3,7 +3,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="vertical">
 
     <View style="@style/AsaBottomSheet" />
@@ -41,9 +41,11 @@
 
     <View style="@style/Divisor" />
 
+    <!-- Ocupa el espacio libre para que el pie (Limpiar / Aplicar) siempre quede visible -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -125,7 +127,7 @@
                     style="@style/OpcionTarjeta"
                     android:layout_marginEnd="@dimen/espacio_chico"
                     android:drawableTop="@drawable/ic_sol"
-                    android:text="@string/temporada_primavera_verano" />
+                    android:text="@string/prendas_temp_primavera_verano" />
 
                 <RadioButton
                     android:id="@+id/rbOtonoInvierno"
