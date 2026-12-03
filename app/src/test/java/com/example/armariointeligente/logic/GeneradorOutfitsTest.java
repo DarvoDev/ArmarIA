@@ -341,6 +341,131 @@ public class GeneradorOutfitsTest {
                 outfits.get(0).getPieza(Constantes.ROL_CAPA));
     }
 
+    @Test
+    public void generar_empatePuntuacion_priorizaPrendaMasReciente() {
+        Usuario usuario = crearUsuario(1, Constantes.SENS_NORMAL);
+        Clima templado = crearClima(1, 19.0, 0.0);
+
+        Prenda supVieja = crearPrendaCompleta(1, "Camisa blanca vieja", Constantes.CAT_SUPERIOR, "Blanco",
+                "TODO_EL_AÑO", "CASUAL", 1, false);
+        supVieja.setFechaRegistro(1_000L);
+
+        Prenda supNueva = crearPrendaCompleta(20, "Camisa blanca nueva", Constantes.CAT_SUPERIOR, "Blanco",
+                "TODO_EL_AÑO", "CASUAL", 1, false);
+        supNueva.setFechaRegistro(5_000L);
+
+        Prenda inf = crearPrendaCompleta(2, "Pantalón marino", Constantes.CAT_INFERIOR, "Marino",
+                "TODO_EL_AÑO", "CASUAL", 2, false);
+        Prenda cal = crearPrendaCompleta(3, "Tenis blancos", Constantes.CAT_CALZADO, "Blanco",
+                "TODO_EL_AÑO", "CASUAL", 1, false);
+
+        List<Outfit> outfits = generador.generar(
+                Arrays.asList(supVieja, supNueva, inf, cal),
+                templado,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                usuario);
+
+        assertEquals(2, outfits.size());
+        assertEquals("En empate debe priorizar la prenda más reciente",
+                20, outfits.get(0).getPieza(Constantes.ROL_SUPERIOR).getPrendaId());
+    }
+
+    @Test
+    public void esCompatibleConContexto_validaFiltrosDuros() {
+        Usuario usuario = crearUsuario(1, Constantes.SENS_NORMAL);
+        Clima lluvia = crearClima(1, 18.0, 0.8);
+        Evento formal = crearEvento(1, "Presentación", Constantes.CODIGO_FORMAL, false);
+        List<Preferencia> prefs = Collections.singletonList(
+                new Preferencia(1, Constantes.PREF_EVITAR, "Estampado animal"));
+
+        Prenda valida = crearPrendaCompleta(1, "Camisa blanca", Constantes.CAT_SUPERIOR, "Blanco",
+                "TODO_EL_AÑO", "FORMAL", 1, false);
+        Prenda deportiva = crearPrendaCompleta(2, "Playera deportiva", Constantes.CAT_SUPERIOR, "Negro",
+                "TODO_EL_AÑO", "DEPORTE", 1, false);
+        Prenda calzadoNoLluvia = crearPrendaCompleta(3, "Mocasines gamuza", Constantes.CAT_CALZADO, "Café",
+                "TODO_EL_AÑO", "FORMAL", 1, false);
+        Prenda evitada = crearPrendaCompleta(4, "Blusa estampado animal", Constantes.CAT_SUPERIOR, "Beige",
+                "TODO_EL_AÑO", "FORMAL", 1, false);
+
+        assertTrue(generador.esCompatibleConContexto(valida, lluvia, Collections.singletonList(formal), prefs, usuario));
+        assertFalse(generador.esCompatibleConContexto(deportiva, lluvia, Collections.singletonList(formal), prefs, usuario));
+        assertFalse(generador.esCompatibleConContexto(calzadoNoLluvia, lluvia, Collections.singletonList(formal), prefs, usuario));
+        assertFalse(generador.esCompatibleConContexto(evitada, lluvia, Collections.singletonList(formal), prefs, usuario));
+    }
+
+    @Test
+    public void generar_calorEnInvierno_usaTemporadaCalidaYRespaldoSiNoHayInferiorLigero() {
+        Usuario usuario = crearUsuario(1, Constantes.SENS_NORMAL);
+        Clima calor = crearClima(1, 24.0, 0.0);
+        Evento formal = crearEvento(1, "Presentación", Constantes.CODIGO_FORMAL, false);
+
+        java.util.Calendar dic = java.util.Calendar.getInstance();
+        dic.set(2026, java.util.Calendar.DECEMBER, 3, 14, 0, 0);
+        long fechaDiciembre = dic.getTimeInMillis();
+
+        Prenda camisa = crearPrendaCompleta(1, "Camisa blanca", Constantes.CAT_SUPERIOR, "Blanco",
+                "PRIMAVERA,VERANO", "CASUAL,FORMAL", 1, false);
+        Prenda pantalonVestir = crearPrendaCompleta(2, "Pantalón marino", Constantes.CAT_INFERIOR, "Marino",
+                "TODO_EL_AÑO", "FORMAL", 2, false);
+        Prenda mocasines = crearPrendaCompleta(3, "Mocasines cafés", Constantes.CAT_CALZADO, "Café",
+                "TODO_EL_AÑO", "FORMAL", 1, false);
+
+        List<Outfit> outfits = generador.generar(
+                Arrays.asList(camisa, pantalonVestir, mocasines),
+                calor,
+                Collections.singletonList(formal),
+                Collections.emptyList(),
+                usuario,
+                null,
+                fechaDiciembre);
+
+        assertFalse("Debe generar outfits aun en tarde calurosa de diciembre con pantalón abrigo 2",
+                outfits.isEmpty());
+        assertEquals(2, outfits.get(0).getPieza(Constantes.ROL_INFERIOR).getPrendaId());
+        assertTrue(outfits.get(0).getRazon().toLowerCase(Locale.ROOT).contains("flexibilizó"));
+    }
+
+    @Test
+    public void seleccionarEventoPrincipal_ignoraPasadosYEligeActualOProximo() {
+        long hora = 60L * 60 * 1000;
+        long base = 1_700_000_000_000L; // 00:00 relativo
+        long ahora = base + 15 * hora;  // 15:00
+
+        Evento pasadoFormal = crearEvento(1, "Junta pasada", Constantes.CODIGO_FORMAL, false);
+        pasadoFormal.setInicio(base + 10 * hora);
+        pasadoFormal.setFin(base + 11 * hora);
+
+        Evento enCursoCasual = crearEvento(2, "Comida en curso", Constantes.CODIGO_CASUAL, false);
+        enCursoCasual.setInicio(base + 14 * hora);
+        enCursoCasual.setFin(base + 16 * hora);
+
+        Evento proximoSmart = crearEvento(3, "Junta tarde", Constantes.CODIGO_SMART, false);
+        proximoSmart.setInicio(base + 17 * hora);
+        proximoSmart.setFin(base + 18 * hora);
+
+        Evento lejanoFormal = crearEvento(4, "Gala noche", Constantes.CODIGO_FORMAL, false);
+        lejanoFormal.setInicio(base + 21 * hora);
+        lejanoFormal.setFin(base + 23 * hora);
+
+        // Con evento en curso -> elige el actual (2) sobre el pasado formal (1) y los futuros
+        Evento conActual = GeneradorOutfits.seleccionarEventoPrincipal(
+                Arrays.asList(pasadoFormal, enCursoCasual, proximoSmart, lejanoFormal), ahora);
+        assertNotNull(conActual);
+        assertEquals(2, conActual.getId());
+
+        // Sin evento en curso -> ignora pasado (1) y elige el más próximo (3) antes que el lejano (4)
+        Evento soloFuturos = GeneradorOutfits.seleccionarEventoPrincipal(
+                Arrays.asList(pasadoFormal, proximoSmart, lejanoFormal), ahora);
+        assertNotNull(soloFuturos);
+        assertEquals(3, soloFuturos.getId());
+
+        // Si todos ya pasaron -> null
+        Evento todosPasados = GeneradorOutfits.seleccionarEventoPrincipal(
+                Collections.singletonList(pasadoFormal), ahora);
+        assertNull(todosPasados);
+    }
+
     // =====================================================================
     // Pruebas de alternativas(...)
     // =====================================================================

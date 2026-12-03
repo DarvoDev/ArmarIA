@@ -133,30 +133,13 @@ public class GeneradorOutfits {
                 : Constantes.SENS_NORMAL;
 
         Clima climaEfectivo = usarClima ? clima : null;
-        Evento eventoPrincipal = usarAgenda ? seleccionarEventoPrincipal(eventos) : null;
+        Evento eventoPrincipal = usarAgenda ? seleccionarEventoPrincipal(eventos, fechaReferenciaMillis) : null;
         String temporadaActual = temporadaDe(fechaReferenciaMillis);
         PreferenciasContexto prefCtx = PreferenciasContexto.desde(preferencias, usarAprendizaje);
 
         RegistroDescartes descartes = new RegistroDescartes();
 
-        // 1) Filtros duros por rol
-        List<Prenda> superiores = new ArrayList<>();
-        List<Prenda> inferiores = new ArrayList<>();
-        List<Prenda> vestidos = new ArrayList<>();
-        List<Prenda> abrigos = new ArrayList<>();
-        List<Prenda> calzados = new ArrayList<>();
-        List<Prenda> accesorios = new ArrayList<>();
-
-        for (Prenda p : prendas) {
-            if (p == null) continue;
-            if (!pasaFiltrosDuros(p, climaEfectivo, sensibilidad, temporadaActual,
-                    eventoPrincipal, prefCtx, descartes)) {
-                continue;
-            }
-            clasificarPorCategoria(p, superiores, inferiores, vestidos, abrigos, calzados, accesorios);
-        }
-
-        // Aplicar prendaFija (obligatoria en su rol)
+        // Determinar política de capa (abrigo) según ReglasClima y prendaFija
         String rolFijo = null;
         boolean fijaEsVestido = false;
         if (prendaFija != null) {
@@ -165,31 +148,9 @@ public class GeneradorOutfits {
             if (rolFijo == null) {
                 return new ArrayList<>();
             }
-            if (Constantes.CAT_VESTIDO.equals(catFija)) {
-                fijaEsVestido = true;
-                vestidos = Collections.singletonList(prendaFija);
-                superiores = Collections.emptyList();
-                inferiores = Collections.emptyList();
-            } else if (Constantes.CAT_SUPERIOR.equals(catFija)) {
-                superiores = Collections.singletonList(prendaFija);
-                vestidos = Collections.emptyList();
-            } else if (Constantes.CAT_INFERIOR.equals(catFija)) {
-                inferiores = Collections.singletonList(prendaFija);
-                vestidos = Collections.emptyList();
-            } else if (Constantes.CAT_ABRIGO.equals(catFija)) {
-                abrigos = Collections.singletonList(prendaFija);
-            } else if (Constantes.CAT_CALZADO.equals(catFija)) {
-                calzados = Collections.singletonList(prendaFija);
-            } else if (Constantes.CAT_ACCESORIO.equals(catFija)) {
-                accesorios = Collections.singletonList(prendaFija);
-            }
+            fijaEsVestido = Constantes.CAT_VESTIDO.equals(catFija);
         }
 
-        if (calzados.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        // Determinar política de capa (abrigo) según ReglasClima y prendaFija
         boolean capaObligatoria = false;
         boolean sinCapa = false;
         if (Constantes.ROL_CAPA.equals(rolFijo)) {
@@ -201,7 +162,52 @@ public class GeneradorOutfits {
             sinCapa = ReglasClima.RANGO_CALOR.equals(rango) && !capaObligatoria;
         }
 
-        if (capaObligatoria && abrigos.isEmpty()) {
+        // 1) Filtros duros por rol (con respaldo progresivo si algún rol obligatorio queda vacío)
+        List<Prenda> superiores = new ArrayList<>();
+        List<Prenda> inferiores = new ArrayList<>();
+        List<Prenda> vestidos = new ArrayList<>();
+        List<Prenda> abrigos = new ArrayList<>();
+        List<Prenda> calzados = new ArrayList<>();
+        List<Prenda> accesorios = new ArrayList<>();
+
+        filtrarYClasificar(prendas, climaEfectivo, sensibilidad, temporadaActual,
+                eventoPrincipal, prefCtx, descartes, false, false,
+                superiores, inferiores, vestidos, abrigos, calzados, accesorios);
+        aplicarPrendaFija(prendaFija, superiores, inferiores, vestidos, abrigos, calzados, accesorios);
+
+        boolean filtrosFlexibilizados = false;
+        if (!tieneEstructuraValida(superiores, inferiores, vestidos, abrigos, calzados, capaObligatoria)) {
+            superiores = new ArrayList<>();
+            inferiores = new ArrayList<>();
+            vestidos = new ArrayList<>();
+            abrigos = new ArrayList<>();
+            calzados = new ArrayList<>();
+            accesorios = new ArrayList<>();
+            filtrarYClasificar(prendas, climaEfectivo, sensibilidad, temporadaActual,
+                    eventoPrincipal, prefCtx, new RegistroDescartes(), true, false,
+                    superiores, inferiores, vestidos, abrigos, calzados, accesorios);
+            aplicarPrendaFija(prendaFija, superiores, inferiores, vestidos, abrigos, calzados, accesorios);
+            filtrosFlexibilizados = true;
+        }
+
+        if (!tieneEstructuraValida(superiores, inferiores, vestidos, abrigos, calzados, capaObligatoria)) {
+            superiores = new ArrayList<>();
+            inferiores = new ArrayList<>();
+            vestidos = new ArrayList<>();
+            abrigos = new ArrayList<>();
+            calzados = new ArrayList<>();
+            accesorios = new ArrayList<>();
+            filtrarYClasificar(prendas, climaEfectivo, sensibilidad, temporadaActual,
+                    eventoPrincipal, prefCtx, new RegistroDescartes(), true, true,
+                    superiores, inferiores, vestidos, abrigos, calzados, accesorios);
+            aplicarPrendaFija(prendaFija, superiores, inferiores, vestidos, abrigos, calzados, accesorios);
+            if (capaObligatoria && abrigos.isEmpty() && !Constantes.ROL_CAPA.equals(rolFijo)) {
+                capaObligatoria = false;
+            }
+            filtrosFlexibilizados = true;
+        }
+
+        if (calzados.isEmpty() || (capaObligatoria && abrigos.isEmpty())) {
             return new ArrayList<>();
         }
 
@@ -260,7 +266,11 @@ public class GeneradorOutfits {
         candidatos.sort((a, b) -> {
             int cmp = Double.compare(b.puntuacion, a.puntuacion);
             if (cmp != 0) return cmp;
-            return Long.compare(a.superiorId, b.superiorId);
+            int cmpFecha = Long.compare(b.maxFechaRegistro, a.maxFechaRegistro);
+            if (cmpFecha != 0) return cmpFecha;
+            int cmpId = Long.compare(b.maxPrendaId, a.maxPrendaId);
+            if (cmpId != 0) return cmpId;
+            return Long.compare(b.superiorId, a.superiorId);
         });
 
         // 3) Seleccionar los 3 mejores sin repetir la misma prenda superior
@@ -291,12 +301,46 @@ public class GeneradorOutfits {
                     temporadaActual,
                     eventoPrincipal,
                     descartes,
+                    filtrosFlexibilizados,
                     fechaReferenciaMillis,
                     resultado.size() + 1);
             resultado.add(outfit);
         }
 
         return resultado;
+    }
+
+    /**
+     * Indica si una prenda individual cumple todos los filtros duros del contexto actual
+     * (disponibilidad, clima/lluvia, temporada, evento principal y reglas EVITAR).
+     */
+    public boolean esCompatibleConContexto(Prenda prenda, Clima clima, List<Evento> eventos,
+                                           List<Preferencia> preferencias, Usuario usuario) {
+        return esCompatibleConContexto(prenda, clima, eventos, preferencias, usuario,
+                System.currentTimeMillis());
+    }
+
+    /** Sobrecarga con fecha de referencia explícita para pruebas deterministas de temporada. */
+    public boolean esCompatibleConContexto(Prenda prenda, Clima clima, List<Evento> eventos,
+                                           List<Preferencia> preferencias, Usuario usuario,
+                                           long fechaReferenciaMillis) {
+        if (prenda == null) {
+            return false;
+        }
+        boolean usarClima = usuario == null || usuario.isUsarClima();
+        boolean usarAgenda = usuario == null || usuario.isUsarAgenda();
+        boolean usarAprendizaje = usuario == null || usuario.isAprender();
+        String sensibilidad = (usuario != null && usuario.getSensibilidad() != null)
+                ? usuario.getSensibilidad()
+                : Constantes.SENS_NORMAL;
+
+        Clima climaEfectivo = usarClima ? clima : null;
+        Evento eventoPrincipal = usarAgenda ? seleccionarEventoPrincipal(eventos, fechaReferenciaMillis) : null;
+        String temporadaActual = temporadaDe(fechaReferenciaMillis);
+        PreferenciasContexto prefCtx = PreferenciasContexto.desde(preferencias, usarAprendizaje);
+
+        return pasaFiltrosDuros(prenda, climaEfectivo, sensibilidad, temporadaActual,
+                eventoPrincipal, prefCtx, new RegistroDescartes());
     }
 
     // =====================================================================
@@ -346,9 +390,7 @@ public class GeneradorOutfits {
                 : Constantes.SENS_NORMAL;
         boolean usarClima = usuario == null || usuario.isUsarClima();
         Clima climaEfectivo = usarClima ? clima : null;
-        Evento eventoActivo = (evento != null && !Constantes.EVENTO_CANCELADO.equalsIgnoreCase(evento.getEstado()))
-                ? evento
-                : null;
+        Evento eventoActivo = esEventoVigente(evento, fechaReferenciaMillis) ? evento : null;
         String temporadaActual = temporadaDe(fechaReferenciaMillis);
         PreferenciasContexto prefCtx = PreferenciasContexto.desde(
                 preferencias, usuario == null || usuario.isAprender());
@@ -616,7 +658,15 @@ public class GeneradorOutfits {
     private boolean pasaFiltrosDuros(Prenda p, Clima clima, String sensibilidad,
                                      String temporadaActual, Evento eventoPrincipal,
                                      PreferenciasContexto prefCtx, RegistroDescartes descartes) {
-        // 1. Disponibilidad
+        return pasaFiltrosDuros(p, clima, sensibilidad, temporadaActual,
+                eventoPrincipal, prefCtx, descartes, false, false);
+    }
+
+    private boolean pasaFiltrosDuros(Prenda p, Clima clima, String sensibilidad,
+                                     String temporadaActual, Evento eventoPrincipal,
+                                     PreferenciasContexto prefCtx, RegistroDescartes descartes,
+                                     boolean relajarAbrigoYTemporada, boolean relajarOcasion) {
+        // 1. Disponibilidad (nunca se relaja)
         if (!p.isDisponible()) {
             descartes.registrarNoDisponible(p);
             return false;
@@ -633,9 +683,14 @@ public class GeneradorOutfits {
             boolean llueve = ReglasClima.hayLluvia(clima.getProbLluvia());
             int abrigoMin = ReglasClima.abrigoMinimo(clima.getTemperatura(), sensibilidad);
             int abrigoMax = ReglasClima.abrigoMaximo(clima.getTemperatura(), sensibilidad);
+            if (relajarAbrigoYTemporada) {
+                abrigoMin = Math.max(1, abrigoMin - 1);
+                abrigoMax = Math.min(3, abrigoMax + 1);
+            }
 
             // Lluvia >= 50%: calzado y capa deben ser apta_lluvia
-            if (llueve && (Constantes.CAT_CALZADO.equals(cat) || Constantes.CAT_ABRIGO.equals(cat))
+            if (!relajarOcasion && llueve
+                    && (Constantes.CAT_CALZADO.equals(cat) || Constantes.CAT_ABRIGO.equals(cat))
                     && !p.isAptaLluvia()) {
                 descartes.registrarLluvia(p);
                 return false;
@@ -662,19 +717,20 @@ public class GeneradorOutfits {
             }
         }
 
-        // 4. Temporada compatible con la fecha actual o TODO_EL_AÑO
-        if (!esCompatibleConTemporada(p, temporadaActual)) {
+        // 4. Temporada compatible con la fecha actual, el clima real o TODO_EL_AÑO
+        if (!relajarAbrigoYTemporada && !esCompatibleConTemporada(p, temporadaActual, clima, sensibilidad)) {
             descartes.registrarTemporada(p);
             return false;
         }
 
         // 5. Ocasión compatible con el evento principal del día
-        if (eventoPrincipal != null && !esCompatibleConEvento(p, eventoPrincipal.getCodigo())) {
+        if (!relajarOcasion && eventoPrincipal != null
+                && !esCompatibleConEvento(p, eventoPrincipal.getCodigo())) {
             descartes.registrarOcasion(p);
             return false;
         }
 
-        // 6. Reglas de descarte (EVITAR)
+        // 6. Reglas de descarte (EVITAR — nunca se relajan)
         String reglaViolada = prefCtx.reglaEvitarViolada(p);
         if (reglaViolada != null) {
             descartes.registrarEvitar(p, reglaViolada);
@@ -684,12 +740,84 @@ public class GeneradorOutfits {
         return true;
     }
 
-    private boolean esCompatibleConTemporada(Prenda p, String temporadaActual) {
+    private void filtrarYClasificar(List<Prenda> prendas, Clima clima, String sensibilidad,
+                                    String temporadaActual, Evento eventoPrincipal,
+                                    PreferenciasContexto prefCtx, RegistroDescartes descartes,
+                                    boolean relajarAbrigoYTemporada, boolean relajarOcasion,
+                                    List<Prenda> superiores, List<Prenda> inferiores,
+                                    List<Prenda> vestidos, List<Prenda> abrigos,
+                                    List<Prenda> calzados, List<Prenda> accesorios) {
+        for (Prenda p : prendas) {
+            if (p == null) continue;
+            if (!pasaFiltrosDuros(p, clima, sensibilidad, temporadaActual, eventoPrincipal,
+                    prefCtx, descartes, relajarAbrigoYTemporada, relajarOcasion)) {
+                continue;
+            }
+            clasificarPorCategoria(p, superiores, inferiores, vestidos, abrigos, calzados, accesorios);
+        }
+    }
+
+    private static void aplicarPrendaFija(Prenda prendaFija,
+                                          List<Prenda> superiores, List<Prenda> inferiores,
+                                          List<Prenda> vestidos, List<Prenda> abrigos,
+                                          List<Prenda> calzados, List<Prenda> accesorios) {
+        if (prendaFija == null) return;
+        String catFija = normalizarClave(prendaFija.getCategoria());
+        if (Constantes.CAT_VESTIDO.equals(catFija)) {
+            vestidos.clear();
+            vestidos.add(prendaFija);
+            superiores.clear();
+            inferiores.clear();
+        } else if (Constantes.CAT_SUPERIOR.equals(catFija)) {
+            superiores.clear();
+            superiores.add(prendaFija);
+            vestidos.clear();
+        } else if (Constantes.CAT_INFERIOR.equals(catFija)) {
+            inferiores.clear();
+            inferiores.add(prendaFija);
+            vestidos.clear();
+        } else if (Constantes.CAT_ABRIGO.equals(catFija)) {
+            abrigos.clear();
+            abrigos.add(prendaFija);
+        } else if (Constantes.CAT_CALZADO.equals(catFija)) {
+            calzados.clear();
+            calzados.add(prendaFija);
+        } else if (Constantes.CAT_ACCESORIO.equals(catFija)) {
+            accesorios.clear();
+            accesorios.add(prendaFija);
+        }
+    }
+
+    private static boolean tieneEstructuraValida(List<Prenda> superiores, List<Prenda> inferiores,
+                                                 List<Prenda> vestidos, List<Prenda> abrigos,
+                                                 List<Prenda> calzados, boolean capaObligatoria) {
+        if (calzados.isEmpty()) {
+            return false;
+        }
+        if (capaObligatoria && abrigos.isEmpty()) {
+            return false;
+        }
+        return (!superiores.isEmpty() && !inferiores.isEmpty()) || !vestidos.isEmpty();
+    }
+
+    private boolean esCompatibleConTemporada(Prenda p, String temporadaActual,
+                                             Clima clima, String sensibilidad) {
         Set<String> temps = normalizarConjunto(p.getTemporadasLista());
-        if (temps.isEmpty()) {
+        if (temps.isEmpty() || temps.contains(TEMPORADA_TODO_EL_ANO)
+                || temps.contains(temporadaActual)) {
             return true;
         }
-        return temps.contains(TEMPORADA_TODO_EL_ANO) || temps.contains(temporadaActual);
+        if (clima == null) {
+            return false;
+        }
+        String rango = ReglasClima.rango(clima.getTemperatura(), sensibilidad);
+        if (ReglasClima.RANGO_CALOR.equals(rango)) {
+            return temps.contains(TEMPORADA_PRIMAVERA) || temps.contains(TEMPORADA_VERANO);
+        }
+        if (ReglasClima.RANGO_FRIO.equals(rango)) {
+            return temps.contains(TEMPORADA_OTONO) || temps.contains(TEMPORADA_INVIERNO);
+        }
+        return temps.contains(TEMPORADA_PRIMAVERA) || temps.contains(TEMPORADA_OTONO);
     }
 
     private boolean esCompatibleConEvento(Prenda p, String codigoEvento) {
@@ -972,6 +1100,7 @@ public class GeneradorOutfits {
     private Outfit construirOutfit(OutfitPuntuado cand, Usuario usuario, Clima clima,
                                    String sensibilidad, String temporadaActual,
                                    Evento eventoPrincipal, RegistroDescartes descartes,
+                                   boolean filtrosFlexibilizados,
                                    long fechaMillis, int indice) {
         Outfit o = new Outfit();
         o.setUsuarioId(usuario != null ? usuario.getId() : 0);
@@ -980,7 +1109,8 @@ public class GeneradorOutfits {
         o.setEstado(Constantes.OUTFIT_PROPUESTO);
         o.setOrigen(Constantes.ORIGEN_IA);
         o.setPuntuacion(cand.puntuacion);
-        o.setRazon(generarRazon(eventoPrincipal, clima, sensibilidad, temporadaActual, descartes));
+        o.setRazon(generarRazon(eventoPrincipal, clima, sensibilidad, temporadaActual,
+                descartes, filtrosFlexibilizados));
         o.setFavorito(false);
         o.setVersion(1);
         o.setClimaId(clima != null ? clima.getId() : 0);
@@ -1024,7 +1154,8 @@ public class GeneradorOutfits {
     }
 
     private String generarRazon(Evento evento, Clima clima, String sensibilidad,
-                                String temporadaActual, RegistroDescartes descartes) {
+                                String temporadaActual, RegistroDescartes descartes,
+                                boolean filtrosFlexibilizados) {
         StringBuilder sb = new StringBuilder();
 
         if (evento != null) {
@@ -1049,9 +1180,13 @@ public class GeneradorOutfits {
                     .append(").");
         }
 
-        String notaDescarte = descartes.resumen();
-        if (!notaDescarte.isEmpty()) {
-            sb.append(' ').append(notaDescarte);
+        if (filtrosFlexibilizados) {
+            sb.append(" Se flexibilizó el filtro por disponibilidad en tu armario.");
+        } else {
+            String notaDescarte = descartes.resumen();
+            if (!notaDescarte.isEmpty()) {
+                sb.append(' ').append(notaDescarte);
+            }
         }
         return sb.toString();
     }
@@ -1170,23 +1305,62 @@ public class GeneradorOutfits {
     // Helpers internos generales
     // =====================================================================
 
-    private static Evento seleccionarEventoPrincipal(List<Evento> eventos) {
+    /**
+     * Indica si el evento sigue vigente en {@code ahoraMillis}: no está cancelado y todavía no
+     * termina (pasa su hora de fin, o su hora de inicio si no tiene fin).
+     * Eventos sin horario ({@code inicio <= 0 && fin <= 0}) se consideran vigentes.
+     */
+    public static boolean esEventoVigente(Evento e, long ahoraMillis) {
+        if (e == null || Constantes.EVENTO_CANCELADO.equalsIgnoreCase(e.getEstado())) {
+            return false;
+        }
+        long termina = e.getFin() > 0 ? e.getFin() : e.getInicio();
+        if (termina <= 0) {
+            return true;
+        }
+        return termina > ahoraMillis;
+    }
+
+    /**
+     * Selecciona el evento vigente más relevante en {@code ahoraMillis}: ignora cancelados y
+     * eventos cuya hora ya pasó; prioriza el evento en curso (actual) o, si no hay ninguno en
+     * curso, el más próximo por hora de inicio. En empate de hora, desempata por formalidad.
+     */
+    public static Evento seleccionarEventoPrincipal(List<Evento> eventos, long ahoraMillis) {
         if (eventos == null || eventos.isEmpty()) {
             return null;
         }
-        Evento principal = null;
-        int mejorPrioridad = -1;
+        Evento actual = null;
+        Evento proximo = null;
         for (Evento e : eventos) {
-            if (e == null) continue;
-            if (Constantes.EVENTO_CANCELADO.equalsIgnoreCase(e.getEstado())) continue;
-            int prioridad = PRIORIDAD_EVENTO.getOrDefault(normalizarClave(e.getCodigo()), 0);
-            if (principal == null || prioridad > mejorPrioridad
-                    || (prioridad == mejorPrioridad && e.getInicio() < principal.getInicio())) {
-                principal = e;
-                mejorPrioridad = prioridad;
+            if (!esEventoVigente(e, ahoraMillis)) {
+                continue;
+            }
+            boolean enCurso = e.getInicio() > 0 && e.getInicio() <= ahoraMillis
+                    && e.getFin() > ahoraMillis;
+            if (enCurso) {
+                if (actual == null || esMejorCandidatoEvento(e, actual, true)) {
+                    actual = e;
+                }
+            } else {
+                if (proximo == null || esMejorCandidatoEvento(e, proximo, false)) {
+                    proximo = e;
+                }
             }
         }
-        return principal;
+        return actual != null ? actual : proximo;
+    }
+
+    private static boolean esMejorCandidatoEvento(Evento cand, Evento mejor, boolean enCurso) {
+        if (!enCurso && cand.getInicio() != mejor.getInicio()) {
+            return cand.getInicio() < mejor.getInicio();
+        }
+        int prioCand = PRIORIDAD_EVENTO.getOrDefault(normalizarClave(cand.getCodigo()), 0);
+        int prioMejor = PRIORIDAD_EVENTO.getOrDefault(normalizarClave(mejor.getCodigo()), 0);
+        if (prioCand != prioMejor) {
+            return prioCand > prioMejor;
+        }
+        return cand.getInicio() < mejor.getInicio();
     }
 
     private static void clasificarPorCategoria(Prenda p, List<Prenda> superiores,
@@ -1219,7 +1393,9 @@ public class GeneradorOutfits {
             if (cmpFav != 0) return cmpFav;
             int cmpUso = Integer.compare(a.getVecesUsada(), b.getVecesUsada());
             if (cmpUso != 0) return cmpUso;
-            return Long.compare(a.getId(), b.getId());
+            int cmpFecha = Long.compare(b.getFechaRegistro(), a.getFechaRegistro());
+            if (cmpFecha != 0) return cmpFecha;
+            return Long.compare(b.getId(), a.getId());
         });
         return copia.subList(0, limite);
     }
@@ -1547,11 +1723,34 @@ public class GeneradorOutfits {
         final List<PiezaOutfit> piezas;
         final double puntuacion;
         final long superiorId;
+        final long maxFechaRegistro;
+        final long maxPrendaId;
 
         OutfitPuntuado(List<PiezaOutfit> piezas, double puntuacion, long superiorId) {
             this.piezas = piezas;
             this.puntuacion = puntuacion;
             this.superiorId = superiorId;
+            long maxFecha = 0;
+            long maxId = 0;
+            if (piezas != null) {
+                for (PiezaOutfit pieza : piezas) {
+                    if (pieza == null) continue;
+                    if (pieza.getPrendaId() > maxId) {
+                        maxId = pieza.getPrendaId();
+                    }
+                    Prenda p = pieza.getPrenda();
+                    if (p != null) {
+                        if (p.getFechaRegistro() > maxFecha) {
+                            maxFecha = p.getFechaRegistro();
+                        }
+                        if (p.getId() > maxId) {
+                            maxId = p.getId();
+                        }
+                    }
+                }
+            }
+            this.maxFechaRegistro = maxFecha;
+            this.maxPrendaId = maxId;
         }
     }
 

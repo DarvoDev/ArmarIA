@@ -24,6 +24,7 @@ import com.example.armariointeligente.R;
 import com.example.armariointeligente.adapters.OutfitCarruselAdapter;
 import com.example.armariointeligente.database.DatosDemo;
 import com.example.armariointeligente.fragments.CambiarPrendaBottomSheet;
+import com.example.armariointeligente.logic.GeneradorOutfits;
 import com.example.armariointeligente.models.Clima;
 import com.example.armariointeligente.models.Evento;
 import com.example.armariointeligente.models.Outfit;
@@ -244,8 +245,9 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
 
         final long repetirId = extraOutfitId;
         final long fijaId = extraPrendaFijaId;
-        // Consumir el extra de repetir look para no duplicarlo en futuros onResume
+        // Consumir ambos extras para no repetir ni fijar la prenda en futuros onResume
         extraOutfitId = -1;
+        extraPrendaFijaId = -1;
 
         repository.cargarEstadoInicial(usuarioId, repetirId, fijaId, new Callback<OutfitRepository.EstadoInicio>() {
             @Override
@@ -259,6 +261,9 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
                     Toast.makeText(MainActivity.this, R.string.outfits_repetir_ok, Toast.LENGTH_SHORT).show();
                 } else if (fijaId > 0 && !estado.outfits.isEmpty()) {
                     Toast.makeText(MainActivity.this, R.string.outfits_prenda_fija_ok, Toast.LENGTH_SHORT).show();
+                } else if (estado.outfitsActualizados && !estado.outfits.isEmpty()) {
+                    enfocarPrimeraPropuesta(estado.outfits);
+                    Toast.makeText(MainActivity.this, R.string.outfits_actualizados_auto, Toast.LENGTH_SHORT).show();
                 }
 
                 if (!syncInicialDisparada) {
@@ -612,13 +617,14 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
         if (principal == null || eventosHoy == null || eventosHoy.isEmpty()) {
             return 0;
         }
-        int activos = 0;
+        long ahora = System.currentTimeMillis();
+        int vigentes = 0;
         for (Evento e : eventosHoy) {
-            if (e != null && !Constantes.EVENTO_CANCELADO.equalsIgnoreCase(e.getEstado())) {
-                activos++;
+            if (GeneradorOutfits.esEventoVigente(e, ahora)) {
+                vigentes++;
             }
         }
-        return Math.max(0, activos - 1);
+        return Math.max(0, vigentes - 1);
     }
 
     private void pintarOutfits(List<Outfit> outfits) {
@@ -733,6 +739,21 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
     // =====================================================================
     // Helpers internos
     // =====================================================================
+
+    private void enfocarPrimeraPropuesta(List<Outfit> outfits) {
+        int indice = 0;
+        for (int i = 0; i < outfits.size(); i++) {
+            Outfit o = outfits.get(i);
+            if (o != null && Constantes.OUTFIT_PROPUESTO.equals(o.getEstado())) {
+                indice = i;
+                break;
+            }
+        }
+        posicionVisible = indice;
+        rvOutfits.scrollToPosition(indice);
+        pintarIndicadores(outfits.size(), posicionVisible);
+        actualizarBotonElegir(adapter.getOutfitEn(posicionVisible));
+    }
 
     private Outfit obtenerOutfitVisible() {
         return adapter != null ? adapter.getOutfitEn(posicionVisible) : null;

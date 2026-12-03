@@ -81,6 +81,7 @@
     <string name="outfits_ya_elegido">Outfit elegido para hoy</string>
     <string name="outfits_cambio_aplicado">Pieza actualizada en tu outfit</string>
     <string name="outfits_regenerados_ok">Nuevas propuestas generadas</string>
+    <string name="outfits_actualizados_auto">Propuestas actualizadas con tus cambios</string>
     <string name="outfits_repetir_ok">Look cargado desde tu historial</string>
     <string name="outfits_prenda_fija_ok">Outfits creados con tu prenda elegida</string>
 </resources>
