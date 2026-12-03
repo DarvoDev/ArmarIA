@@ -21,6 +21,7 @@ import com.example.armariointeligente.utils.DbExecutor;
 import com.example.armariointeligente.utils.EstadoView;
 import com.example.armariointeligente.utils.NavegacionHelper;
 import com.example.armariointeligente.utils.SessionManager;
+import com.example.armariointeligente.utils.TarjetasContexto;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.List;
@@ -94,6 +95,7 @@ public class GuardarropaActivity extends AppCompatActivity implements PrendaAdap
     protected void onResume() {
         super.onResume();
         cargar(); // al volver de agregar, editar o eliminar puede haber cambios
+        TarjetasContexto.cargarHeader(this, usuarioId); // pastilla de clima del header (Integrante 3)
     }
 
     @Override

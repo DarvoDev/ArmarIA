@@ -289,6 +289,7 @@
                                 android:textSize="@dimen/texto_cuerpo_chico" />
 
                             <TextView
+                                android:id="@+id/txtDetalleFondo"
                                 style="@style/TextoSubtitulo"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"

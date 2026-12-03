@@ -87,6 +87,14 @@
     <string name="prendas_ayuda_msg">1. Toma una foto o elige una de tu galería: el fondo se elimina automáticamente.\n\n2. Revisa la clasificación: tipo, color y temporada son obligatorios. El nivel de abrigo, la lluvia y la ocasión ayudan a recomendarla con el clima y tu agenda.\n\n3. Guarda la prenda en tu armario.</string>
     <string name="prendas_entendido">Entendido</string>
 
+    <!-- Foto -->
+    <string name="prendas_permiso_camara">Sin permiso de cámara. Puedes elegir una foto de la galería.</string>
+    <string name="prendas_sin_camara">No hay una app de cámara disponible.</string>
+    <string name="prendas_error_foto">No se pudo cargar la foto.</string>
+    <string name="prendas_foto_lista">Foto guardada</string>
+    <string name="prendas_foto_sin_fondo">Sin quitar el fondo todavía</string>
+    <string name="prendas_paso_pendiente">Pendiente</string>
+
     <!-- Colores extra del selector "Otro" (se guardan con este nombre) -->
     <string name="prendas_color_celeste">Celeste</string>
     <string name="prendas_color_verde">Verde</string>

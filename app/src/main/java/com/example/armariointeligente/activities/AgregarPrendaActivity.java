@@ -1,17 +1,24 @@
 package com.example.armariointeligente.activities;
 
+import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -24,12 +31,14 @@ import com.example.armariointeligente.database.PrendaDao;
 import com.example.armariointeligente.models.Prenda;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
+import com.example.armariointeligente.utils.ImagenUtils;
 import com.example.armariointeligente.utils.SessionManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
+import java.io.File;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,13 +55,19 @@ import java.util.Locale;
  * temporadas PRIMAVERA, VERANO, OTOÑO, INVIERNO, TODO_EL_AÑO · ocasiones CASUAL, TRABAJO,
  * FORMAL, DEPORTE, FIESTA · color con su nombre ("Beige") y hex · etiquetas "#lino,#fresco".
  *
- * <p>Pendiente (paso 5 y 6): foto con cámara / galería y remoción de fondo.
+ * <p>Foto: cámara ({@code TakePicture} + FileProvider, con permiso CAMERA en tiempo de ejecución)
+ * o galería ({@code GetContent}). La imagen se escala y se guarda en files/prendas/ con
+ * {@link ImagenUtils}; si el usuario sale sin guardar, el archivo nuevo se borra.
+ *
+ * <p>Pendiente (paso 6): remoción de fondo.
  */
 public class AgregarPrendaActivity extends AppCompatActivity {
 
     private static final String CLAVE_COLOR_NOMBRE = "color_nombre";
     private static final String CLAVE_COLOR_HEX = "color_hex";
     private static final String CLAVE_TAGS = "tags";
+    private static final String CLAVE_FOTO_NUEVA = "foto_nueva";
+    private static final String CLAVE_ARCHIVO_CAMARA = "archivo_camara";
 
     private static final String TODO_EL_ANIO = "TODO_EL_AÑO";
 
@@ -75,6 +90,14 @@ public class AgregarPrendaActivity extends AppCompatActivity {
     private String colorNombre;            // null = sin elegir
     private String colorHex;
     private final ArrayList<String> tags = new ArrayList<>();
+
+    // Foto
+    private String fotoNueva;              // foto tomada en esta pantalla y aún no guardada en la BD
+    private File archivoCamara;            // temporal en cache/fotos/ donde escribe la app de cámara
+    private boolean guardado;              // true tras guardar: la foto nueva ya pertenece a la prenda
+    private ActivityResultLauncher<Uri> lanzadorCamara;
+    private ActivityResultLauncher<String> lanzadorGaleria;
+    private ActivityResultLauncher<String> lanzadorPermiso;
 
     private EditText etNombre, etMarca, etMaterial;
     private ChipGroup chipGroupCategoria, chipGroupTemporada, chipGroupOcasion, chipGroupTags;
@@ -100,6 +123,7 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         setContentView(R.layout.activity_agregar_prenda);
 
         prendaId = getIntent().getLongExtra(Constantes.EXTRA_PRENDA_ID, -1);
+        registrarLanzadores(); // deben registrarse antes de que la Activity arranque
 
         etNombre = findViewById(R.id.etNombrePrenda);
         etMarca = findViewById(R.id.etMarca);
@@ -122,6 +146,8 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         findViewById(R.id.btnAtras).setOnClickListener(v -> finish());
         findViewById(R.id.btnAyuda).setOnClickListener(v -> mostrarAyuda());
         findViewById(R.id.btnAgregarTag).setOnClickListener(v -> pedirTag());
+        findViewById(R.id.btnTomarFoto).setOnClickListener(v -> tomarFoto());
+        findViewById(R.id.btnGaleria).setOnClickListener(v -> lanzadorGaleria.launch("image/*"));
         btnGuardar.setOnClickListener(v -> guardar());
 
         if (prendaId != -1) {
@@ -135,9 +161,14 @@ public class AgregarPrendaActivity extends AppCompatActivity {
             colorHex = savedInstanceState.getString(CLAVE_COLOR_HEX);
             ArrayList<String> guardados = savedInstanceState.getStringArrayList(CLAVE_TAGS);
             if (guardados != null) tags.addAll(guardados);
+            fotoNueva = savedInstanceState.getString(CLAVE_FOTO_NUEVA);
+            String camara = savedInstanceState.getString(CLAVE_ARCHIVO_CAMARA);
+            if (camara != null) archivoCamara = new File(camara);
         }
+        if (fotoNueva != null) mostrarFoto(fotoNueva, fotoNueva);
         pintarColorSeleccionado();
         pintarTags();
+        actualizarPasos();
 
         if (prendaId != -1) {
             cargarPrenda(savedInstanceState == null);
@@ -150,6 +181,143 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         outState.putString(CLAVE_COLOR_NOMBRE, colorNombre);
         outState.putString(CLAVE_COLOR_HEX, colorHex);
         outState.putStringArrayList(CLAVE_TAGS, tags);
+        // La app de cámara puede cerrar nuestro proceso: hay que recordar dónde iba a escribir
+        outState.putString(CLAVE_FOTO_NUEVA, fotoNueva);
+        outState.putString(CLAVE_ARCHIVO_CAMARA, archivoCamara == null ? null : archivoCamara.getAbsolutePath());
+    }
+
+    @Override
+    protected void onDestroy() {
+        // Salir sin guardar: la foto nueva quedaría huérfana en files/prendas/
+        if (isFinishing()) {
+            if (!guardado) ImagenUtils.borrar(fotoNueva);
+            if (archivoCamara != null) ImagenUtils.borrar(archivoCamara.getAbsolutePath());
+        }
+        super.onDestroy();
+    }
+
+    // =====================================================================
+    // Foto: cámara y galería
+    // =====================================================================
+
+    private void registrarLanzadores() {
+        lanzadorCamara = registerForActivityResult(new ActivityResultContracts.TakePicture(), ok -> {
+            if (archivoCamara == null) return;
+            if (Boolean.TRUE.equals(ok) && archivoCamara.length() > 0) {
+                procesarImagen(Uri.fromFile(archivoCamara));
+            } else {
+                ImagenUtils.borrar(archivoCamara.getAbsolutePath()); // el usuario canceló
+                archivoCamara = null;
+            }
+        });
+        lanzadorGaleria = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+            if (uri != null) procesarImagen(uri);
+        });
+        lanzadorPermiso = registerForActivityResult(new ActivityResultContracts.RequestPermission(), concedido -> {
+            if (Boolean.TRUE.equals(concedido)) abrirCamara();
+            else aviso(R.string.prendas_permiso_camara);
+        });
+    }
+
+    /**
+     * El manifiesto declara CAMERA, así que Android exige pedirlo en tiempo de ejecución
+     * incluso para abrir la app de cámara del sistema.
+     */
+    private void tomarFoto() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            abrirCamara();
+        } else {
+            lanzadorPermiso.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void abrirCamara() {
+        try {
+            archivoCamara = ImagenUtils.crearArchivoCamara(this);
+            lanzadorCamara.launch(ImagenUtils.uriParaCamara(this, archivoCamara));
+        } catch (ActivityNotFoundException e) {
+            aviso(R.string.prendas_sin_camara);
+        } catch (Exception e) {
+            aviso(R.string.prendas_error_foto);
+        }
+    }
+
+    /** Escala y guarda la imagen en segundo plano; luego la muestra. */
+    private void procesarImagen(Uri origen) {
+        File temporal = archivoCamara;
+        mostrarProcesando(true);
+        DbExecutor.ejecutar(() -> {
+            String ruta = null;
+            try {
+                ruta = ImagenUtils.guardarOriginal(this, origen);
+            } catch (Exception ignored) {
+                // se avisa abajo
+            }
+            if (temporal != null) ImagenUtils.borrar(temporal.getAbsolutePath());
+            String resultado = ruta;
+            DbExecutor.enUi(() -> {
+                archivoCamara = null;
+                if (isDestroyed()) {
+                    ImagenUtils.borrar(resultado);
+                    return;
+                }
+                mostrarProcesando(false);
+                if (resultado == null) {
+                    aviso(R.string.prendas_error_foto);
+                    return;
+                }
+                ImagenUtils.borrar(fotoNueva); // si ya había tomado otra sin guardar
+                fotoNueva = resultado;
+                mostrarFoto(resultado, resultado);
+                pintarColorSeleccionado();
+                actualizarPasos();
+            });
+        });
+    }
+
+    /**
+     * @param principal la imagen grande (sin fondo si existe)
+     * @param original  la miniatura "ORIGINAL"
+     */
+    private void mostrarFoto(String principal, String original) {
+        imgPrendaProcesada.setImageTintList(null);
+        imgPrendaProcesada.setImageURI(Uri.fromFile(new File(principal)));
+
+        ImageView imgOriginal = findViewById(R.id.imgOriginal);
+        imgOriginal.setImageURI(Uri.fromFile(new File(original)));
+        ((View) imgOriginal.getParent()).setVisibility(View.VISIBLE);
+
+        // Paso 6 cambia estos textos según el resultado de la API de fondo
+        findViewById(R.id.layoutResultadoFondo).setVisibility(View.VISIBLE);
+        boolean sinFondo = !principal.equals(original);
+        ((TextView) findViewById(R.id.txtEstadoFondo)).setText(
+                sinFondo ? R.string.agregar_fondo_removido : R.string.prendas_foto_lista);
+        ((TextView) findViewById(R.id.txtDetalleFondo)).setText(
+                sinFondo ? R.string.agregar_fondo_detalle : R.string.prendas_foto_sin_fondo);
+        findViewById(R.id.btnAjustarFondo).setVisibility(View.GONE);
+    }
+
+    private void mostrarProcesando(boolean visible) {
+        findViewById(R.id.layoutProcesando).setVisibility(visible ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnTomarFoto).setEnabled(!visible);
+        findViewById(R.id.btnGaleria).setEnabled(!visible);
+        btnGuardar.setEnabled(!visible);
+    }
+
+    private boolean hayFoto() {
+        if (fotoNueva != null) return true;
+        if (prendaEditada == null) return false;
+        String ruta = prendaEditada.getRutaImagen();
+        return ruta != null && new File(ruta).exists();
+    }
+
+    /** Indicador 1-2-3: el paso 1 (captura) se completa cuando hay foto. */
+    private void actualizarPasos() {
+        boolean foto = hayFoto();
+        ((ImageView) findViewById(R.id.imgPaso1)).setImageResource(foto ? R.drawable.ic_check : R.drawable.ic_camara);
+        ((TextView) findViewById(R.id.txtEstadoPaso1)).setText(foto ? R.string.paso_completado : R.string.prendas_paso_pendiente);
+        ((ProgressBar) findViewById(R.id.progressPasos)).setProgress(foto ? 2 : 1);
     }
 
     // =====================================================================
@@ -172,6 +340,13 @@ public class AgregarPrendaActivity extends AppCompatActivity {
                 tipoOriginal = p.getTipo();
                 chipCategoriaOriginal = chipDeCategoria(p);
                 if (llenarFormulario) llenarFormulario(p);
+                // Foto que ya tenía la prenda (si no se tomó una nueva en esta pantalla)
+                if (fotoNueva == null && hayFoto()) {
+                    String original = p.getRutaOriginal() != null ? p.getRutaOriginal() : p.getRutaImagen();
+                    mostrarFoto(p.getRutaImagen(), original);
+                }
+                pintarColorSeleccionado();
+                actualizarPasos();
                 btnGuardar.setEnabled(true);
             });
         });
@@ -280,6 +455,15 @@ public class AgregarPrendaActivity extends AppCompatActivity {
             p.setEstado(Constantes.PRENDA_DISPONIBLE);
         }
 
+        // Foto nueva: reemplaza a la anterior. La versión sin fondo vieja ya no corresponde.
+        String originalAnterior = p.getRutaOriginal();
+        String sinFondoAnterior = p.getRutaSinFondo();
+        boolean cambioFoto = fotoNueva != null;
+        if (cambioFoto) {
+            p.setRutaOriginal(fotoNueva);
+            p.setRutaSinFondo(null); // paso 6: aquí irá el PNG de la API
+        }
+
         btnGuardar.setEnabled(false);
         DbExecutor.ejecutar(() -> {
             PrendaDao dao = new PrendaDao(this);
@@ -289,9 +473,15 @@ public class AgregarPrendaActivity extends AppCompatActivity {
             } catch (Exception e) {
                 ok = false;
             }
+            if (ok && cambioFoto && !esAlta) {
+                // Ya guardada la nueva, se borran los archivos de la foto anterior
+                ImagenUtils.borrar(originalAnterior);
+                ImagenUtils.borrar(sinFondoAnterior);
+            }
             boolean exito = ok;
             DbExecutor.enUi(() -> {
                 if (exito) {
+                    guardado = true;
                     aviso(esAlta ? R.string.prendas_guardada : R.string.prendas_actualizada);
                     finish();
                 } else {
@@ -448,9 +638,11 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         }
 
         txtColorDetectado.setText(colorNombre != null ? colorNombre : getString(R.string.prendas_color_sin_elegir));
-        // Vista previa sin foto: el gancho del color elegido
-        imgPrendaProcesada.setImageTintList(ColorStateList.valueOf(colorNombre != null
-                ? color : ContextCompat.getColor(this, R.color.texto_deshabilitado)));
+        // Vista previa sin foto: el gancho del color elegido (con foto no se tiñe)
+        if (!hayFoto()) {
+            imgPrendaProcesada.setImageTintList(ColorStateList.valueOf(colorNombre != null
+                    ? color : ContextCompat.getColor(this, R.color.texto_deshabilitado)));
+        }
     }
 
     private int colorActual() {
