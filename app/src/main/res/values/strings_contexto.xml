@@ -1,4 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings del módulo. Prefijo: contexto_ -->
 <resources>
+
+    <!-- Condición del clima (OpenWeatherMap "weather[0].main" → texto) -->
+    <string name="contexto_cond_despejado">Despejado</string>
+    <string name="contexto_cond_nublado">Nublado</string>
+    <string name="contexto_cond_llovizna">Llovizna</string>
+    <string name="contexto_cond_lluvia">Lluvia</string>
+    <string name="contexto_cond_tormenta">Tormenta</string>
+    <string name="contexto_cond_nieve">Nieve</string>
+    <string name="contexto_cond_neblina">Neblina</string>
+    <string name="contexto_cond_otra">Clima variable</string>
+
+    <!-- Código de vestimenta del evento → etiqueta -->
+    <string name="contexto_codigo_casual">Casual</string>
+    <string name="contexto_codigo_smart">Smart casual</string>
+    <string name="contexto_codigo_formal">Formal</string>
+    <string name="contexto_codigo_deporte">Deportivo</string>
+    <string name="contexto_codigo_fiesta">Fiesta</string>
+
+    <!-- Tarjeta de clima. %1$d = número entero, %2$s = texto, %% = el signo % -->
+    <string name="contexto_clima_resumen">%1$d°C · %2$s</string>
+    <string name="contexto_clima_detalle">Mín %1$d° · Máx %2$d° · Lluvia %3$d%% · Viento %4$d km/h</string>
+    <!-- %1$s = "hace 12 min" (FechaUtils.haceCuanto) -->
+    <string name="contexto_clima_actualizado">Actualizado %1$s · OpenWeatherMap</string>
+    <string name="contexto_clima_viejo">Datos de %1$s · sin actualizar</string>
+    <string name="contexto_clima_sin_datos">Sin datos del clima</string>
+    <string name="contexto_clima_sin_datos_detalle">Conéctate a internet y sincroniza para ver el clima del día.</string>
+
+    <!-- Pastilla del header: temperatura y lluvia -->
+    <string name="contexto_header_clima">%1$d°C · %2$d%%</string>
+    <string name="contexto_header_sin_datos">--°C</string>
+
+    <!-- Tarjeta de agenda. %1$s = hora "12:00", %2$s = título -->
+    <string name="contexto_evento_titulo">%1$s · %2$s</string>
+    <string name="contexto_evento_aire_libre">Al aire libre</string>
+    <string name="contexto_evento_modificado">Horario cambiado</string>
+    <string name="contexto_sin_eventos">Sin eventos hoy</string>
+    <string name="contexto_sin_eventos_detalle">Tu outfit se elige solo por el clima</string>
+    <string name="contexto_evento_cancelado">Cancelado</string>
+    <!-- Pastilla de origen en la lista de la Agenda -->
+    <string name="contexto_origen_calendario">Calendario</string>
+    <string name="contexto_origen_local">Solo en este teléfono</string>
+    <!-- Diálogo de evento -->
+    <string name="contexto_evento_editar">Editar evento</string>
+    <string name="contexto_error_titulo_evento">Escribe un título</string>
+    <string name="contexto_error_hora_inicio">Elige la hora de inicio</string>
+    <string name="contexto_error_hora_fin">El fin debe ser después del inicio</string>
+    <string name="contexto_hora_fin_borrada">Se quitó la hora de fin</string>
+    <string name="contexto_eliminar_titulo">¿Eliminar «%1$s»?</string>
+    <string name="contexto_eliminar_remoto">También se borrará de tu calendario.</string>
+    <string name="contexto_eliminar_local">Se borrará de este teléfono.</string>
+    <!-- Pantalla de Agenda. %1$s = "miércoles 2 de diciembre" -->
+    <string name="contexto_dia_hoy">Hoy, %1$s</string>
+    <string name="contexto_dia_manana">Mañana, %1$s</string>
+    <string name="contexto_dia_ayer">Ayer, %1$s</string>
+    <!-- %1$s = "4 eventos", %2$s = "Conectado · hace 5 min" (EstadoServicios) -->
+    <string name="contexto_agenda_origen">%1$s · Calendario: %2$s. Si un evento cambia, tu outfit se reevalúa.</string>
+    <string name="contexto_agenda_vacio_titulo">Sin eventos este día</string>
+    <string name="contexto_agenda_vacio_mensaje">Toca «Nuevo evento» para agregar uno o sincroniza tu calendario.</string>
+    <string name="contexto_sync_sin_conexion">Sin conexión: se muestran los eventos guardados</string>
+    <string name="contexto_sync_listo">Calendario sincronizado</string>
+    <string name="contexto_sync_cambio_hoy">Cambió un evento de hoy</string>
+    <string name="contexto_evento_guardado">Evento guardado en tu calendario</string>
+    <string name="contexto_evento_guardado_local">Guardado solo en este teléfono: no se pudo subir al calendario</string>
+    <string name="contexto_evento_actualizado">Evento actualizado</string>
+    <string name="contexto_evento_eliminado">Evento eliminado</string>
+    <string name="contexto_evento_ya_cancelado">Este evento se canceló en tu calendario</string>
+    <string name="contexto_accion_quitar">Quitar</string>
+    <plurals name="contexto_agenda_n_eventos">
+        <item quantity="one">%d evento</item>
+        <item quantity="many">%d eventos</item>
+        <item quantity="other">%d eventos</item>
+    </plurals>
+    <!-- Plural: Android elige "one" o "other" según el número -->
+    <plurals name="contexto_eventos_mas">
+        <item quantity="one">+%d evento más</item>
+        <item quantity="many">+%d eventos más</item>
+        <item quantity="other">+%d eventos más</item>
+    </plurals>
+
 </resources>
