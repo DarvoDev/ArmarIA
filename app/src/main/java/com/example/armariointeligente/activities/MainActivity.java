@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -25,7 +24,6 @@ import com.example.armariointeligente.R;
 import com.example.armariointeligente.adapters.OutfitCarruselAdapter;
 import com.example.armariointeligente.database.DatosDemo;
 import com.example.armariointeligente.fragments.CambiarPrendaBottomSheet;
-import com.example.armariointeligente.logic.ReglasClima;
 import com.example.armariointeligente.models.Clima;
 import com.example.armariointeligente.models.Evento;
 import com.example.armariointeligente.models.Outfit;
@@ -39,14 +37,13 @@ import com.example.armariointeligente.utils.Callback;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
 import com.example.armariointeligente.utils.EstadoView;
-import com.example.armariointeligente.utils.FechaUtils;
 import com.example.armariointeligente.utils.NavegacionHelper;
 import com.example.armariointeligente.utils.SessionManager;
+import com.example.armariointeligente.utils.TarjetasContexto;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Inicio: clima, agenda del día, carrusel de outfits y sustitución de prendas.
@@ -68,28 +65,18 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
     private PagerSnapHelper snapHelper;
     private EstadoView estadoOutfits;
 
-    // Encabezado
+    // Encabezado y contenedores de contexto
+    private View rootMain;
     private TextView txtSaludo;
     private TextView txtEstadoSync;
-    private TextView txtClima;
+    private View cardAgenda;
+    private View cardClima;
 
     // Banners
     private View layoutAvisoCambio;
     private TextView txtAvisoCambio;
     private View layoutAvisoSinConexion;
     private TextView txtAvisoSinConexion;
-
-    // Tarjeta agenda
-    private TextView txtEventoTitulo;
-    private TextView txtEventoDetalle;
-    private TextView txtEventoCodigo;
-
-    // Tarjeta clima
-    private ImageView imgClima;
-    private TextView txtClimaResumen;
-    private TextView txtClimaDetalle;
-    private TextView txtImpactoClima;
-    private TextView txtClimaActualizado;
 
     // Carrusel y acciones
     private TextView txtCantidadOutfits;
@@ -159,24 +146,16 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
     // =====================================================================
 
     private void enlazarVistas() {
+        rootMain = findViewById(R.id.main);
         txtSaludo = findViewById(R.id.txtSaludo);
         txtEstadoSync = findViewById(R.id.txtEstadoSync);
-        txtClima = findViewById(R.id.txtClima);
+        cardAgenda = findViewById(R.id.cardAgenda);
+        cardClima = findViewById(R.id.cardClima);
 
         layoutAvisoCambio = findViewById(R.id.layoutAvisoCambio);
         txtAvisoCambio = findViewById(R.id.txtAvisoCambio);
         layoutAvisoSinConexion = findViewById(R.id.layoutAvisoSinConexion);
         txtAvisoSinConexion = findViewById(R.id.txtAvisoSinConexion);
-
-        txtEventoTitulo = findViewById(R.id.txtEventoTitulo);
-        txtEventoDetalle = findViewById(R.id.txtEventoDetalle);
-        txtEventoCodigo = findViewById(R.id.txtEventoCodigo);
-
-        imgClima = findViewById(R.id.imgClima);
-        txtClimaResumen = findViewById(R.id.txtClimaResumen);
-        txtClimaDetalle = findViewById(R.id.txtClimaDetalle);
-        txtImpactoClima = findViewById(R.id.txtImpactoClima);
-        txtClimaActualizado = findViewById(R.id.txtClimaActualizado);
 
         txtCantidadOutfits = findViewById(R.id.txtCantidadOutfits);
         rvOutfits = findViewById(R.id.rvOutfits);
@@ -218,7 +197,7 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
         findViewById(R.id.imgAvatar).setOnClickListener(v ->
                 startActivity(new Intent(this, PerfilActivity.class)));
 
-        findViewById(R.id.cardAgenda).setOnClickListener(v ->
+        cardAgenda.setOnClickListener(v ->
                 startActivity(new Intent(this, AgendaActivity.class)));
 
         findViewById(R.id.btnActualizarOutfit).setOnClickListener(v -> regenerarOutfits());
@@ -595,8 +574,10 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
                 ? estado.usuario.getSensibilidad()
                 : Constantes.SENS_NORMAL;
 
-        pintarClimaLocal(estado.clima, sensibilidad);
-        pintarAgendaLocal(estado.eventosHoy, estado.eventoPrincipal);
+        TarjetasContexto.pintarHeader(rootMain, estado.clima);
+        TarjetasContexto.pintarClima(cardClima, estado.clima, sensibilidad);
+        int otrosEventos = contarOtrosEventosActivos(estado.eventosHoy, estado.eventoPrincipal);
+        TarjetasContexto.pintarAgenda(cardAgenda, estado.eventoPrincipal, otrosEventos);
 
         if (estado.hayOutfitsDesactualizados) {
             txtAvisoCambio.setText(R.string.outfits_aviso_desactualizado);
@@ -627,70 +608,17 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
         }
     }
 
-    // TODO integración: delegar a TarjetasContexto cuando Integrante 3 lo suba
-    private void pintarClimaLocal(Clima clima, String sensibilidad) {
-        if (clima == null) {
-            txtClima.setText(R.string.outfits_clima_sin_datos);
-            imgClima.setImageResource(R.drawable.ic_nube);
-            txtClimaResumen.setText(R.string.outfits_clima_sin_datos_titulo);
-            txtClimaDetalle.setText(R.string.outfits_clima_sin_datos_detalle);
-            txtImpactoClima.setText(R.string.outfits_clima_sin_datos_impacto);
-            txtClimaActualizado.setVisibility(View.GONE);
-            return;
+    private static int contarOtrosEventosActivos(List<Evento> eventosHoy, Evento principal) {
+        if (principal == null || eventosHoy == null || eventosHoy.isEmpty()) {
+            return 0;
         }
-
-        int temp = (int) Math.round(clima.getTemperatura());
-        int lluviaPct = (int) Math.round(clima.getProbLluvia() * 100.0);
-        int min = (int) Math.round(clima.getTempMin());
-        int max = (int) Math.round(clima.getTempMax());
-        int vientoKmH = (int) Math.round(clima.getViento() * 3.6);
-
-        txtClima.setText(getString(R.string.outfits_clima_pill, temp, lluviaPct));
-        imgClima.setImageResource(iconoClima(clima));
-        txtClimaResumen.setText(getString(R.string.outfits_clima_resumen, temp, textoCondicion(clima.getCondicion())));
-        txtClimaDetalle.setText(getString(R.string.outfits_clima_detalle, min, max, lluviaPct, vientoKmH));
-        txtImpactoClima.setText(ReglasClima.explicar(clima.getTemperatura(), clima.getProbLluvia(), sensibilidad));
-
-        txtClimaActualizado.setVisibility(View.VISIBLE);
-        String ciudad = clima.getCiudad() != null ? clima.getCiudad() : "";
-        String tiempo = clima.getFechaConsulta() > 0 ? FechaUtils.haceCuanto(clima.getFechaConsulta()) : "";
-        txtClimaActualizado.setText(getString(R.string.outfits_clima_actualizado, tiempo, ciudad));
-    }
-
-    // TODO integración: delegar a TarjetasContexto cuando Integrante 3 lo suba
-    private void pintarAgendaLocal(List<Evento> eventosHoy, Evento principal) {
         int activos = 0;
-        if (eventosHoy != null) {
-            for (Evento e : eventosHoy) {
-                if (e != null && !Constantes.EVENTO_CANCELADO.equalsIgnoreCase(e.getEstado())) {
-                    activos++;
-                }
+        for (Evento e : eventosHoy) {
+            if (e != null && !Constantes.EVENTO_CANCELADO.equalsIgnoreCase(e.getEstado())) {
+                activos++;
             }
         }
-
-        if (principal == null) {
-            txtEventoTitulo.setText(R.string.outfits_agenda_vacia_titulo);
-            txtEventoDetalle.setText(R.string.outfits_agenda_vacia_detalle);
-            txtEventoCodigo.setText(R.string.outfits_agenda_codigo_libre);
-            return;
-        }
-
-        String hora = principal.getInicio() > 0 ? FechaUtils.hora(principal.getInicio()) + " · " : "";
-        txtEventoTitulo.setText(hora + principal.getTitulo());
-
-        String ubicacion = principal.getUbicacion() != null ? principal.getUbicacion().trim() : "";
-        int extras = Math.max(0, activos - 1);
-        if (!ubicacion.isEmpty() && extras > 0) {
-            txtEventoDetalle.setText(getString(R.string.outfits_agenda_mas_eventos, ubicacion, extras));
-        } else if (!ubicacion.isEmpty()) {
-            txtEventoDetalle.setText(ubicacion);
-        } else if (extras > 0) {
-            txtEventoDetalle.setText(getString(R.string.outfits_agenda_solo_mas_eventos, extras));
-        } else {
-            txtEventoDetalle.setText(R.string.inicio_agenda_del_dia);
-        }
-
-        txtEventoCodigo.setText(etiquetaCodigoEvento(principal.getCodigo()));
+        return Math.max(0, activos - 1);
     }
 
     private void pintarOutfits(List<Outfit> outfits) {
@@ -827,40 +755,5 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
         if (outfit.getPieza(Constantes.ROL_CAPA) != null) return Constantes.ROL_CAPA;
         List<PiezaOutfit> piezas = outfit.getPiezas();
         return (piezas != null && !piezas.isEmpty()) ? piezas.get(0).getRol() : null;
-    }
-
-    private static int iconoClima(Clima clima) {
-        String cond = clima.getCondicion() != null ? clima.getCondicion().toLowerCase(Locale.ROOT) : "";
-        if (ReglasClima.hayLluvia(clima.getProbLluvia()) || cond.contains("rain") || cond.contains("drizzle")) {
-            return R.drawable.ic_gota;
-        }
-        if (cond.contains("snow") || clima.getTemperatura() < 8.0) {
-            return R.drawable.ic_copo;
-        }
-        if (cond.contains("cloud") || cond.contains("mist") || cond.contains("fog")) {
-            return R.drawable.ic_nube;
-        }
-        return R.drawable.ic_sol;
-    }
-
-    private static String textoCondicion(String condicion) {
-        if (condicion == null || condicion.trim().isEmpty()) return "Templado";
-        String c = condicion.trim().toLowerCase(Locale.ROOT);
-        if (c.contains("clear")) return "Despejado";
-        if (c.contains("cloud")) return "Nublado";
-        if (c.contains("rain") || c.contains("drizzle")) return "Lluvia";
-        if (c.contains("thunder")) return "Tormenta";
-        if (c.contains("snow")) return "Nieve";
-        return condicion.trim();
-    }
-
-    private String etiquetaCodigoEvento(String codigo) {
-        if (codigo == null) return getString(R.string.ocasion_casual);
-        String c = codigo.trim().toUpperCase(Locale.ROOT);
-        if (Constantes.CODIGO_FORMAL.equals(c)) return getString(R.string.ocasion_formal);
-        if (Constantes.CODIGO_SMART.equals(c)) return getString(R.string.estilo_smart_casual);
-        if (Constantes.CODIGO_DEPORTE.equals(c)) return getString(R.string.ocasion_deporte);
-        if (Constantes.CODIGO_FIESTA.equals(c)) return getString(R.string.ocasion_fiesta);
-        return getString(R.string.ocasion_casual);
     }
 }

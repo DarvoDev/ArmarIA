@@ -533,25 +533,25 @@ com.example.armariointeligente
 | Criterio | Evidencia en el proyecto |
 |----------|--------------------------|
 | UI/UX (25) | 12 pantallas con estilos compartidos, barra inferior, jerarquía visual (títulos, pastillas, tarjetas), **estados de carga, vacío y error** (`layout_estado`, `progressLogin`, `layoutProcesando`), avisos de red y de cambios, `ScrollView` en todas las pantallas para pantallas pequeñas o rotación |
-| SQLite (25) | 9 tablas con PK/FK y CRUD de prendas, outfits, eventos y preferencias, encapsulado en DAOs (pendiente de implementar) |
-| Volley (25) | Clima (GET), calendario mock (GET/POST/PUT/DELETE), remoción de fondo (POST), con parseo JSON y manejo de `NoConnectionError`, `TimeoutError`, `ServerError` y JSON inválido (pendiente) |
+| SQLite (25) | 8 tablas con PK/FK y CRUD de prendas, outfits, eventos y preferencias, encapsulado en DAOs |
+| Volley (25) | Clima (GET), calendario mock (GET/POST/PUT/DELETE), remoción de fondo (POST), con parseo JSON y manejo de `NoConnectionError`, `TimeoutError`, `ServerError` y JSON inválido (evidencias en [docs/EVIDENCIAS_API.md](docs/EVIDENCIAS_API.md)) |
 | Integración (25) | Cache-first: Volley → SQLite → UI. El historial conserva el contexto remoto con el que se generó cada outfit. Reevaluación cuando cambian los datos externos |
 
 ---
 
 ## 16. Próximos pasos
 
-- [ ] Agregar Volley y los permisos (`INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`) al Manifest.
+- [x] Agregar Volley y los permisos (`INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`) al Manifest.
 - [x] Crear las Activities de la sección 6 (vacías) y registrarlas en `AndroidManifest.xml`.
-- [ ] Lógica de `SplashActivity` y pasarle el `intent-filter` LAUNCHER.
-- [ ] `DBHelper` + DAOs + modelos (sección 8).
-- [ ] `VolleySingleton` + `ClimaApi` (OpenWeatherMap) + API mock de eventos.
-- [ ] Captura de foto (`ActivityResultContracts.TakePicture` / `GetContent`) y remoción de fondo.
-- [ ] Adapters de los RecyclerView (los `tools:listitem` ya indican qué item usa cada lista).
-- [ ] `GeneradorOutfits` (filtros, puntuación y razón) y `MotorAprendizaje`.
-- [ ] Navegación inferior: `setSelected(true)` en la pestaña activa y `Intent` entre pantallas.
-- [ ] Bottom sheets (`BottomSheetDialog` con los layouts `bottom_sheet_*`) y el diálogo de evento.
-- [ ] Probar sin conexión, con timeout y con JSON inválido, y documentar la evidencia.
+- [x] Lógica de `SplashActivity` y pasarle el `intent-filter` LAUNCHER.
+- [x] `DBHelper` + DAOs + modelos (sección 8).
+- [x] `VolleySingleton` + `ClimaApi` (OpenWeatherMap) + API mock de eventos.
+- [x] Captura de foto (`ActivityResultContracts.TakePicture` / `GetContent`) y remoción de fondo.
+- [x] Adapters de los RecyclerView (los `tools:listitem` ya indican qué item usa cada lista).
+- [x] `GeneradorOutfits` (filtros, puntuación y razón) y `MotorAprendizaje`.
+- [x] Navegación inferior: `setSelected(true)` en la pestaña activa y `Intent` entre pantallas.
+- [x] Bottom sheets (`BottomSheetDialog` con los layouts `bottom_sheet_*`) y el diálogo de evento.
+- [x] Probar sin conexión, con timeout y con JSON inválido, y documentar la evidencia.
 - [ ] Opcional: fuente *Plus Jakarta Sans* y layouts `layout-land` para tablet.
 
 ---

@@ -136,6 +136,8 @@ public class OutfitRepository {
                                 usuarioId, estado.prendasDisponibles, estado.clima,
                                 estado.eventosHoy, estado.preferencias, estado.usuario, null,
                                 "Generado por IA con el clima y la agenda de hoy");
+                    } else if (recalcularPorPrendaNueva(usuarioId, estado, delDia)) {
+                        delDia = outfitDao.listarDelDia(usuarioId, ahora);
                     }
                     estado.outfits = delDia;
                 }
@@ -616,6 +618,45 @@ public class OutfitRepository {
             }
         }
         return mapa;
+    }
+
+    /**
+     * Si se agregó ropa después de generar las propuestas de hoy, las reemplaza por otras que ya
+     * la toman en cuenta. No toca el outfit elegido, los favoritos ni los que modificó el usuario,
+     * y no cuenta como descarte para el aprendizaje (no lo decidió el usuario).
+     *
+     * @return true si hubo propuestas nuevas
+     */
+    private boolean recalcularPorPrendaNueva(long usuarioId, EstadoInicio estado, List<Outfit> delDia) {
+        List<Outfit> anteriores = new ArrayList<>();
+        long ultimaPropuesta = 0;
+        for (Outfit o : delDia) {
+            if (Constantes.OUTFIT_PROPUESTO.equals(o.getEstado())
+                    && Constantes.ORIGEN_IA.equals(o.getOrigen()) && !o.isFavorito()) {
+                anteriores.add(o);
+                ultimaPropuesta = Math.max(ultimaPropuesta, o.getFecha());
+            }
+        }
+        if (anteriores.isEmpty()) return false;
+
+        boolean hayPrendaNueva = false;
+        for (Prenda p : estado.prendasDisponibles) {
+            if (p.getFechaRegistro() > ultimaPropuesta) hayPrendaNueva = true;
+        }
+        if (!hayPrendaNueva) return false;
+
+        List<Outfit> nuevos = generarYGuardar(
+                usuarioId, estado.prendasDisponibles, estado.clima,
+                estado.eventosHoy, estado.preferencias, estado.usuario, null,
+                "Generado por IA con tu ropa nueva");
+        if (nuevos.isEmpty()) return false; // se conservan las anteriores
+
+        for (Outfit o : anteriores) {
+            outfitDao.actualizarEstado(o.getId(), Constantes.OUTFIT_DESCARTADO);
+            cambioDao.insertar(new CambioOutfit(o.getId(), Constantes.CAMBIO_DESCARTADO,
+                    "Agregaste ropa y se recalcularon las propuestas"));
+        }
+        return true;
     }
 
     private static boolean contieneDesactualizado(List<Outfit> outfits) {

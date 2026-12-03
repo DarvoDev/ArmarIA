@@ -2,9 +2,13 @@
 
 Aplicación Android (**Java + XML**) que digitaliza el guardarropa del usuario: las prendas se registran con una foto (se elimina el fondo) y se clasifican. A partir de ese catálogo, el **clima** y la **agenda** del día, la app genera outfits en un carrusel, permite **cambiar una sola prenda** y guarda el **historial de cambios**. Usa **SQLite** como almacenamiento local y **Volley** para las APIs externas.
 
-**Estado:** interfaz completa en XML, base común y módulo de cuenta, perfil e historial funcionando. Inicio genera outfits en el carrusel, y el clima y el calendario se sincronizan desde Perfil. Pendientes: guardarropa (`PrendaDao` y sus pantallas) y la pantalla de agenda.
+**Estado:** los cuatro módulos funcionan y están integrados: cuenta e historial, guardarropa, clima y agenda, y generador de outfits.
 
-Todo el contexto (requisitos, stack, pantallas, modelo de datos, APIs, lógica de recomendación y próximos pasos) está en **[CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md)**.
+**Entregables:** estructura de la base de datos en [docs/schema.sql](docs/schema.sql) y evidencias de las APIs en [docs/EVIDENCIAS_API.md](docs/EVIDENCIAS_API.md).
+
+**Cuenta de prueba:** `demo@armaria.app` / `demo1234` (se crea en el primer arranque).
+
+Todo el contexto (requisitos, stack, pantallas, modelo de datos, APIs y lógica de recomendación) está en **[CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md)**.
 
 ## Abrir el proyecto
 
