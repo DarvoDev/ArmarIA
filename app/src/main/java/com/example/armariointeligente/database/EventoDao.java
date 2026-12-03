@@ -3,6 +3,7 @@ package com.example.armariointeligente.database;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 
 import com.example.armariointeligente.models.Evento;
 
@@ -96,6 +97,22 @@ public class EventoDao {
     public List<Evento> listarRemotos(long usuarioId) {
         return consultar("SELECT * FROM evento WHERE usuario_id = ? AND id_remoto IS NOT NULL",
                 String.valueOf(usuarioId));
+    }
+
+    /**
+     * Ejecuta varias operaciones como UNA sola: o se guardan todas o ninguna.
+     * Si algo lanza una excepción a la mitad, SQLite deshace lo que ya se había hecho.
+     * (De paso es más rápido: SQLite escribe en disco una vez al final, no en cada operación.)
+     */
+    public void enTransaccion(Runnable operaciones) {
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            operaciones.run();
+            db.setTransactionSuccessful(); // "todo salió bien": confirmar al cerrar
+        } finally {
+            db.endTransaction();           // confirma si se marcó como exitosa; si no, deshace
+        }
     }
 
     // =====================================================================
