@@ -172,7 +172,7 @@ public class GuardarropaActivity extends AppCompatActivity implements PrendaAdap
         btnFiltros.setBackgroundTintList(activos > 0
                 ? ColorStateList.valueOf(ContextCompat.getColor(this, R.color.primario_tag)) : null);
         btnFiltros.setContentDescription(activos > 0
-                ? getString(R.string.prendas_filtros_activos, activos)
+                ? getResources().getQuantityString(R.plurals.prendas_filtros_activos, activos, activos)
                 : getString(R.string.desc_filtros));
     }
 

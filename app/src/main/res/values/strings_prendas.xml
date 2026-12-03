@@ -50,7 +50,6 @@
     <string name="prendas_nunca">Nunca</string>
     <string name="prendas_apta_lluvia">Apta para lluvia</string>
     <string name="prendas_no_apta_lluvia">No apta para lluvia</string>
-    <string name="prendas_sin_combinaciones">Sin combinaciones disponibles</string>
     <string name="prendas_ver_menos">Ver menos</string>
     <string name="prendas_no_disponible_outfit">La prenda debe estar disponible para crear un outfit.</string>
 
@@ -116,7 +115,10 @@
     <string name="prendas_rango_frio">frío</string>
     <string name="prendas_rango_templado">templado</string>
     <string name="prendas_rango_calido">cálido</string>
-    <string name="prendas_filtros_activos">Filtros avanzados (%1$d activos)</string>
+    <plurals name="prendas_filtros_activos">
+        <item quantity="one">Filtros avanzados (%1$d activo)</item>
+        <item quantity="other">Filtros avanzados (%1$d activos)</item>
+    </plurals>
 
     <!-- Colores extra del selector "Otro" (se guardan con este nombre) -->
     <string name="prendas_color_celeste">Celeste</string>

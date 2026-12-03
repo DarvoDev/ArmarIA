@@ -10,12 +10,15 @@ import java.util.List;
  * <p>POJO puro: no depende de Context, SQLite ni Volley, así el generador de outfits
  * (Integrante 4) puede usarlo en pruebas unitarias con listas en memoria.
  *
- * <p>Convenciones (pendientes de confirmar en DEFINICIONES_PENDIENTES.md):
+ * <p>Convenciones:
  * <ul>
- *   <li>{@code categoria}: SUPERIOR | INFERIOR | VESTIDO | ABRIGO | CALZADO | ACCESORIO</li>
- *   <li>{@code estado}: DISPONIBLE | LAVANDERIA | PRESTADA</li>
+ *   <li>{@code categoria}: SUPERIOR | INFERIOR | VESTIDO | ABRIGO | CALZADO | ACCESORIO
+ *       (una prenda ABRIGO ocupa el rol CAPA en un outfit).</li>
+ *   <li>{@code estado}: DISPONIBLE | LAVANDERIA | PRESTADA, o ELIMINADA (borrado lógico de
+ *       {@code PrendaDao.eliminar}: no sale en el guardarropa, pero el historial la conserva).</li>
  *   <li>{@code temporadas} y {@code ocasiones}: valores en mayúsculas separados por coma,
- *       sin espacios. Ej. "PRIMAVERA,VERANO", "CASUAL,TRABAJO".</li>
+ *       sin espacios. Ej. "PRIMAVERA,VERANO", "CASUAL,TRABAJO". Se aceptan con o sin acentos
+ *       (OTOÑO / OTONO, TODO_EL_AÑO); TRABAJO equivale al código SMART de los eventos.</li>
  *   <li>{@code etiquetas}: separadas por coma, con '#'. Ej. "#lino,#transpirable".</li>
  *   <li>Fechas en epoch milisegundos. {@code ultimoUso = 0} significa "nunca usada".</li>
  * </ul>
