@@ -67,4 +67,33 @@
     <string name="prendas_eliminada_toast">Prenda eliminada</string>
     <string name="prendas_estado_cambiado">Estado actualizado: %1$s</string>
     <string name="prendas_error_guardar">No se pudo guardar el cambio.</string>
+
+    <!-- Agregar / editar prenda -->
+    <string name="prendas_titulo_editar">Editar prenda</string>
+    <string name="prendas_guardar_cambios">Guardar cambios</string>
+    <string name="prendas_tipo_falda">Falda</string>
+    <string name="prendas_tipo_vestido">Vestido</string>
+    <string name="prendas_color_sin_elegir">Elige un color</string>
+    <string name="prendas_otro_color_titulo">Otro color</string>
+    <string name="prendas_tag_titulo">Nueva etiqueta</string>
+    <string name="prendas_tag_hint">Ej. lino, transpirable</string>
+    <string name="prendas_tag_agregar">Agregar</string>
+    <string name="prendas_falta_categoria">Elige el tipo de prenda.</string>
+    <string name="prendas_falta_color">Elige el color de la prenda.</string>
+    <string name="prendas_falta_temporada">Elige al menos una temporada.</string>
+    <string name="prendas_guardada">Prenda guardada en tu armario</string>
+    <string name="prendas_actualizada">Cambios guardados</string>
+    <string name="prendas_ayuda_titulo">¿Cómo agregar una prenda?</string>
+    <string name="prendas_ayuda_msg">1. Toma una foto o elige una de tu galería: el fondo se elimina automáticamente.\n\n2. Revisa la clasificación: tipo, color y temporada son obligatorios. El nivel de abrigo, la lluvia y la ocasión ayudan a recomendarla con el clima y tu agenda.\n\n3. Guarda la prenda en tu armario.</string>
+    <string name="prendas_entendido">Entendido</string>
+
+    <!-- Colores extra del selector "Otro" (se guardan con este nombre) -->
+    <string name="prendas_color_celeste">Celeste</string>
+    <string name="prendas_color_verde">Verde</string>
+    <string name="prendas_color_azul">Azul</string>
+    <string name="prendas_color_cafe">Café</string>
+    <string name="prendas_color_rojo">Rojo</string>
+    <string name="prendas_color_rosa">Rosa</string>
+    <string name="prendas_color_amarillo">Amarillo</string>
+    <string name="prendas_color_morado">Morado</string>
 </resources>
