@@ -32,7 +32,9 @@ import com.example.armariointeligente.models.Outfit;
 import com.example.armariointeligente.models.PiezaOutfit;
 import com.example.armariointeligente.models.Prenda;
 import com.example.armariointeligente.models.Usuario;
+import com.example.armariointeligente.repository.ContextoRepository;
 import com.example.armariointeligente.repository.OutfitRepository;
+import com.example.armariointeligente.repository.ResultadoSync;
 import com.example.armariointeligente.utils.Callback;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
@@ -60,6 +62,7 @@ import java.util.Locale;
 public class MainActivity extends AppCompatActivity implements OutfitCarruselAdapter.Listener {
 
     private OutfitRepository repository;
+    private ContextoRepository contextoRepository;
     private OutfitCarruselAdapter adapter;
     private LinearLayoutManager layoutManager;
     private PagerSnapHelper snapHelper;
@@ -74,6 +77,7 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
     private View layoutAvisoCambio;
     private TextView txtAvisoCambio;
     private View layoutAvisoSinConexion;
+    private TextView txtAvisoSinConexion;
 
     // Tarjeta agenda
     private TextView txtEventoTitulo;
@@ -102,6 +106,11 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
     private OutfitRepository.EstadoInicio estadoActual;
     private int posicionVisible = 0;
     private boolean cargaInicialRealizada = false;
+    private boolean syncInicialDisparada = false;
+    private boolean sincronizando = false;
+    private boolean hayAvisoSinConexion = false;
+    private String mensajeAvisoSinConexion;
+    private boolean syncExitosa = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -115,6 +124,7 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
         });
 
         repository = new OutfitRepository(this);
+        contextoRepository = new ContextoRepository(this);
         NavegacionHelper.configurar(this, Constantes.TAB_INICIO);
 
         enlazarVistas();
@@ -156,6 +166,7 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
         layoutAvisoCambio = findViewById(R.id.layoutAvisoCambio);
         txtAvisoCambio = findViewById(R.id.txtAvisoCambio);
         layoutAvisoSinConexion = findViewById(R.id.layoutAvisoSinConexion);
+        txtAvisoSinConexion = findViewById(R.id.txtAvisoSinConexion);
 
         txtEventoTitulo = findViewById(R.id.txtEventoTitulo);
         txtEventoDetalle = findViewById(R.id.txtEventoDetalle);
@@ -210,15 +221,9 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
         findViewById(R.id.cardAgenda).setOnClickListener(v ->
                 startActivity(new Intent(this, AgendaActivity.class)));
 
-        findViewById(R.id.btnActualizarOutfit).setOnClickListener(v -> {
-            layoutAvisoCambio.setVisibility(View.GONE);
-            regenerarOutfits();
-        });
+        findViewById(R.id.btnActualizarOutfit).setOnClickListener(v -> regenerarOutfits());
 
-        findViewById(R.id.btnReintentarConexion).setOnClickListener(v -> {
-            layoutAvisoSinConexion.setVisibility(View.GONE);
-            cargarInicio();
-        });
+        findViewById(R.id.btnReintentarConexion).setOnClickListener(v -> sincronizarContexto());
 
         btnRegenerar.setOnClickListener(v -> regenerarOutfits());
         btnElegirOutfit.setOnClickListener(v -> elegirOutfitVisible());
@@ -276,6 +281,11 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
                 } else if (fijaId > 0 && !estado.outfits.isEmpty()) {
                     Toast.makeText(MainActivity.this, R.string.outfits_prenda_fija_ok, Toast.LENGTH_SHORT).show();
                 }
+
+                if (!syncInicialDisparada) {
+                    syncInicialDisparada = true;
+                    sincronizarContexto();
+                }
             }
 
             @Override
@@ -287,13 +297,133 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
         });
     }
 
+    /** Sincroniza clima y agenda vía ContextoRepository, actualiza UI y reevalúa outfits si hubo cambios. */
+    private void sincronizarContexto() {
+        if (usuarioId <= 0 || sincronizando) return;
+        sincronizando = true;
+        txtEstadoSync.setText(R.string.outfits_sincronizando);
+
+        contextoRepository.sincronizar(usuarioId, new Callback<ResultadoSync>() {
+            @Override
+            public void onExito(ResultadoSync r) {
+                sincronizando = false;
+                if (isFinishing() || isDestroyed()) return;
+
+                if (r.isSinConexion()) {
+                    mostrarAvisoSinConexion(getString(R.string.inicio_sin_conexion));
+                    return;
+                }
+
+                if (r.huboErrores()) {
+                    mostrarAvisoSinConexion(construirMensajeErrorSync(r));
+                } else {
+                    ocultarAvisoSinConexion();
+                }
+
+                if (r.hayCambios()) {
+                    repository.reevaluarOutfitsDelDia(
+                            usuarioId, r.isClimaCambio(), r.isAgendaCambio(),
+                            new Callback<Boolean>() {
+                                @Override
+                                public void onExito(Boolean hayDesactualizados) {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    recargarTrasSincronizacion(Boolean.TRUE.equals(hayDesactualizados));
+                                }
+
+                                @Override
+                                public void onError(String mensaje) {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    recargarTrasSincronizacion(false);
+                                }
+                            });
+                } else {
+                    recargarTrasSincronizacion(false);
+                }
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                sincronizando = false;
+                if (isFinishing() || isDestroyed()) return;
+                String texto = (mensaje != null && !mensaje.trim().isEmpty())
+                        ? mensaje
+                        : getString(R.string.inicio_sin_conexion);
+                mostrarAvisoSinConexion(texto);
+            }
+        });
+    }
+
+    private void recargarTrasSincronizacion(boolean forzarAvisoCambio) {
+        final int posGuardada = posicionVisible;
+        repository.cargarEstadoInicial(usuarioId, -1, -1, new Callback<OutfitRepository.EstadoInicio>() {
+            @Override
+            public void onExito(OutfitRepository.EstadoInicio estado) {
+                if (isFinishing() || isDestroyed()) return;
+                estadoActual = estado;
+                if (forzarAvisoCambio) {
+                    estado.hayOutfitsDesactualizados = true;
+                }
+                pintarEstadoInicio(estado);
+                if (posGuardada >= 0 && posGuardada < adapter.getItemCount()) {
+                    rvOutfits.scrollToPosition(posGuardada);
+                    posicionVisible = posGuardada;
+                    pintarIndicadores(adapter.getItemCount(), posicionVisible);
+                    actualizarBotonElegir(adapter.getOutfitEn(posicionVisible));
+                }
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                // Conservar lo que ya está pintado en pantalla
+            }
+        });
+    }
+
+    private void mostrarAvisoSinConexion(String mensaje) {
+        hayAvisoSinConexion = true;
+        syncExitosa = false;
+        mensajeAvisoSinConexion = mensaje;
+        txtAvisoSinConexion.setText(mensaje);
+        layoutAvisoSinConexion.setVisibility(View.VISIBLE);
+        txtEstadoSync.setText(R.string.outfits_sync_sin_conexion);
+    }
+
+    private void ocultarAvisoSinConexion() {
+        hayAvisoSinConexion = false;
+        syncExitosa = true;
+        mensajeAvisoSinConexion = null;
+        layoutAvisoSinConexion.setVisibility(View.GONE);
+        txtEstadoSync.setText(R.string.inicio_sincronizado);
+    }
+
+    private String construirMensajeErrorSync(ResultadoSync r) {
+        String detalle;
+        if (r.getErrorClima() != null && r.getErrorCalendario() != null) {
+            detalle = r.getErrorClima();
+        } else if (r.getErrorClima() != null) {
+            detalle = r.getErrorClima();
+        } else if (r.getErrorCalendario() != null) {
+            detalle = r.getErrorCalendario();
+        } else {
+            return getString(R.string.inicio_sin_conexion);
+        }
+        return getString(R.string.outfits_sync_error_parcial, detalle);
+    }
+
     private void regenerarOutfits() {
         if (usuarioId <= 0) return;
-        mostrarCargandoOutfits();
+        boolean teniaOutfits = adapter != null && adapter.getItemCount() > 0;
+        btnRegenerar.setEnabled(false);
+        btnRegenerar.setAlpha(0.5f);
+        if (!teniaOutfits) {
+            mostrarCargandoOutfits();
+        }
         repository.regenerarOutfits(usuarioId, extraPrendaFijaId, new Callback<List<Outfit>>() {
             @Override
             public void onExito(List<Outfit> nuevos) {
                 if (isFinishing() || isDestroyed()) return;
+                btnRegenerar.setEnabled(true);
+                btnRegenerar.setAlpha(1.0f);
                 if (estadoActual != null) {
                     estadoActual.outfits = new ArrayList<>(nuevos);
                     estadoActual.hayOutfitsDesactualizados = false;
@@ -310,7 +440,16 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
             @Override
             public void onError(String mensaje) {
                 if (isFinishing() || isDestroyed()) return;
-                mostrarErrorOutfits(mensaje);
+                btnRegenerar.setEnabled(true);
+                btnRegenerar.setAlpha(1.0f);
+                if (teniaOutfits) {
+                    String aviso = (mensaje != null && !mensaje.trim().isEmpty())
+                            ? mensaje
+                            : getString(R.string.outfits_regenerar_sin_nuevos);
+                    Toast.makeText(MainActivity.this, aviso, Toast.LENGTH_LONG).show();
+                } else {
+                    mostrarErrorOutfits(mensaje);
+                }
             }
         });
     }
@@ -442,9 +581,15 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
 
     private void pintarEstadoInicio(OutfitRepository.EstadoInicio estado) {
         pintarSaludo(estado.usuario);
-        txtEstadoSync.setText(estado.clima != null
-                ? R.string.inicio_sincronizado
-                : R.string.outfits_sync_cache);
+        if (sincronizando) {
+            txtEstadoSync.setText(R.string.outfits_sincronizando);
+        } else if (hayAvisoSinConexion) {
+            txtEstadoSync.setText(R.string.outfits_sync_sin_conexion);
+        } else if (syncExitosa || estado.clima != null) {
+            txtEstadoSync.setText(R.string.inicio_sincronizado);
+        } else {
+            txtEstadoSync.setText(R.string.outfits_sync_cache);
+        }
 
         String sensibilidad = (estado.usuario != null && estado.usuario.getSensibilidad() != null)
                 ? estado.usuario.getSensibilidad()
@@ -460,7 +605,14 @@ public class MainActivity extends AppCompatActivity implements OutfitCarruselAda
             layoutAvisoCambio.setVisibility(View.GONE);
         }
 
-        layoutAvisoSinConexion.setVisibility(estado.sinConexion ? View.VISIBLE : View.GONE);
+        if (hayAvisoSinConexion || estado.sinConexion) {
+            txtAvisoSinConexion.setText(mensajeAvisoSinConexion != null
+                    ? mensajeAvisoSinConexion
+                    : getString(R.string.inicio_sin_conexion));
+            layoutAvisoSinConexion.setVisibility(View.VISIBLE);
+        } else {
+            layoutAvisoSinConexion.setVisibility(View.GONE);
+        }
 
         adapter.setContexto(estado.clima, estado.eventoPrincipal);
         pintarOutfits(estado.outfits);
