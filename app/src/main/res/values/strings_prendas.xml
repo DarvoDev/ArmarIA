@@ -93,6 +93,23 @@
     <string name="prendas_foto_lista">Foto original</string>
     <string name="prendas_foto_sin_fondo">Sin quitar el fondo todavía</string>
 
+    <!-- Asistente de 3 pasos -->
+    <string name="prendas_btn_siguiente">Siguiente</string>
+    <string name="prendas_btn_revisar">Revisar</string>
+    <string name="prendas_btn_atras">Atrás</string>
+    <string name="prendas_procesando_foto">Procesando foto…</string>
+    <string name="prendas_sin_foto_link">Continuar sin foto</string>
+    <string name="prendas_paso_sin_foto">Sin foto</string>
+    <string name="prendas_resumen_titulo">Revisa antes de guardar</string>
+    <string name="prendas_resumen_procesando">La foto todavía se está procesando. Podrás guardar en cuanto termine.</string>
+    <string name="prendas_resumen_foto">Foto</string>
+    <string name="prendas_resumen_foto_sin_fondo">Sin fondo</string>
+    <string name="prendas_resumen_foto_original">Original (con fondo)</string>
+    <string name="prendas_resumen_sin_foto">Sin foto · se mostrará un gancho</string>
+    <string name="prendas_resumen_marca">Marca / material</string>
+    <string name="prendas_resumen_etiquetas">Etiquetas</string>
+    <string name="prendas_resumen_ayuda">¿Algo no está bien? Toca Editar o un paso del indicador para corregirlo.</string>
+
     <!-- Fondo -->
     <string name="prendas_etiqueta_sin_fondo">SIN FONDO</string>
     <string name="prendas_fondo_usara_original">Se usará la foto original</string>

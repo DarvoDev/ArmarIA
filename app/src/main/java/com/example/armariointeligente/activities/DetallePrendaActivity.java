@@ -167,8 +167,7 @@ public class DetallePrendaActivity extends AppCompatActivity implements Combinac
         txtCombinables.setText(String.valueOf(items.size()));
 
         // Atributos
-        String categoria = PrendaFormato.categoria(this, p.getCategoria());
-        txtTipo.setText(p.getTipo() == null || p.getTipo().isEmpty() ? categoria : categoria + " / " + p.getTipo());
+        txtTipo.setText(PrendaFormato.tipoCompleto(this, p));
         viewColor.setBackgroundTintList(ColorStateList.valueOf(PrendaFormato.colorDe(p)));
         txtColor.setText(vacioOGuion(p.getColor(), getString(R.string.prendas_sin_dato)));
         txtTemporada.setText(PrendaFormato.temporadas(this, p));

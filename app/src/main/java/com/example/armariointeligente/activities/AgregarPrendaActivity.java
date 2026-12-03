@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -17,6 +18,7 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.ColorRes;
@@ -33,6 +35,7 @@ import com.example.armariointeligente.network.FondoApi;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
 import com.example.armariointeligente.utils.ImagenUtils;
+import com.example.armariointeligente.utils.PrendaFormato;
 import com.example.armariointeligente.utils.SessionManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
@@ -51,6 +54,17 @@ import java.util.Locale;
  *
  * <p>Sin {@link Constantes#EXTRA_PRENDA_ID}: alta. Con el extra: edición (precarga los datos y
  * actualiza la misma fila). Flujo: formulario → validación → PrendaDao (en DbExecutor) → cerrar.
+ *
+ * <p>Asistente de 3 pasos en la misma pantalla (se muestra una sección a la vez):
+ * <ol>
+ *   <li>Captura: foto con cámara o galería y quitar el fondo. "Continuar sin foto" permite seguir
+ *       si la cámara falla (la prenda se muestra con el gancho).</li>
+ *   <li>Edición: clasificación. "Revisar" valida tipo, color y temporada.</li>
+ *   <li>Confirmación: resumen de lo que se guardará; "Editar" vuelve al paso 2. Si la API sigue
+ *       quitando el fondo, "Guardar" espera a que termine.</li>
+ * </ol>
+ * El indicador de pasos se pinta según el paso actual y se puede tocar para volver. Atrás
+ * (barra, botón y sistema) retrocede un paso. Al editar se empieza en el paso 2.
  *
  * <p>Valores que se guardan (los mismos que DatosDemo y que entiende GeneradorOutfits):
  * temporadas PRIMAVERA, VERANO, OTOÑO, INVIERNO, TODO_EL_AÑO · ocasiones CASUAL, TRABAJO,
@@ -78,6 +92,12 @@ public class AgregarPrendaActivity extends AppCompatActivity {
     private static final String CLAVE_ERROR_REINTENTABLE = "error_reintentable";
     private static final String CLAVE_MODELO = "modelo_fondo";
     private static final String CLAVE_ARCHIVO_CAMARA = "archivo_camara";
+    private static final String CLAVE_PASO = "paso";
+
+    // Pasos del asistente (indicador 1-2-3 del layout)
+    private static final int PASO_CAPTURA = 1;
+    private static final int PASO_EDICION = 2;
+    private static final int PASO_CONFIRMACION = 3;
 
     private static final String TODO_EL_ANIO = "TODO_EL_AÑO";
 
@@ -121,7 +141,13 @@ public class AgregarPrendaActivity extends AppCompatActivity {
     private MaterialSwitch switchLluvia;
     private TextView txtColorDetectado;
     private ImageView imgPrendaProcesada;
-    private MaterialButton btnGuardar;
+    private MaterialButton btnSiguiente;   // Siguiente / Revisar / Guardar según el paso
+    private MaterialButton btnPasoAtras;   // Atrás / Editar
+
+    // Asistente
+    private int paso = PASO_CAPTURA;
+    private boolean cargandoPrenda;        // modo edición: aún no llegan los datos de la BD
+    private boolean guardando;
 
     // Paleta fija del layout: id de la muestra → (nombre, color)
     private final int[] idsMuestra = {R.id.colorMarfil, R.id.colorBeige, R.id.colorSalvia,
@@ -152,28 +178,40 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         switchLluvia = findViewById(R.id.switchLluvia);
         txtColorDetectado = findViewById(R.id.txtColorDetectado);
         imgPrendaProcesada = findViewById(R.id.imgPrendaProcesada);
-        btnGuardar = findViewById(R.id.btnGuardarPrenda);
+        btnSiguiente = findViewById(R.id.btnPasoSiguiente);
+        btnPasoAtras = findViewById(R.id.btnPasoAtras);
 
         crearPaletas();
         configurarColores();
         configurarTemporadas();
-        ocultarResultadoFoto(); // paso 5: se muestra cuando haya foto
+        ocultarResultadoFoto(); // se muestra cuando haya foto
 
-        findViewById(R.id.btnAtras).setOnClickListener(v -> finish());
+        findViewById(R.id.btnAtras).setOnClickListener(v -> retroceder());
         findViewById(R.id.btnAyuda).setOnClickListener(v -> mostrarAyuda());
         findViewById(R.id.btnAgregarTag).setOnClickListener(v -> pedirTag());
         findViewById(R.id.btnTomarFoto).setOnClickListener(v -> tomarFoto());
         findViewById(R.id.btnGaleria).setOnClickListener(v -> lanzadorGaleria.launch("image/*"));
         findViewById(R.id.layoutMiniatura).setOnClickListener(v -> intercambiarFoto());
         findViewById(R.id.btnAjustarFondo).setOnClickListener(v -> ajustarFondo());
-        btnGuardar.setOnClickListener(v -> guardar());
+        findViewById(R.id.btnSinFoto).setOnClickListener(v -> irAPaso(PASO_EDICION));
+        btnSiguiente.setOnClickListener(v -> avanzar());
+        btnPasoAtras.setOnClickListener(v -> retroceder());
+        configurarIndicador();
+        // El botón Atrás del sistema retrocede un paso; en el paso 1 cierra la pantalla
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                retroceder();
+            }
+        });
 
         if (prendaId != -1) {
             ((TextView) findViewById(R.id.txtTituloAgregar)).setText(R.string.prendas_titulo_editar);
-            btnGuardar.setText(R.string.prendas_guardar_cambios);
+            paso = PASO_EDICION; // al editar se empieza por los datos; la foto queda a un toque
         }
 
         if (savedInstanceState != null) {
+            paso = savedInstanceState.getInt(CLAVE_PASO, paso);
             // Al rotar: los EditText, chips, radio y switch se restauran solos (tienen id).
             colorNombre = savedInstanceState.getString(CLAVE_COLOR_NOMBRE);
             colorHex = savedInstanceState.getString(CLAVE_COLOR_HEX);
@@ -201,6 +239,7 @@ public class AgregarPrendaActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putInt(CLAVE_PASO, paso);
         outState.putString(CLAVE_COLOR_NOMBRE, colorNombre);
         outState.putString(CLAVE_COLOR_HEX, colorHex);
         outState.putStringArrayList(CLAVE_TAGS, tags);
@@ -212,6 +251,16 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         outState.putBoolean(CLAVE_ERROR_REINTENTABLE, errorReintentable);
         outState.putString(CLAVE_MODELO, modeloFondo);
         outState.putString(CLAVE_ARCHIVO_CAMARA, archivoCamara == null ? null : archivoCamara.getAbsolutePath());
+    }
+
+    /**
+     * Android restaura el texto, los chips y los radios DESPUÉS de onCreate: el resumen del
+     * paso 3 se vuelve a pintar aquí para que no muestre el formulario vacío tras girar.
+     */
+    @Override
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        actualizarPasos();
     }
 
     @Override
@@ -508,15 +557,208 @@ public class AgregarPrendaActivity extends AppCompatActivity {
         findViewById(R.id.btnTomarFoto).setEnabled(!visible);
         findViewById(R.id.btnGaleria).setEnabled(!visible);
         findViewById(R.id.btnAjustarFondo).setEnabled(!visible);
-        btnGuardar.setEnabled(!visible);
+        actualizarPasos(); // en el paso 3, "Guardar" espera a que termine la foto
     }
 
-    /** Indicador 1-2-3: el paso 1 (captura) se completa cuando hay foto. */
+    // =====================================================================
+    // Asistente de 3 pasos: Captura → Edición → Confirmación
+    // =====================================================================
+
+    /** Siguiente (paso 1) · Revisar (paso 2, valida) · Guardar (paso 3). */
+    private void avanzar() {
+        if (paso == PASO_CAPTURA) {
+            irAPaso(PASO_EDICION);
+        } else if (paso == PASO_EDICION) {
+            if (validar()) irAPaso(PASO_CONFIRMACION);
+        } else {
+            guardar();
+        }
+    }
+
+    /** Atrás / Editar, la flecha de la barra y el botón Atrás del sistema. */
+    private void retroceder() {
+        if (paso > PASO_CAPTURA) {
+            irAPaso(paso - 1);
+        } else {
+            finish(); // onDestroy borra la foto nueva si no se guardó
+        }
+    }
+
+    private void irAPaso(int nuevo) {
+        paso = nuevo;
+        actualizarPasos();
+        ((View) findViewById(R.id.seccionEdicion).getParent().getParent()).scrollTo(0, 0);
+    }
+
+    /** Tocar un paso del indicador: volver a uno anterior, o avanzar al siguiente con sus reglas. */
+    private void configurarIndicador() {
+        int[] ids = {R.id.paso1, R.id.paso2, R.id.paso3};
+        for (int i = 0; i < ids.length; i++) {
+            int destino = i + 1;
+            findViewById(ids[i]).setOnClickListener(v -> {
+                if (destino < paso) irAPaso(destino);
+                else if (destino == paso + 1 && btnSiguiente.isEnabled()) avanzar();
+            });
+        }
+    }
+
+    /** Pinta todo lo que depende del paso: secciones, indicador, botones y resumen. */
     private void actualizarPasos() {
-        boolean foto = hayFoto();
-        ((ImageView) findViewById(R.id.imgPaso1)).setImageResource(foto ? R.drawable.ic_check : R.drawable.ic_camara);
-        ((TextView) findViewById(R.id.txtEstadoPaso1)).setText(foto ? R.string.paso_completado : R.string.prendas_paso_pendiente);
-        ((ProgressBar) findViewById(R.id.progressPasos)).setProgress(foto ? 2 : 1);
+        findViewById(R.id.seccionCaptura).setVisibility(paso == PASO_CAPTURA ? View.VISIBLE : View.GONE);
+        findViewById(R.id.seccionEdicion).setVisibility(paso == PASO_EDICION ? View.VISIBLE : View.GONE);
+        findViewById(R.id.seccionConfirmacion).setVisibility(paso == PASO_CONFIRMACION ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnSinFoto).setVisibility(!hayFoto() ? View.VISIBLE : View.GONE);
+
+        pintarIndicador();
+        pintarNavegacion();
+        if (paso == PASO_CONFIRMACION) pintarResumen();
+    }
+
+    private void pintarIndicador() {
+        int[] imgs = {R.id.imgPaso1, R.id.imgPaso2, R.id.imgPaso3};
+        int[] titulos = {R.id.txtTituloPaso1, R.id.txtTituloPaso2, R.id.txtTituloPaso3};
+        int[] estados = {R.id.txtEstadoPaso1, R.id.txtEstadoPaso2, R.id.txtEstadoPaso3};
+        int[] iconos = {R.drawable.ic_camara, R.drawable.ic_ia, R.drawable.ic_etiqueta};
+        int primario = ContextCompat.getColor(this, R.color.primario);
+        int apagado = ContextCompat.getColor(this, R.color.texto_deshabilitado);
+        int blanco = ContextCompat.getColor(this, R.color.blanco);
+
+        for (int i = 0; i < 3; i++) {
+            int n = i + 1;
+            boolean hecho = n < paso;
+            boolean actual = n == paso;
+            ImageView img = findViewById(imgs[i]);
+            TextView titulo = findViewById(titulos[i]);
+            TextView estado = findViewById(estados[i]);
+
+            img.setBackgroundResource(hecho || actual ? R.drawable.bg_circulo_primario : R.drawable.bg_circulo_gris);
+            img.setImageResource(hecho ? R.drawable.ic_check : iconos[i]);
+            img.setImageTintList(ColorStateList.valueOf(hecho || actual ? blanco : apagado));
+            titulo.setTextColor(hecho || actual ? primario : apagado);
+
+            if (actual) {
+                estado.setText(R.string.paso_en_progreso);
+                estado.setBackgroundResource(R.drawable.bg_pill_tag);
+                estado.setTextColor(primario);
+                estado.setTypeface(null, android.graphics.Typeface.BOLD);
+            } else {
+                // El paso 1 completado sin foto lo dice, para que no parezca que falta algo
+                estado.setText(hecho ? (n == PASO_CAPTURA && !hayFoto()
+                        ? R.string.prendas_paso_sin_foto : R.string.paso_completado) : R.string.paso_siguiente);
+                estado.setBackground(null);
+                estado.setTextColor(ContextCompat.getColor(this, hecho ? R.color.texto_secundario : R.color.texto_deshabilitado));
+                estado.setTypeface(null, android.graphics.Typeface.NORMAL);
+            }
+        }
+        ((ProgressBar) findViewById(R.id.progressPasos)).setProgress(paso);
+    }
+
+    private void pintarNavegacion() {
+        btnPasoAtras.setVisibility(paso > PASO_CAPTURA ? View.VISIBLE : View.GONE);
+        btnPasoAtras.setText(paso == PASO_CONFIRMACION ? R.string.btn_editar : R.string.prendas_btn_atras);
+
+        boolean habilitado = !cargandoPrenda && !guardando;
+        if (paso == PASO_CAPTURA) {
+            btnSiguiente.setText(R.string.prendas_btn_siguiente);
+            btnSiguiente.setIconResource(R.drawable.ic_flecha_derecha);
+            // Sin foto se avanza con "Continuar sin foto"; al editar, la foto no es obligatoria
+            habilitado &= hayFoto() || prendaId != -1;
+        } else if (paso == PASO_EDICION) {
+            btnSiguiente.setText(R.string.prendas_btn_revisar);
+            btnSiguiente.setIconResource(R.drawable.ic_flecha_derecha);
+        } else if (procesando) {
+            btnSiguiente.setText(R.string.prendas_procesando_foto);
+            btnSiguiente.setIcon(null);
+            habilitado = false;
+        } else {
+            btnSiguiente.setText(prendaId != -1 ? R.string.prendas_guardar_cambios : R.string.btn_guardar_prenda);
+            btnSiguiente.setIconResource(R.drawable.ic_check);
+        }
+        btnSiguiente.setEnabled(habilitado);
+        btnSiguiente.setAlpha(habilitado ? 1f : 0.45f); // el estilo no cambia de aspecto al deshabilitarse
+    }
+
+    /** Paso 3: muestra lo que se va a guardar, con el mismo formato que el detalle de prenda. */
+    private void pintarResumen() {
+        String original = rutaOriginal();
+        String sinFondo = rutaSinFondo();
+        boolean muestraSinFondo = sinFondo != null && (usarSinFondo || original == null);
+        String ruta = muestraSinFondo ? sinFondo : original;
+
+        ImageView img = findViewById(R.id.imgResumen);
+        if (ruta != null) {
+            img.setImageTintList(null);
+            img.setImageURI(null);
+            img.setImageURI(Uri.fromFile(new File(ruta)));
+        } else {
+            img.setImageResource(R.drawable.ic_gancho);
+            img.setImageTintList(ColorStateList.valueOf(colorNombre != null
+                    ? colorActual() : ContextCompat.getColor(this, R.color.texto_deshabilitado)));
+        }
+        ((TextView) findViewById(R.id.txtResumenFoto)).setText(ruta == null ? R.string.prendas_resumen_sin_foto
+                : muestraSinFondo ? R.string.prendas_resumen_foto_sin_fondo : R.string.prendas_resumen_foto_original);
+        findViewById(R.id.txtResumenAviso).setVisibility(procesando ? View.VISIBLE : View.GONE);
+
+        int chip = chipGroupCategoria.getCheckedChipId();
+        if (chip == View.NO_ID || colorNombre == null) return; // no se llega aquí sin validar
+        Prenda vista = new Prenda();
+        llenarDatos(vista, chip);
+        String guion = getString(R.string.prendas_sin_dato);
+
+        ((TextView) findViewById(R.id.txtResumenNombre)).setText(vista.getNombre());
+        ((TextView) findViewById(R.id.txtResumenTipo)).setText(PrendaFormato.tipoCompleto(this, vista));
+        TextView txtColor = findViewById(R.id.txtResumenColor);
+        txtColor.setText(vista.getColor());
+        txtColor.setCompoundDrawablesRelative(PrendaFormato.muestraColor(this, PrendaFormato.colorDe(vista)), null, null, null);
+        txtColor.setCompoundDrawablePadding(getResources().getDimensionPixelSize(R.dimen.espacio_chico));
+        ((TextView) findViewById(R.id.txtResumenTemporada)).setText(PrendaFormato.temporadas(this, vista));
+        ((TextView) findViewById(R.id.txtResumenAbrigo)).setText(PrendaFormato.abrigoYLluvia(this, vista));
+        ((TextView) findViewById(R.id.txtResumenOcasion)).setText(PrendaFormato.ocasiones(this, vista));
+        String marca = vista.getMarca() == null ? "" : vista.getMarca();
+        String material = vista.getMaterial() == null ? "" : vista.getMaterial();
+        String marcaMaterial = (marca + (!marca.isEmpty() && !material.isEmpty() ? " · " : "") + material).trim();
+        ((TextView) findViewById(R.id.txtResumenMarca)).setText(marcaMaterial.isEmpty() ? guion : marcaMaterial);
+        ((TextView) findViewById(R.id.txtResumenEtiquetas)).setText(tags.isEmpty() ? guion : TextUtils.join("  ", tags));
+    }
+
+    /**
+     * Revisa lo obligatorio (tipo, color y temporada). Si falta algo avisa y lleva la pantalla
+     * hasta ese campo.
+     */
+    private boolean validar() {
+        if (chipGroupCategoria.getCheckedChipId() == View.NO_ID) {
+            aviso(R.string.prendas_falta_categoria);
+            desplazarA(chipGroupCategoria);
+            return false;
+        }
+        if (colorNombre == null) {
+            aviso(R.string.prendas_falta_color);
+            desplazarA(txtColorDetectado);
+            return false;
+        }
+        if (temporadasElegidas().isEmpty()) {
+            aviso(R.string.prendas_falta_temporada);
+            desplazarA(chipGroupTemporada);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean datosCompletos() {
+        return chipGroupCategoria.getCheckedChipId() != View.NO_ID && colorNombre != null
+                && !temporadasElegidas().isEmpty();
+    }
+
+    /** Desplaza el ScrollView hasta la vista (suma las posiciones de sus contenedores). */
+    private void desplazarA(View objetivo) {
+        View scroll = (View) findViewById(R.id.seccionEdicion).getParent().getParent();
+        int y = 0;
+        View v = objetivo;
+        while (v != null && v != scroll) {
+            y += v.getTop();
+            v = (View) v.getParent();
+        }
+        ((android.widget.ScrollView) scroll).smoothScrollTo(0, Math.max(0, y - 200));
     }
 
     // =====================================================================
@@ -525,7 +767,8 @@ public class AgregarPrendaActivity extends AppCompatActivity {
 
     /** @param llenarFormulario false al rotar: el formulario ya tiene lo que el usuario cambió. */
     private void cargarPrenda(boolean llenarFormulario) {
-        btnGuardar.setEnabled(false);
+        cargandoPrenda = true;
+        pintarNavegacion();
         DbExecutor.ejecutar(() -> {
             Prenda p = new PrendaDao(this).obtener(prendaId);
             DbExecutor.enUi(() -> {
@@ -545,8 +788,8 @@ public class AgregarPrendaActivity extends AppCompatActivity {
                 }
                 mostrarFoto(); // la foto que ya tenía (o la nueva, si se tomó antes de rotar)
                 pintarColorSeleccionado();
+                cargandoPrenda = false;
                 actualizarPasos();
-                btnGuardar.setEnabled(!procesando);
             });
         });
     }
@@ -612,41 +855,39 @@ public class AgregarPrendaActivity extends AppCompatActivity {
     // Guardar
     // =====================================================================
 
-    private void guardar() {
-        int chipCategoria = chipGroupCategoria.getCheckedChipId();
-        if (chipCategoria == View.NO_ID) {
-            aviso(R.string.prendas_falta_categoria);
-            return;
-        }
-        if (colorNombre == null) {
-            aviso(R.string.prendas_falta_color);
-            return;
-        }
-        List<String> temporadas = temporadasElegidas();
-        if (temporadas.isEmpty()) {
-            aviso(R.string.prendas_falta_temporada);
-            return;
-        }
-
+    /**
+     * Copia el formulario a la prenda (sin fotos). Lo usan el resumen del paso 3 y el guardado,
+     * así lo que se revisa es exactamente lo que se guarda.
+     */
+    private void llenarDatos(Prenda p, int chipCategoria) {
         String[] catYTipo = categoriaYTipo(chipCategoria);
         // En edición se conserva el tipo original ("Playera", "Blazer"…) si no se cambió el chip
         String tipo = (prendaEditada != null && chipCategoria == chipCategoriaOriginal && tipoOriginal != null)
                 ? tipoOriginal : catYTipo[1];
-
-        Prenda p = prendaEditada != null ? prendaEditada : new Prenda();
         String nombre = texto(etNombre);
         p.setNombre(nombre.isEmpty() ? tipo + " " + colorNombre.toLowerCase(Locale.ROOT) : nombre);
         p.setCategoria(catYTipo[0]);
         p.setTipo(tipo);
         p.setColor(colorNombre);
         p.setColorHex(colorHex);
-        p.setTemporadas(Prenda.unir(temporadas));
+        p.setTemporadas(Prenda.unir(temporadasElegidas()));
         p.setNivelAbrigo(nivelAbrigo());
         p.setAptaLluvia(switchLluvia.isChecked());
         p.setOcasiones(Prenda.unir(ocasionesElegidas()));
         p.setMarca(nuloSiVacio(texto(etMarca)));
         p.setMaterial(nuloSiVacio(texto(etMaterial)));
         p.setEtiquetas(Prenda.unir(tags));
+    }
+
+    private void guardar() {
+        if (procesando || guardando) return;
+        if (!datosCompletos()) {
+            irAPaso(PASO_EDICION); // por si se llegó aquí con algo incompleto: avisa y lleva al campo
+            validar();
+            return;
+        }
+        Prenda p = prendaEditada != null ? prendaEditada : new Prenda();
+        llenarDatos(p, chipGroupCategoria.getCheckedChipId());
 
         boolean esAlta = prendaEditada == null;
         if (esAlta) {
@@ -674,7 +915,8 @@ public class AgregarPrendaActivity extends AppCompatActivity {
             }
         }
 
-        btnGuardar.setEnabled(false);
+        guardando = true;
+        pintarNavegacion();
         DbExecutor.ejecutar(() -> {
             PrendaDao dao = new PrendaDao(this);
             boolean ok;
@@ -694,7 +936,8 @@ public class AgregarPrendaActivity extends AppCompatActivity {
                     aviso(esAlta ? R.string.prendas_guardada : R.string.prendas_actualizada);
                     finish();
                 } else {
-                    btnGuardar.setEnabled(true);
+                    guardando = false;
+                    pintarNavegacion();
                     aviso(R.string.prendas_error_guardar);
                 }
             });

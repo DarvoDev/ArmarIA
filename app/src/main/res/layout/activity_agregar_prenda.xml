@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Alta / edición de prenda: 1. Captura (foto)  2. Edición (fondo removido + clasificación)  3. Confirmación -->
+<!-- Alta / edición de prenda en 3 pasos: 1. Captura (foto)  2. Edición (clasificación)  3. Confirmación (resumen).
+     Se muestra una sección a la vez; la barra inferior navega entre pasos. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -47,7 +48,7 @@
             android:orientation="vertical"
             android:padding="@dimen/margen_pantalla">
 
-            <!-- ===== Indicador de pasos ===== -->
+            <!-- ===== Indicador de pasos (funcional: lo actualiza AgregarPrendaActivity) ===== -->
             <LinearLayout
                 style="@style/Tarjeta"
                 android:layout_width="match_parent"
@@ -59,11 +60,13 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <!-- Paso 1 -->
+                    <!-- Paso 1 (se puede tocar para volver si ya se completó) -->
                     <LinearLayout
+                        android:id="@+id/paso1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
@@ -71,35 +74,42 @@
                             android:id="@+id/imgPaso1"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@drawable/bg_circulo_primario"
+                            android:background="@drawable/bg_circulo_gris"
                             android:contentDescription="@string/paso_captura"
                             android:padding="8dp"
-                            android:src="@drawable/ic_check"
-                            app:tint="@color/blanco" />
+                            android:src="@drawable/ic_camara"
+                            app:tint="@color/texto_deshabilitado" />
 
                         <TextView
+                            android:id="@+id/txtTituloPaso1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="@string/paso_captura"
-                            android:textColor="@color/primario"
+                            android:textColor="@color/texto_deshabilitado"
                             android:textSize="@dimen/texto_etiqueta"
                             android:textStyle="bold" />
 
+                        <!-- Completado / EN PROGRESO / Siguiente: lo pinta AgregarPrendaActivity.pintarPasos -->
                         <TextView
                             android:id="@+id/txtEstadoPaso1"
-                            style="@style/TextoSubtitulo"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/paso_completado"
+                            android:layout_height="20dp"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/paso_siguiente"
+                            android:textColor="@color/texto_deshabilitado"
                             android:textSize="@dimen/texto_micro" />
                     </LinearLayout>
 
-                    <!-- Paso 2 -->
+                    <!-- Paso 2 (se puede tocar para volver si ya se completó) -->
                     <LinearLayout
+                        android:id="@+id/paso2"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
@@ -107,35 +117,42 @@
                             android:id="@+id/imgPaso2"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@drawable/bg_circulo_primario"
+                            android:background="@drawable/bg_circulo_gris"
                             android:contentDescription="@string/paso_edicion"
                             android:padding="8dp"
                             android:src="@drawable/ic_ia"
-                            app:tint="@color/blanco" />
+                            app:tint="@color/texto_deshabilitado" />
 
                         <TextView
+                            android:id="@+id/txtTituloPaso2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="@string/paso_edicion"
-                            android:textColor="@color/primario"
+                            android:textColor="@color/texto_deshabilitado"
                             android:textSize="@dimen/texto_etiqueta"
                             android:textStyle="bold" />
 
+                        <!-- Completado / EN PROGRESO / Siguiente: lo pinta AgregarPrendaActivity.pintarPasos -->
                         <TextView
                             android:id="@+id/txtEstadoPaso2"
-                            style="@style/Pill"
+                            android:layout_width="wrap_content"
                             android:layout_height="20dp"
-                            android:background="@drawable/bg_pill_tag"
-                            android:text="@string/paso_en_progreso"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/paso_siguiente"
+                            android:textColor="@color/texto_deshabilitado"
                             android:textSize="@dimen/texto_micro" />
                     </LinearLayout>
 
-                    <!-- Paso 3 -->
+                    <!-- Paso 3 (se puede tocar para volver si ya se completó) -->
                     <LinearLayout
+                        android:id="@+id/paso3"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
@@ -150,6 +167,7 @@
                             app:tint="@color/texto_deshabilitado" />
 
                         <TextView
+                            android:id="@+id/txtTituloPaso3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -158,11 +176,14 @@
                             android:textSize="@dimen/texto_etiqueta"
                             android:textStyle="bold" />
 
+                        <!-- Completado / EN PROGRESO / Siguiente: lo pinta AgregarPrendaActivity.pintarPasos -->
                         <TextView
                             android:id="@+id/txtEstadoPaso3"
-                            style="@style/TextoSubtitulo"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                            android:layout_height="20dp"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
                             android:text="@string/paso_siguiente"
                             android:textColor="@color/texto_deshabilitado"
                             android:textSize="@dimen/texto_micro" />
@@ -176,194 +197,211 @@
                     android:layout_height="6dp"
                     android:layout_marginTop="@dimen/espacio_medio"
                     android:max="3"
-                    android:progress="2"
+                    android:progress="1"
                     android:progressDrawable="@drawable/bg_progreso_pasos" />
             </LinearLayout>
 
-            <!-- ===== Paso 1 y 2: foto y procesamiento IA ===== -->
+            <!-- ===== Paso 1: captura (foto y procesamiento IA) ===== -->
             <LinearLayout
+                android:id="@+id/seccionCaptura"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_grande"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/agregar_procesamiento_ia"
-                    android:textColor="@color/primario"
-                    android:textSize="@dimen/texto_cuerpo_chico"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/txtPrecisionIa"
-                    style="@style/PillGris"
-                    android:drawableStart="@drawable/bg_punto_primario"
-                    tools:text="99.4% precisión" />
-            </LinearLayout>
-
-            <LinearLayout
-                style="@style/Tarjeta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/espacio_chico"
-                android:orientation="vertical"
-                android:padding="@dimen/espacio_medio">
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="280dp"
-                    android:background="@drawable/bg_imagen">
-
-                    <!-- Prenda con el fondo eliminado -->
-                    <ImageView
-                        android:id="@+id/imgPrendaProcesada"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/desc_prenda_sin_fondo"
-                        android:padding="48dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_gancho"
-                        app:tint="@color/texto_deshabilitado" />
-
-                    <!-- Miniatura: la otra versión de la foto (original o sin fondo). Al tocarla se intercambian -->
-                    <FrameLayout
-                        android:id="@+id/layoutMiniatura"
-                        android:layout_width="76dp"
-                        android:layout_height="96dp"
-                        android:layout_gravity="top|start"
-                        android:layout_margin="@dimen/espacio_chico"
-                        android:background="@drawable/bg_tarjeta"
-                        android:elevation="2dp"
-                        android:padding="3dp">
-
-                        <ImageView
-                            android:id="@+id/imgOriginal"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="@drawable/bg_imagen_blanca"
-                            android:contentDescription="@string/desc_foto_original"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/ic_galeria"
-                            app:tint="@color/texto_deshabilitado" />
-
-                        <TextView
-                            android:id="@+id/txtEtiquetaMiniatura"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="bottom"
-                            android:background="@color/scrim"
-                            android:gravity="center"
-                            android:padding="2dp"
-                            android:text="@string/agregar_original"
-                            android:textColor="@color/blanco"
-                            android:textSize="9sp"
-                            android:textStyle="bold" />
-                    </FrameLayout>
-
-                    <!-- Resultado de la eliminación de fondo -->
-                    <LinearLayout
-                        android:id="@+id/layoutResultadoFondo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="bottom"
-                        android:layout_margin="@dimen/espacio_chico"
-                        android:background="@drawable/bg_tarjeta"
-                        android:elevation="2dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="10dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/txtEstadoFondo"
-                                style="@style/TextoTitulo"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/agregar_fondo_removido"
-                                android:textSize="@dimen/texto_cuerpo_chico" />
-
-                            <TextView
-                                android:id="@+id/txtDetalleFondo"
-                                style="@style/TextoSubtitulo"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/agregar_fondo_detalle"
-                                android:textSize="@dimen/texto_micro" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/btnAjustarFondo"
-                            style="@style/TextoEnlace"
-                            android:drawableStart="@drawable/ic_filtros_chico"
-                            android:drawablePadding="4dp"
-                            android:drawableTint="@color/primario"
-                            android:text="@string/btn_ajustar" />
-                    </LinearLayout>
-
-                    <!-- Cargando: eliminando fondo (petición a la API de remoción de fondo) -->
-                    <LinearLayout
-                        android:id="@+id/layoutProcesando"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="#CCFFFFFF"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <ProgressBar
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:indeterminateTint="@color/primario" />
-
-                        <TextView
-                            style="@style/TextoTitulo"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/espacio_chico"
-                            android:text="@string/agregar_procesando" />
-                    </LinearLayout>
-                </FrameLayout>
-
-                <!-- Paso 1: tomar o elegir foto -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:layout_marginTop="@dimen/espacio_grande"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnTomarFoto"
-                        style="@style/BotonSecundario"
+                    <TextView
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginEnd="@dimen/espacio_chico"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/btn_tomar_foto"
+                        android:text="@string/agregar_procesamiento_ia"
+                        android:textColor="@color/primario"
                         android:textSize="@dimen/texto_cuerpo_chico"
-                        app:icon="@drawable/ic_camara" />
+                        android:textStyle="bold" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnGaleria"
-                        style="@style/BotonContorno"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:text="@string/btn_galeria"
-                        android:textSize="@dimen/texto_cuerpo_chico"
-                        app:icon="@drawable/ic_galeria" />
+                    <TextView
+                        android:id="@+id/txtPrecisionIa"
+                        style="@style/PillGris"
+                        android:drawableStart="@drawable/bg_punto_primario"
+                        tools:text="99.4% precisión" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Tarjeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_chico"
+                    android:orientation="vertical"
+                    android:padding="@dimen/espacio_medio">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="280dp"
+                        android:background="@drawable/bg_imagen">
+
+                        <!-- Prenda con el fondo eliminado -->
+                        <ImageView
+                            android:id="@+id/imgPrendaProcesada"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/desc_prenda_sin_fondo"
+                            android:padding="48dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_gancho"
+                            app:tint="@color/texto_deshabilitado" />
+
+                        <!-- Miniatura: la otra versión de la foto (original o sin fondo). Al tocarla se intercambian -->
+                        <FrameLayout
+                            android:id="@+id/layoutMiniatura"
+                            android:layout_width="76dp"
+                            android:layout_height="96dp"
+                            android:layout_gravity="top|start"
+                            android:layout_margin="@dimen/espacio_chico"
+                            android:background="@drawable/bg_tarjeta"
+                            android:elevation="2dp"
+                            android:padding="3dp">
+
+                            <ImageView
+                                android:id="@+id/imgOriginal"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_imagen_blanca"
+                                android:contentDescription="@string/desc_foto_original"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/ic_galeria"
+                                app:tint="@color/texto_deshabilitado" />
+
+                            <TextView
+                                android:id="@+id/txtEtiquetaMiniatura"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="bottom"
+                                android:background="@color/scrim"
+                                android:gravity="center"
+                                android:padding="2dp"
+                                android:text="@string/agregar_original"
+                                android:textColor="@color/blanco"
+                                android:textSize="9sp"
+                                android:textStyle="bold" />
+                        </FrameLayout>
+
+                        <!-- Resultado de la eliminación de fondo -->
+                        <LinearLayout
+                            android:id="@+id/layoutResultadoFondo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:layout_margin="@dimen/espacio_chico"
+                            android:background="@drawable/bg_tarjeta"
+                            android:elevation="2dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="10dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/txtEstadoFondo"
+                                    style="@style/TextoTitulo"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/agregar_fondo_removido"
+                                    android:textSize="@dimen/texto_cuerpo_chico" />
+
+                                <TextView
+                                    android:id="@+id/txtDetalleFondo"
+                                    style="@style/TextoSubtitulo"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/agregar_fondo_detalle"
+                                    android:textSize="@dimen/texto_micro" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/btnAjustarFondo"
+                                style="@style/TextoEnlace"
+                                android:drawableStart="@drawable/ic_filtros_chico"
+                                android:drawablePadding="4dp"
+                                android:drawableTint="@color/primario"
+                                android:text="@string/btn_ajustar" />
+                        </LinearLayout>
+
+                        <!-- Cargando: eliminando fondo (petición a la API de remoción de fondo) -->
+                        <LinearLayout
+                            android:id="@+id/layoutProcesando"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="#CCFFFFFF"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <ProgressBar
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:indeterminateTint="@color/primario" />
+
+                            <TextView
+                                style="@style/TextoTitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/espacio_chico"
+                                android:text="@string/agregar_procesando" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <!-- Paso 1: tomar o elegir foto -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/espacio_medio"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTomarFoto"
+                            style="@style/BotonSecundario"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="@dimen/espacio_chico"
+                            android:layout_weight="1"
+                            android:text="@string/btn_tomar_foto"
+                            android:textSize="@dimen/texto_cuerpo_chico"
+                            app:icon="@drawable/ic_camara" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGaleria"
+                            style="@style/BotonContorno"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:text="@string/btn_galeria"
+                            android:textSize="@dimen/texto_cuerpo_chico"
+                            app:icon="@drawable/ic_galeria" />
+                    </LinearLayout>
+
+                    <!-- Por si la cámara o la galería fallan: se guarda con el gancho como imagen -->
+                    <TextView
+                        android:id="@+id/btnSinFoto"
+                        style="@style/TextoEnlace"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/espacio_chico"
+                        android:padding="@dimen/espacio_chico"
+                        android:text="@string/prendas_sin_foto_link" />
                 </LinearLayout>
             </LinearLayout>
 
             <!-- ===== Paso 2: clasificación sugerida ===== -->
             <LinearLayout
+                android:id="@+id/seccionEdicion"
                 style="@style/Tarjeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -869,16 +907,200 @@
                     <!-- Las etiquetas se agregan desde Java con btnAgregarTag -->
                 </com.google.android.material.chip.ChipGroup>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGuardarPrenda"
-                    style="@style/BotonPrincipal"
-                    android:layout_marginTop="@dimen/espacio_grande"
-                    android:text="@string/btn_guardar_prenda"
-                    app:icon="@drawable/ic_flecha_derecha"
-                    app:iconGravity="textEnd" />
+            </LinearLayout>
+
+            <!-- ===== Paso 3: confirmación (resumen antes de guardar) ===== -->
+            <LinearLayout
+                android:id="@+id/seccionConfirmacion"
+                style="@style/Tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_normal"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/TextoSeccion"
+                    android:text="@string/prendas_resumen_titulo" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:background="@drawable/bg_imagen">
+
+                    <ImageView
+                        android:id="@+id/imgResumen"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/desc_prenda"
+                        android:padding="24dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_gancho" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/txtResumenNombre"
+                    style="@style/TextoTituloPantalla"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_medio" />
+
+                <!-- Aviso mientras la API sigue quitando el fondo -->
+                <TextView
+                    android:id="@+id/txtResumenAviso"
+                    style="@style/TextoSubtitulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_chico"
+                    android:text="@string/prendas_resumen_procesando"
+                    android:textColor="@color/advertencia"
+                    android:visibility="gone" />
+
+                <View style="@style/Divisor" />
+
+                <LinearLayout style="@style/FilaAtributo">
+
+                    <TextView
+                        style="@style/TextoClave"
+                        android:text="@string/prendas_resumen_foto" />
+
+                    <TextView
+                        android:id="@+id/txtResumenFoto"
+                        style="@style/TextoValor" />
+                </LinearLayout>
+
+                <View style="@style/Divisor" />
+
+                <LinearLayout style="@style/FilaAtributo">
+
+                    <TextView
+                        style="@style/TextoClave"
+                        android:text="@string/atributo_tipo" />
+
+                    <TextView
+                        android:id="@+id/txtResumenTipo"
+                        style="@style/TextoValor" />
+                </LinearLayout>
+
+                <View style="@style/Divisor" />
+
+                <LinearLayout style="@style/FilaAtributo">
+
+                    <TextView
+                        style="@style/TextoClave"
+                        android:text="@string/atributo_color" />
+
+                    <TextView
+                        android:id="@+id/txtResumenColor"
+                        style="@style/TextoValor" />
+                </LinearLayout>
+
+                <View style="@style/Divisor" />
+
+                <LinearLayout style="@style/FilaAtributo">
+
+                    <TextView
+                        style="@style/TextoClave"
+                        android:text="@string/atributo_temporada" />
+
+                    <TextView
+                        android:id="@+id/txtResumenTemporada"
+                        style="@style/TextoValor" />
+                </LinearLayout>
+
+                <View style="@style/Divisor" />
+
+                <LinearLayout style="@style/FilaAtributo">
+
+                    <TextView
+                        style="@style/TextoClave"
+                        android:text="@string/atributo_nivel_abrigo" />
+
+                    <TextView
+                        android:id="@+id/txtResumenAbrigo"
+                        style="@style/TextoValor" />
+                </LinearLayout>
+
+                <View style="@style/Divisor" />
+
+                <LinearLayout style="@style/FilaAtributo">
+
+                    <TextView
+                        style="@style/TextoClave"
+                        android:text="@string/atributo_ocasion" />
+
+                    <TextView
+                        android:id="@+id/txtResumenOcasion"
+                        style="@style/TextoValor" />
+                </LinearLayout>
+
+                <View style="@style/Divisor" />
+
+                <LinearLayout style="@style/FilaAtributo">
+
+                    <TextView
+                        style="@style/TextoClave"
+                        android:text="@string/prendas_resumen_marca" />
+
+                    <TextView
+                        android:id="@+id/txtResumenMarca"
+                        style="@style/TextoValor" />
+                </LinearLayout>
+
+                <View style="@style/Divisor" />
+
+                <LinearLayout style="@style/FilaAtributo">
+
+                    <TextView
+                        style="@style/TextoClave"
+                        android:text="@string/prendas_resumen_etiquetas" />
+
+                    <TextView
+                        android:id="@+id/txtResumenEtiquetas"
+                        style="@style/TextoValor" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/TextoSubtitulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_medio"
+                    android:text="@string/prendas_resumen_ayuda" />
             </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- Navegación del asistente: Atrás / Editar  ·  Siguiente / Revisar / Guardar -->
+    <View style="@style/Divisor" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/fondo"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margen_pantalla"
+        android:paddingTop="@dimen/espacio_medio"
+        android:paddingEnd="@dimen/margen_pantalla"
+        android:paddingBottom="@dimen/espacio_medio">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPasoAtras"
+            style="@style/BotonContorno"
+            android:layout_width="0dp"
+            android:layout_marginEnd="@dimen/espacio_chico"
+            android:layout_weight="1"
+            android:text="@string/prendas_btn_atras" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPasoSiguiente"
+            style="@style/BotonPrincipal"
+            android:layout_width="0dp"
+            android:layout_weight="2"
+            android:text="@string/prendas_btn_siguiente"
+            app:icon="@drawable/ic_flecha_derecha"
+            app:iconGravity="textEnd" />
+    </LinearLayout>
 
 </LinearLayout>
