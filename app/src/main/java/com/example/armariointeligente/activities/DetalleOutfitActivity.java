@@ -106,6 +106,7 @@ public class DetalleOutfitActivity extends AppCompatActivity {
         mostrarPieza(R.id.piezaCapa, o.getPieza(Constantes.ROL_CAPA));
         mostrarPieza(R.id.piezaInferior, o.getPieza(Constantes.ROL_INFERIOR));
         mostrarPieza(R.id.piezaCalzado, o.getPieza(Constantes.ROL_CALZADO));
+        mostrarPieza(R.id.piezaAccesorio, o.getPieza(Constantes.ROL_ACCESORIO));
 
         // Contexto con el que se generó (usa las mismas reglas que el generador)
         texto(R.id.txtContextoClima, clima == null ? getString(R.string.cuenta_sin_clima)

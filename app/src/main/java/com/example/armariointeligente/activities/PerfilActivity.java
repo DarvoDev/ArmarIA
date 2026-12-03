@@ -1,7 +1,7 @@
 package com.example.armariointeligente.activities;
 
 import android.content.Intent;
-import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,6 +20,8 @@ import com.example.armariointeligente.database.PreferenciaDao;
 import com.example.armariointeligente.database.PrendaDao;
 import com.example.armariointeligente.database.UsuarioDao;
 import com.example.armariointeligente.logic.MotorAprendizaje;
+import com.example.armariointeligente.models.Outfit;
+import com.example.armariointeligente.models.PiezaOutfit;
 import com.example.armariointeligente.models.Preferencia;
 import com.example.armariointeligente.models.Usuario;
 import com.example.armariointeligente.utils.Constantes;
@@ -29,7 +31,9 @@ import com.example.armariointeligente.utils.SessionManager;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Perfil del usuario y ajustes. Dueño: Integrante 1.
@@ -70,6 +74,7 @@ public class PerfilActivity extends AppCompatActivity {
             Usuario u = new UsuarioDao(this).obtener(usuarioId);
             int prendas = new PrendaDao(this).contar(usuarioId);
             int outfits = new OutfitDao(this).contar(usuarioId);
+            int prendasUsadas = contarPrendasUsadas();
             PreferenciaDao prefDao = new PreferenciaDao(this);
             List<Preferencia> colores = prefDao.listarPorTipo(usuarioId, Constantes.PREF_COLOR_FAV);
             List<Preferencia> estilos = prefDao.listarPorTipo(usuarioId, Constantes.PREF_ESTILO);
@@ -82,7 +87,7 @@ public class PerfilActivity extends AppCompatActivity {
                     return;
                 }
                 usuario = u;
-                mostrarUsuario(u, prendas, outfits);
+                mostrarUsuario(u, prendas, outfits, prendasUsadas);
                 mostrarColores(colores);
                 llenarChips(R.id.chipGroupEstilosPerfil, estilos);
                 llenarChips(R.id.chipGroupEvitarPerfil, evitar);
@@ -92,14 +97,31 @@ public class PerfilActivity extends AppCompatActivity {
         });
     }
 
-    private void mostrarUsuario(Usuario u, int prendas, int outfits) {
+    /** Corre en DbExecutor: prendas distintas que aparecen en outfits elegidos o usados. */
+    private int contarPrendasUsadas() {
+        OutfitDao dao = new OutfitDao(this);
+        Set<Long> usadas = new HashSet<>();
+        for (Outfit o : dao.listarHistorial(usuarioId, Constantes.FILTRO_RECIENTES, 0, 0)) {
+            boolean seUso = Constantes.OUTFIT_ELEGIDO.equals(o.getEstado())
+                    || Constantes.OUTFIT_USADO.equals(o.getEstado());
+            if (!seUso) continue;
+            for (PiezaOutfit pieza : dao.obtenerConPiezas(o.getId()).getPiezas()) {
+                usadas.add(pieza.getPrendaId());
+            }
+        }
+        return usadas.size();
+    }
+
+    private void mostrarUsuario(Usuario u, int prendas, int outfits, int prendasUsadas) {
         ((TextView) findViewById(R.id.txtNombreUsuario)).setText(u.getNombre());
         ((TextView) findViewById(R.id.txtCorreoUsuario)).setText(u.getCorreo());
         ((TextView) findViewById(R.id.txtCiudadUsuario)).setText(u.getCiudad());
         ((TextView) findViewById(R.id.txtStatPrendas)).setText(String.valueOf(prendas));
         ((TextView) findViewById(R.id.txtStatOutfits)).setText(String.valueOf(outfits));
-        // Rotación: se recortó (ver DIVISION_TRABAJO, sección 6)
-        ((TextView) findViewById(R.id.txtStatRotacion)).setText(R.string.cuenta_sin_dato);
+        // Rotación: qué parte del guardarropa se ha usado ("—" si todavía no hay prendas)
+        ((TextView) findViewById(R.id.txtStatRotacion)).setText(prendas == 0
+                ? getString(R.string.cuenta_sin_dato)
+                : getString(R.string.cuenta_porcentaje, prendasUsadas * 100 / prendas));
     }
 
     /** Usa las columnas que ya trae el layout: pone nombre y color, y oculta las que sobran. */
@@ -110,8 +132,11 @@ public class PerfilActivity extends AppCompatActivity {
             if (i < colores.size()) {
                 String nombre = colores.get(i).getValor();
                 columna.setVisibility(View.VISIBLE);
-                columna.getChildAt(0).setBackgroundTintList(
-                        ColorStateList.valueOf(ContextCompat.getColor(this, colorDe(nombre))));
+                // Se pinta solo el relleno para conservar el borde (si no, el blanco no se ve)
+                View muestra = columna.getChildAt(0);
+                muestra.setBackgroundTintList(null);
+                ((GradientDrawable) muestra.getBackground().mutate())
+                        .setColor(ContextCompat.getColor(this, colorDe(nombre)));
                 ((TextView) columna.getChildAt(1)).setText(nombre);
             } else {
                 columna.setVisibility(i == 0 ? View.VISIBLE : View.GONE);

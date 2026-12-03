@@ -405,6 +405,22 @@ Recomendaciones: usar un único `DBHelper` (singleton con `getApplicationContext
 | **Calendario** | Eventos del día (hora, título, lugar, código de vestimenta, aire libre) | Opción A (recomendada para el curso): **API mock REST** (MockAPI, JSON Server o similar) con `GET/POST/PUT/DELETE /eventos`. Opción B: Google Calendar API (`GET /calendar/v3/calendars/primary/events`), que requiere OAuth | `evento` |
 | **Remoción de fondo** | PNG de la prenda sin fondo | Opción A: API REST tipo remove.bg (`POST multipart`, requiere un `Request` personalizado en Volley). Opción B (sin red): **ML Kit Subject Segmentation** en el dispositivo | Archivo interno + `prenda.ruta_sin_fondo` |
 
+### Calendario: servicio elegido (MockAPI)
+
+`https://api.mockapi.com/eventos` con el encabezado `x-api-key: {MOCKAPI_KEY}` (en Java, `BuildConfig.MOCKAPI_KEY`). El `GET` devuelve la lista **dentro de `data`**: `{"data": [ {...}, {...} ]}`.
+
+| Campo JSON | Tipo | Columna en `evento` |
+|------------|------|---------------------|
+| `id` | texto (UUID) | `id_remoto` |
+| `titulo` | texto | `titulo` |
+| `inicio`, `fin` | fecha ISO 8601 con zona (`2026-12-02T17:00:00-06:00`) | `inicio`, `fin` (epoch en ms) |
+| `ubicacion` | texto | `ubicacion` |
+| `codigo` | `CASUAL`, `SMART`, `FORMAL`, `DEPORTE` o `FIESTA` | `codigo` |
+| `aireLibre` | booleano | `aire_libre` |
+| `updatedAt` | fecha ISO 8601 en UTC (`2026-12-03T01:28:02.277Z`) | `actualizado` |
+
+Para dejar eventos con fecha de hoy antes de una prueba: `sh docs/cargar_eventos_mock.sh` (borra los que hubiera).
+
 ### Manejo de errores en Volley (qué ve el usuario)
 
 | Situación | Clase Volley | Respuesta en la UI |

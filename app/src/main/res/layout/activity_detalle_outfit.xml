@@ -138,6 +138,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1" />
                 </LinearLayout>
+
+                <!-- Opcional: se oculta si el outfit no tiene accesorio -->
+                <include
+                    android:id="@+id/piezaAccesorio"
+                    layout="@layout/item_pieza_outfit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_chico" />
             </LinearLayout>
 
             <!-- Contexto con el que se generó -->
