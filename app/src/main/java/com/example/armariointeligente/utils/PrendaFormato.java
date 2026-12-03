@@ -79,6 +79,29 @@ public final class PrendaFormato {
         return ctx.getResources().getQuantityString(R.plurals.prendas_usada_veces, veces, veces);
     }
 
+    /** "Abrigo / Blazer"; si el tipo dice lo mismo que la categoría ("Calzado"), solo una vez. */
+    public static String tipoCompleto(Context ctx, Prenda p) {
+        String categoria = categoria(ctx, p.getCategoria());
+        String tipo = p.getTipo();
+        if (tipo == null || tipo.trim().isEmpty() || sinAcentos(tipo).equals(sinAcentos(categoria))) {
+            return categoria;
+        }
+        return categoria + " / " + tipo;
+    }
+
+    /** Círculo de color de 14 dp para poner junto a un texto (setCompoundDrawables…). */
+    public static android.graphics.drawable.Drawable muestraColor(Context ctx, int color) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d.setColor(color);
+        d.setStroke(Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density)),
+                androidx.core.content.ContextCompat.getColor(ctx, R.color.divisor));
+        int tam = Math.round(14 * ctx.getResources().getDisplayMetrics().density);
+        d.setSize(tam, tam);
+        d.setBounds(0, 0, tam, tam);
+        return d;
+    }
+
     /** "Primavera / Verano" a partir de "PRIMAVERA,VERANO". Acepta valores con o sin ñ. */
     public static String temporadas(Context ctx, Prenda p) {
         List<String> textos = new ArrayList<>();
