@@ -43,10 +43,10 @@ public final class DatosDemo {
 
             // 12 prendas: id, nombre, categoria, tipo, color, hex, temporadas, abrigo, lluvia, ocasiones
             Object[][] prendas = {
-                    {1, "Camisa blanca de lino", "SUPERIOR", "Camisa", "Blanco", "#FFFFFF", "PRIMAVERA,VERANO", 1, 0, "CASUAL,TRABAJO"},
+                    {1, "Camisa blanca de lino", "SUPERIOR", "Camisa", "Blanco", "#FFFFFF", "TODO_EL_AÑO", 1, 0, "CASUAL,TRABAJO,FORMAL"},
                     {2, "Playera negra básica", "SUPERIOR", "Playera", "Negro", "#1E1E1E", "TODO_EL_AÑO", 1, 0, "CASUAL"},
-                    {3, "Suéter beige", "SUPERIOR", "Suéter", "Beige", "#E6DCCB", "OTOÑO,INVIERNO", 2, 0, "CASUAL,TRABAJO"},
-                    {4, "Blusa salvia", "SUPERIOR", "Blusa", "Salvia", "#8FAF9C", "PRIMAVERA,VERANO", 1, 0, "TRABAJO,FORMAL"},
+                    {3, "Suéter beige", "SUPERIOR", "Suéter", "Beige", "#E6DCCB", "OTOÑO,INVIERNO", 2, 0, "CASUAL,TRABAJO,FORMAL"},
+                    {4, "Blusa salvia", "SUPERIOR", "Blusa", "Salvia", "#8FAF9C", "TODO_EL_AÑO", 1, 0, "TRABAJO,FORMAL"},
                     {5, "Pantalón de vestir marino", "INFERIOR", "Pantalón", "Marino", "#1F2A44", "TODO_EL_AÑO", 2, 0, "TRABAJO,FORMAL"},
                     {6, "Jeans azul", "INFERIOR", "Jeans", "Celeste", "#AFC8E8", "TODO_EL_AÑO", 2, 0, "CASUAL"},
                     {7, "Falda midi terracota", "INFERIOR", "Falda", "Terracota", "#C97B63", "PRIMAVERA,VERANO", 1, 0, "CASUAL,TRABAJO"},

@@ -24,8 +24,14 @@ import com.example.armariointeligente.models.Outfit;
 import com.example.armariointeligente.models.PiezaOutfit;
 import com.example.armariointeligente.models.Preferencia;
 import com.example.armariointeligente.models.Usuario;
+import com.example.armariointeligente.repository.ContextoRepository;
+import com.example.armariointeligente.repository.EstadoServicios;
+import com.example.armariointeligente.repository.OutfitRepository;
+import com.example.armariointeligente.repository.ResultadoSync;
+import com.example.armariointeligente.utils.Callback;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
+import com.example.armariointeligente.utils.FechaUtils;
 import com.example.armariointeligente.utils.NavegacionHelper;
 import com.example.armariointeligente.utils.SessionManager;
 import com.google.android.material.chip.Chip;
@@ -43,6 +49,8 @@ public class PerfilActivity extends AppCompatActivity {
 
     private long usuarioId;
     private Usuario usuario;
+    private ContextoRepository contexto;
+    private Button btnSincronizar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,9 +65,9 @@ public class PerfilActivity extends AppCompatActivity {
         findViewById(R.id.btnReiniciarAprendizaje).setOnClickListener(v -> confirmarReinicio());
         findViewById(R.id.btnCalendario).setOnClickListener(v -> alternarServicio(false));
         findViewById(R.id.btnClima).setOnClickListener(v -> alternarServicio(true));
-        // TODO(3): llamar ContextoRepository.sincronizar cuando exista
-        findViewById(R.id.btnSincronizarAhora).setOnClickListener(v ->
-                Toast.makeText(this, R.string.cuenta_sync_pendiente, Toast.LENGTH_SHORT).show());
+        contexto = new ContextoRepository(this);
+        btnSincronizar = findViewById(R.id.btnSincronizarAhora);
+        btnSincronizar.setOnClickListener(v -> sincronizar());
         findViewById(R.id.btnCerrarSesion).setOnClickListener(v -> cerrarSesion());
     }
 
@@ -184,15 +192,66 @@ public class PerfilActivity extends AppCompatActivity {
 
     /** Las tarjetas de servicios muestran y cambian los switches usar_clima / usar_agenda. */
     private void mostrarServicios(Usuario u) {
-        pintarServicio(R.id.txtEstadoClima, R.id.btnClima, u.isUsarClima());
-        pintarServicio(R.id.txtEstadoCalendario, R.id.btnCalendario, u.isUsarAgenda());
-        // TODO(3): mostrar la última sincronización con ContextoRepository.estadoServicios()
-        ((TextView) findViewById(R.id.txtUltimaSincronizacion)).setText(R.string.cuenta_sync_nunca);
+        EstadoServicios estado = contexto.estadoServicios();
+        pintarServicio(R.id.txtEstadoClima, R.id.btnClima, u.isUsarClima(), estado.getClima());
+        pintarServicio(R.id.txtEstadoCalendario, R.id.btnCalendario, u.isUsarAgenda(), estado.getCalendario());
+
+        long ultima = Math.max(estado.getClima().getUltimaSincronizacion(),
+                estado.getCalendario().getUltimaSincronizacion());
+        ((TextView) findViewById(R.id.txtUltimaSincronizacion)).setText(ultima == 0
+                ? getString(R.string.cuenta_sync_nunca)
+                : getString(R.string.cuenta_sync_ultima, FechaUtils.fechaHora(ultima)));
     }
 
-    private void pintarServicio(int txtId, int btnId, boolean activo) {
+    /** Pide clima y eventos a las APIs; si cambiaron, revisa los outfits de hoy. */
+    private void sincronizar() {
+        btnSincronizar.setEnabled(false);
+        btnSincronizar.setText(R.string.cuenta_sincronizando);
+        contexto.sincronizar(usuarioId, new Callback<ResultadoSync>() {
+            @Override
+            public void onExito(ResultadoSync r) {
+                if (r.hayCambios()) revisarOutfits(r);
+                int mensaje = r.isSinConexion() ? R.string.cuenta_sync_sin_conexion
+                        : r.huboErrores() ? R.string.cuenta_sync_con_errores : R.string.cuenta_sync_ok;
+                terminarSincronizacion(getString(mensaje));
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                terminarSincronizacion(mensaje);
+            }
+        });
+    }
+
+    private void terminarSincronizacion(String mensaje) {
+        if (isDestroyed()) return; // el usuario salió antes de que respondiera la red
+        btnSincronizar.setEnabled(true);
+        btnSincronizar.setText(R.string.btn_sincronizar_ahora);
+        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show();
+        if (usuario != null) mostrarServicios(usuario);
+    }
+
+    /** Los outfits que ya no sirven quedan DESACTUALIZADO e Inicio muestra el aviso. */
+    private void revisarOutfits(ResultadoSync r) {
+        new OutfitRepository(this).reevaluarOutfitsDelDia(usuarioId, r.isClimaCambio(), r.isAgendaCambio(),
+                new Callback<Boolean>() {
+                    @Override
+                    public void onExito(Boolean hayDesactualizados) {
+                        if (hayDesactualizados && !isDestroyed()) {
+                            Toast.makeText(PerfilActivity.this, R.string.cuenta_sync_outfits, Toast.LENGTH_LONG).show();
+                        }
+                    }
+
+                    @Override
+                    public void onError(String mensaje) {
+                        // No es grave: los outfits se quedan como estaban
+                    }
+                });
+    }
+
+    private void pintarServicio(int txtId, int btnId, boolean activo, EstadoServicios.Servicio servicio) {
         ((TextView) findViewById(txtId)).setText(activo
-                ? R.string.cuenta_servicio_activo : R.string.cuenta_servicio_inactivo);
+                ? servicio.getResumen() : getString(R.string.cuenta_servicio_inactivo));
         ((Button) findViewById(btnId)).setText(activo
                 ? R.string.cuenta_btn_desactivar : R.string.cuenta_btn_activar);
     }
