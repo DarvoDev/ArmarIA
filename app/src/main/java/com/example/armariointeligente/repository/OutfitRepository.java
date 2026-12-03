@@ -1,12 +1,9 @@
 package com.example.armariointeligente.repository;
 
 import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
 import com.example.armariointeligente.database.CambioDao;
 import com.example.armariointeligente.database.ClimaDao;
-import com.example.armariointeligente.database.DBHelper;
 import com.example.armariointeligente.database.EventoDao;
 import com.example.armariointeligente.database.OutfitDao;
 import com.example.armariointeligente.database.PreferenciaDao;
@@ -55,7 +52,6 @@ public class OutfitRepository {
         public boolean sinConexion;
     }
 
-    private final DBHelper dbHelper;
     private final OutfitDao outfitDao;
     private final PrendaDao prendaDao;
     private final UsuarioDao usuarioDao;
@@ -68,7 +64,6 @@ public class OutfitRepository {
 
     public OutfitRepository(Context context) {
         Context app = context.getApplicationContext();
-        dbHelper = DBHelper.getInstance(app);
         outfitDao = new OutfitDao(app);
         prendaDao = new PrendaDao(app);
         usuarioDao = new UsuarioDao(app);
@@ -180,29 +175,41 @@ public class OutfitRepository {
                 Map<Long, Prenda> mapaPrendas = indexarPrendas(prendas);
 
                 List<Outfit> actuales = outfitDao.listarDelDia(usuarioId, ahora);
+                List<Outfit> aDescartar = new ArrayList<>();
                 List<Outfit> conservados = new ArrayList<>();
                 for (Outfit o : actuales) {
                     if (Constantes.OUTFIT_ELEGIDO.equals(o.getEstado())
                             || Constantes.OUTFIT_USADO.equals(o.getEstado())) {
                         conservados.add(o);
                     } else {
-                        rellenarPrendasOutfit(o, mapaPrendas);
-                        outfitDao.actualizarEstado(o.getId(), Constantes.OUTFIT_DESCARTADO);
-                        cambioDao.insertar(new CambioOutfit(
-                                o.getId(), Constantes.CAMBIO_DESCARTADO, "Regeneraste las propuestas del día"));
-                        motorAprendizaje.registrarDescarte(usuarioId, o);
+                        aDescartar.add(o);
                     }
                 }
 
                 Prenda fija = prendaFijaId > 0 ? obtenerPrenda(prendaFijaId, mapaPrendas) : null;
-                // Recargar preferencias tras los descartes para que el aprendizaje influya de inmediato
-                List<Preferencia> prefsActualizadas = preferenciaDao.listar(usuarioId);
 
-                List<Outfit> nuevos = generarYGuardar(
-                        usuarioId, prendas, clima, eventosHoy, prefsActualizadas, usuario, fija,
-                        "Propuesta regenerada por IA");
+                // Generar primero en memoria antes de descartar los outfits anteriores
+                List<Outfit> candidatosNuevos = generador.generar(
+                        prendas, clima, eventosHoy, preferencias, usuario, fija);
+                if (candidatosNuevos.isEmpty()) {
+                    notificarError(cb,
+                            "No hay suficientes prendas compatibles para generar nuevas combinaciones; conservamos tus propuestas vigentes.");
+                    return;
+                }
 
-                List<Outfit> resultado = new ArrayList<>(nuevos);
+                // Solo si hay propuestas nuevas, descartar las anteriores no elegidas
+                for (Outfit o : aDescartar) {
+                    rellenarPrendasOutfit(o, mapaPrendas);
+                    outfitDao.actualizarEstado(o.getId(), Constantes.OUTFIT_DESCARTADO);
+                    cambioDao.insertar(new CambioOutfit(
+                            o.getId(), Constantes.CAMBIO_DESCARTADO, "Regeneraste las propuestas del día"));
+                    motorAprendizaje.registrarDescarte(usuarioId, o);
+                }
+
+                List<Outfit> nuevosGuardados = guardarOutfitsGenerados(
+                        usuarioId, candidatosNuevos, "Propuesta regenerada por IA");
+
+                List<Outfit> resultado = new ArrayList<>(nuevosGuardados);
                 resultado.addAll(conservados);
                 rellenarPrendas(resultado, mapaPrendas);
 
@@ -419,6 +426,10 @@ public class OutfitRepository {
                                          Usuario usuario, Prenda prendaFija, String notaCambio) {
         List<Outfit> generados = generador.generar(
                 prendas, clima, eventosHoy, preferencias, usuario, prendaFija);
+        return guardarOutfitsGenerados(usuarioId, generados, notaCambio);
+    }
+
+    private List<Outfit> guardarOutfitsGenerados(long usuarioId, List<Outfit> generados, String notaCambio) {
         List<Outfit> guardados = new ArrayList<>();
         for (Outfit o : generados) {
             o.setUsuarioId(usuarioId);
@@ -547,35 +558,25 @@ public class OutfitRepository {
     }
 
     private Clima cargarClimaActual(Usuario usuario) {
-        if (usuario != null && usuario.getCiudad() != null && !usuario.getCiudad().trim().isEmpty()) {
-            Clima ultimo = climaDao.ultimo(usuario.getCiudad().trim());
-            if (ultimo != null) {
-                return ultimo;
-            }
+        if (usuario == null || usuario.getCiudad() == null || usuario.getCiudad().trim().isEmpty()) {
+            return null;
         }
-        return climaDao.obtener(1);
+        String ciudadUsuario = usuario.getCiudad().trim();
+        Clima ultimo = climaDao.ultimo(ciudadUsuario);
+        if (ultimo != null && ultimo.getCiudad() != null
+                && ultimo.getCiudad().trim().equalsIgnoreCase(ciudadUsuario)) {
+            return ultimo;
+        }
+        return null;
     }
 
     // =====================================================================
-    // Carga de prendas (contrato PrendaDao + fallback temporal para DatosDemo)
+    // Carga de prendas (contrato PrendaDao)
     // =====================================================================
 
     private List<Prenda> cargarPrendasDisponibles(long usuarioId) {
         List<Prenda> prendas = prendaDao.listarDisponibles(usuarioId);
-        if (prendas != null && !prendas.isEmpty()) {
-            return prendas;
-        }
-        // TODO integración: quitar fallback cuando PrendaDao esté implementado
-        List<Prenda> fallback = new ArrayList<>();
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        try (Cursor c = db.rawQuery(
-                "SELECT * FROM prenda WHERE usuario_id = ? AND estado = ? ORDER BY fecha_registro DESC, id DESC",
-                new String[]{String.valueOf(usuarioId), Constantes.PRENDA_DISPONIBLE})) {
-            while (c.moveToNext()) {
-                fallback.add(leerPrendaCursor(c));
-            }
-        }
-        return fallback;
+        return prendas != null ? prendas : new ArrayList<>();
     }
 
     private Prenda obtenerPrenda(long prendaId, Map<Long, Prenda> cache) {
@@ -583,48 +584,9 @@ public class OutfitRepository {
             return cache.get(prendaId);
         }
         Prenda p = prendaDao.obtener(prendaId);
-        if (p != null) {
-            if (cache != null) cache.put(prendaId, p);
-            return p;
+        if (p != null && cache != null) {
+            cache.put(prendaId, p);
         }
-        // TODO integración: quitar fallback cuando PrendaDao esté implementado
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        try (Cursor c = db.rawQuery(
-                "SELECT * FROM prenda WHERE id = ?",
-                new String[]{String.valueOf(prendaId)})) {
-            if (c.moveToFirst()) {
-                Prenda leida = leerPrendaCursor(c);
-                if (cache != null) cache.put(prendaId, leida);
-                return leida;
-            }
-        }
-        return null;
-    }
-
-    private Prenda leerPrendaCursor(Cursor c) {
-        Prenda p = new Prenda();
-        p.setId(c.getLong(c.getColumnIndexOrThrow("id")));
-        p.setUsuarioId(c.getLong(c.getColumnIndexOrThrow("usuario_id")));
-        p.setNombre(c.getString(c.getColumnIndexOrThrow("nombre")));
-        p.setCategoria(c.getString(c.getColumnIndexOrThrow("categoria")));
-        p.setTipo(c.getString(c.getColumnIndexOrThrow("tipo")));
-        p.setColor(c.getString(c.getColumnIndexOrThrow("color")));
-        p.setColorHex(c.getString(c.getColumnIndexOrThrow("color_hex")));
-        p.setTemporadas(c.getString(c.getColumnIndexOrThrow("temporadas")));
-        p.setNivelAbrigo(c.getInt(c.getColumnIndexOrThrow("nivel_abrigo")));
-        p.setAptaLluvia(c.getInt(c.getColumnIndexOrThrow("apta_lluvia")) == 1);
-        p.setOcasiones(c.getString(c.getColumnIndexOrThrow("ocasiones")));
-        p.setMarca(c.getString(c.getColumnIndexOrThrow("marca")));
-        p.setMaterial(c.getString(c.getColumnIndexOrThrow("material")));
-        p.setEtiquetas(c.getString(c.getColumnIndexOrThrow("etiquetas")));
-        p.setRutaOriginal(c.getString(c.getColumnIndexOrThrow("ruta_original")));
-        p.setRutaSinFondo(c.getString(c.getColumnIndexOrThrow("ruta_sin_fondo")));
-        p.setEstado(c.getString(c.getColumnIndexOrThrow("estado")));
-        p.setFavorita(c.getInt(c.getColumnIndexOrThrow("favorita")) == 1);
-        p.setVecesUsada(c.getInt(c.getColumnIndexOrThrow("veces_usada")));
-        int idxUltimoUso = c.getColumnIndexOrThrow("ultimo_uso");
-        p.setUltimoUso(c.isNull(idxUltimoUso) ? 0 : c.getLong(idxUltimoUso));
-        p.setFechaRegistro(c.getLong(c.getColumnIndexOrThrow("fecha_registro")));
         return p;
     }
 
