@@ -49,4 +49,34 @@
     <string name="outfits_usos_nunca">Sin estrenar</string>
     <string name="outfits_usos_uno">Puesto 1 vez</string>
     <string name="outfits_usos_varios">Puesto %1$d veces</string>
+
+    <!-- Inicio (MainActivity) -->
+    <string name="outfits_saludo_nombre">¡Hola, %1$s!</string>
+    <string name="outfits_saludo_generico">¡Hola!</string>
+    <string name="outfits_sync_cache">Usando datos guardados en el dispositivo</string>
+    <string name="outfits_clima_pill">%1$d°C · %2$d%%</string>
+    <string name="outfits_clima_sin_datos">Sin clima</string>
+    <string name="outfits_clima_resumen">%1$d°C · %2$s</string>
+    <string name="outfits_clima_detalle">Mín %1$d° · Máx %2$d° · Lluvia %3$d%% · Viento %4$d km/h</string>
+    <string name="outfits_clima_actualizado">Actualizado %1$s · %2$s</string>
+    <string name="outfits_clima_sin_datos_titulo">Sin datos de clima</string>
+    <string name="outfits_clima_sin_datos_detalle">Sincroniza tu clima para adaptar mejor tus prendas</string>
+    <string name="outfits_clima_sin_datos_impacto">Sin datos de clima → outfits generados usando la temporada actual.</string>
+    <string name="outfits_agenda_vacia_titulo">Sin eventos programados hoy</string>
+    <string name="outfits_agenda_vacia_detalle">Toca para abrir tu agenda y agregar un evento</string>
+    <string name="outfits_agenda_codigo_libre">Libre</string>
+    <string name="outfits_agenda_mas_eventos">%1$s · +%2$d más</string>
+    <string name="outfits_agenda_solo_mas_eventos">+%1$d eventos más hoy</string>
+    <string name="outfits_cantidad_propuestas">%1$d propuestas</string>
+    <string name="outfits_una_propuesta">1 propuesta</string>
+    <string name="outfits_vacio_titulo">Sin combinaciones disponibles</string>
+    <string name="outfits_vacio_mensaje">Agrega más prendas disponibles en tu guardarropa o regenera con otro contexto.</string>
+    <string name="outfits_error_carga">No pudimos cargar tus outfits. Intenta de nuevo.</string>
+    <string name="outfits_aviso_desactualizado">El clima o tu agenda cambiaron. Algunos outfits ya no encajan.</string>
+    <string name="outfits_elegido_ok">¡Outfit elegido para hoy!</string>
+    <string name="outfits_ya_elegido">Outfit elegido para hoy</string>
+    <string name="outfits_cambio_aplicado">Pieza actualizada en tu outfit</string>
+    <string name="outfits_regenerados_ok">Nuevas propuestas generadas</string>
+    <string name="outfits_repetir_ok">Look cargado desde tu historial</string>
+    <string name="outfits_prenda_fija_ok">Outfits creados con tu prenda elegida</string>
 </resources>
