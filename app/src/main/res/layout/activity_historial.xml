@@ -117,6 +117,11 @@
                 tools:text="18 combinaciones registradas" />
         </LinearLayout>
 
+        <!-- Arriba de la lista: abajo lo taparía la barra de navegación -->
+        <include
+            android:id="@+id/estadoHistorial"
+            layout="@layout/layout_estado" />
+
         <!-- Línea de tiempo -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvHistorial"
@@ -131,10 +136,6 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:itemCount="3"
             tools:listitem="@layout/item_historial_outfit" />
-
-        <include
-            android:id="@+id/estadoHistorial"
-            layout="@layout/layout_estado" />
 
     </LinearLayout>
 

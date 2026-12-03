@@ -35,7 +35,10 @@
     <string name="cuenta_guardado">Cambios guardados</string>
 
     <!-- Historial -->
-    <string name="cuenta_total_historial">%1$d combinaciones registradas</string>
+    <plurals name="cuenta_total_historial">
+        <item quantity="one">%1$d combinación registrada</item>
+        <item quantity="other">%1$d combinaciones registradas</item>
+    </plurals>
     <string name="cuenta_todos_meses">Todos los meses</string>
     <string name="cuenta_elegir_mes">Elegir mes</string>
     <string name="cuenta_historial_vacio">Sin outfits</string>
@@ -50,7 +53,10 @@
     <string name="cuenta_origen_ia">Generado 100 % por IA</string>
     <string name="cuenta_origen_modificado">Modificado por ti</string>
     <string name="cuenta_version">Versión %1$d</string>
-    <string name="cuenta_total_cambios">%1$d cambios</string>
+    <plurals name="cuenta_total_cambios">
+        <item quantity="one">%1$d cambio</item>
+        <item quantity="other">%1$d cambios</item>
+    </plurals>
     <string name="cuenta_sin_clima">Sin datos de clima</string>
     <string name="cuenta_sin_evento">Sin evento</string>
     <string name="cuenta_prenda_no_disponible">Prenda #%1$d</string>

@@ -129,6 +129,8 @@ public class PerfilActivity extends AppCompatActivity {
         LinearLayout layout = findViewById(R.id.layoutColoresFavoritos);
         for (int i = 0; i < layout.getChildCount(); i++) {
             ViewGroup columna = (ViewGroup) layout.getChildAt(i);
+            // Sin colores elegidos solo queda el texto "Sin definir", sin muestra
+            columna.getChildAt(0).setVisibility(colores.isEmpty() ? View.GONE : View.VISIBLE);
             if (i < colores.size()) {
                 String nombre = colores.get(i).getValor();
                 columna.setVisibility(View.VISIBLE);
