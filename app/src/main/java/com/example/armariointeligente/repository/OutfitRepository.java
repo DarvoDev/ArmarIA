@@ -1,12 +1,9 @@
 package com.example.armariointeligente.repository;
 
 import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
 import com.example.armariointeligente.database.CambioDao;
 import com.example.armariointeligente.database.ClimaDao;
-import com.example.armariointeligente.database.DBHelper;
 import com.example.armariointeligente.database.EventoDao;
 import com.example.armariointeligente.database.OutfitDao;
 import com.example.armariointeligente.database.PreferenciaDao;
@@ -55,7 +52,6 @@ public class OutfitRepository {
         public boolean sinConexion;
     }
 
-    private final DBHelper dbHelper;
     private final OutfitDao outfitDao;
     private final PrendaDao prendaDao;
     private final UsuarioDao usuarioDao;
@@ -68,7 +64,6 @@ public class OutfitRepository {
 
     public OutfitRepository(Context context) {
         Context app = context.getApplicationContext();
-        dbHelper = DBHelper.getInstance(app);
         outfitDao = new OutfitDao(app);
         prendaDao = new PrendaDao(app);
         usuarioDao = new UsuarioDao(app);
@@ -576,25 +571,12 @@ public class OutfitRepository {
     }
 
     // =====================================================================
-    // Carga de prendas (contrato PrendaDao + fallback temporal para DatosDemo)
+    // Carga de prendas (contrato PrendaDao)
     // =====================================================================
 
     private List<Prenda> cargarPrendasDisponibles(long usuarioId) {
         List<Prenda> prendas = prendaDao.listarDisponibles(usuarioId);
-        if (prendas != null && !prendas.isEmpty()) {
-            return prendas;
-        }
-        // TODO integración: quitar fallback cuando PrendaDao esté implementado
-        List<Prenda> fallback = new ArrayList<>();
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        try (Cursor c = db.rawQuery(
-                "SELECT * FROM prenda WHERE usuario_id = ? AND estado = ? ORDER BY fecha_registro DESC, id DESC",
-                new String[]{String.valueOf(usuarioId), Constantes.PRENDA_DISPONIBLE})) {
-            while (c.moveToNext()) {
-                fallback.add(leerPrendaCursor(c));
-            }
-        }
-        return fallback;
+        return prendas != null ? prendas : new ArrayList<>();
     }
 
     private Prenda obtenerPrenda(long prendaId, Map<Long, Prenda> cache) {
@@ -602,48 +584,9 @@ public class OutfitRepository {
             return cache.get(prendaId);
         }
         Prenda p = prendaDao.obtener(prendaId);
-        if (p != null) {
-            if (cache != null) cache.put(prendaId, p);
-            return p;
+        if (p != null && cache != null) {
+            cache.put(prendaId, p);
         }
-        // TODO integración: quitar fallback cuando PrendaDao esté implementado
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        try (Cursor c = db.rawQuery(
-                "SELECT * FROM prenda WHERE id = ?",
-                new String[]{String.valueOf(prendaId)})) {
-            if (c.moveToFirst()) {
-                Prenda leida = leerPrendaCursor(c);
-                if (cache != null) cache.put(prendaId, leida);
-                return leida;
-            }
-        }
-        return null;
-    }
-
-    private Prenda leerPrendaCursor(Cursor c) {
-        Prenda p = new Prenda();
-        p.setId(c.getLong(c.getColumnIndexOrThrow("id")));
-        p.setUsuarioId(c.getLong(c.getColumnIndexOrThrow("usuario_id")));
-        p.setNombre(c.getString(c.getColumnIndexOrThrow("nombre")));
-        p.setCategoria(c.getString(c.getColumnIndexOrThrow("categoria")));
-        p.setTipo(c.getString(c.getColumnIndexOrThrow("tipo")));
-        p.setColor(c.getString(c.getColumnIndexOrThrow("color")));
-        p.setColorHex(c.getString(c.getColumnIndexOrThrow("color_hex")));
-        p.setTemporadas(c.getString(c.getColumnIndexOrThrow("temporadas")));
-        p.setNivelAbrigo(c.getInt(c.getColumnIndexOrThrow("nivel_abrigo")));
-        p.setAptaLluvia(c.getInt(c.getColumnIndexOrThrow("apta_lluvia")) == 1);
-        p.setOcasiones(c.getString(c.getColumnIndexOrThrow("ocasiones")));
-        p.setMarca(c.getString(c.getColumnIndexOrThrow("marca")));
-        p.setMaterial(c.getString(c.getColumnIndexOrThrow("material")));
-        p.setEtiquetas(c.getString(c.getColumnIndexOrThrow("etiquetas")));
-        p.setRutaOriginal(c.getString(c.getColumnIndexOrThrow("ruta_original")));
-        p.setRutaSinFondo(c.getString(c.getColumnIndexOrThrow("ruta_sin_fondo")));
-        p.setEstado(c.getString(c.getColumnIndexOrThrow("estado")));
-        p.setFavorita(c.getInt(c.getColumnIndexOrThrow("favorita")) == 1);
-        p.setVecesUsada(c.getInt(c.getColumnIndexOrThrow("veces_usada")));
-        int idxUltimoUso = c.getColumnIndexOrThrow("ultimo_uso");
-        p.setUltimoUso(c.isNull(idxUltimoUso) ? 0 : c.getLong(idxUltimoUso));
-        p.setFechaRegistro(c.getLong(c.getColumnIndexOrThrow("fecha_registro")));
         return p;
     }
 
