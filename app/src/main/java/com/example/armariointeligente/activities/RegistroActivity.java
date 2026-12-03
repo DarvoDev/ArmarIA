@@ -17,6 +17,7 @@ import com.example.armariointeligente.database.UsuarioDao;
 import com.example.armariointeligente.models.Usuario;
 import com.example.armariointeligente.utils.Constantes;
 import com.example.armariointeligente.utils.DbExecutor;
+import com.example.armariointeligente.utils.PrecargaContexto;
 import com.example.armariointeligente.utils.HashUtil;
 import com.example.armariointeligente.utils.SessionManager;
 
@@ -89,8 +90,8 @@ public class RegistroActivity extends AppCompatActivity {
             UsuarioDao dao = new UsuarioDao(this);
             long id = dao.existeCorreo(u.getCorreo()) ? -1 : dao.insertar(u);
             DbExecutor.enUi(() -> {
-                btnCrear.setEnabled(true);
                 if (id == -1) {
+                    btnCrear.setEnabled(true);
                     mostrarError(R.string.cuenta_correo_repetido);
                     return;
                 }
@@ -98,7 +99,8 @@ public class RegistroActivity extends AppCompatActivity {
                 Toast.makeText(this, getString(R.string.cuenta_bienvenida, u.getNombre()), Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(this, MainActivity.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
+                // Clima de SU ciudad y agenda antes de Inicio (Integrante 3). El botón sigue desactivado.
+                PrecargaContexto.ejecutar(this, id, () -> startActivity(intent));
             });
         });
     }
