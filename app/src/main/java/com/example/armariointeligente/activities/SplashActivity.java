@@ -5,6 +5,7 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.armariointeligente.BuildConfig;
 import com.example.armariointeligente.R;
 import com.example.armariointeligente.database.DatosDemo;
 import com.example.armariointeligente.database.UsuarioDao;
@@ -29,8 +30,8 @@ public class SplashActivity extends AppCompatActivity {
 
         long inicio = System.currentTimeMillis();
         DbExecutor.ejecutar(() -> {
-            // TODO(integración): quitar DatosDemo antes de la entrega
-            DatosDemo.cargarSiHaceFalta(this);
+            // Los datos de prueba solo existen en la versión debug
+            if (BuildConfig.DEBUG) DatosDemo.cargarSiHaceFalta(this);
 
             SessionManager sesion = new SessionManager(this);
             boolean sesionValida = sesion.haySesion()

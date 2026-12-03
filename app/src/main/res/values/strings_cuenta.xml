@@ -29,6 +29,7 @@
     <string name="cuenta_sync_pendiente">La sincronización la conecta el módulo de contexto (Integrante 3).</string>
     <string name="cuenta_sync_nunca">Sin sincronizar todavía</string>
     <string name="cuenta_sin_dato">—</string>
+    <string name="cuenta_porcentaje">%1$d%%</string>
 
     <!-- Editar preferencias -->
     <string name="cuenta_guardado">Cambios guardados</string>
