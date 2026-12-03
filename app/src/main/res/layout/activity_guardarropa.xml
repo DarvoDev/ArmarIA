@@ -145,6 +145,11 @@
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
 
+        <!-- Estado vacío / cargando / error. Arriba de la lista: abajo lo taparía la barra de navegación -->
+        <include
+            android:id="@+id/estadoGuardarropa"
+            layout="@layout/layout_estado" />
+
         <!-- Cuadrícula de prendas (2 columnas) -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvPrendas"
@@ -160,11 +165,6 @@
             app:spanCount="2"
             tools:itemCount="6"
             tools:listitem="@layout/item_prenda" />
-
-        <!-- Estado vacío / cargando (sin prendas o sin resultados de búsqueda) -->
-        <include
-            android:id="@+id/estadoGuardarropa"
-            layout="@layout/layout_estado" />
 
     </LinearLayout>
 
