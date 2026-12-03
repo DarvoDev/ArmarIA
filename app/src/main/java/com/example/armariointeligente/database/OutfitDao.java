@@ -284,13 +284,17 @@ public class OutfitDao {
 
         String sql = "SELECT * FROM outfit "
                 + "WHERE usuario_id = ? AND fecha >= ? AND fecha < ? AND estado <> ? "
-                + "ORDER BY CASE WHEN estado = ? THEN 0 ELSE 1 END, puntuacion DESC, id DESC";
+                + "ORDER BY CASE "
+                + "WHEN estado = ? THEN 0 "
+                + "WHEN estado = ? THEN 2 "
+                + "ELSE 1 END, puntuacion DESC, id DESC";
         String[] args = new String[]{
                 String.valueOf(usuarioId),
                 String.valueOf(inicioDia),
                 String.valueOf(finDia),
                 Constantes.OUTFIT_DESCARTADO,
-                Constantes.OUTFIT_ELEGIDO
+                Constantes.OUTFIT_ELEGIDO,
+                Constantes.OUTFIT_DESACTUALIZADO
         };
 
         List<Outfit> lista = new ArrayList<>();

@@ -472,6 +472,7 @@ public class ContextoRepository {
         }
         if (evento.getIdRemoto() == null) {
             DbExecutor.ejecutar(() -> {
+                evento.setActualizado(System.currentTimeMillis());
                 boolean ok = guardarSinFallar(evento);
                 DbExecutor.enUi(() -> {
                     if (ok) cb.onExito(evento);

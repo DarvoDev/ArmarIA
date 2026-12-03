@@ -278,6 +278,7 @@ public class OutfitCarruselAdapter extends RecyclerView.Adapter<OutfitCarruselAd
                         int padFoto = Math.round(4 * densidad);
                         img.setPadding(padFoto, padFoto, padFoto, padFoto);
                         img.setImageTintList(null);
+                        img.setImageURI(null);
                         img.setImageURI(Uri.fromFile(archivo));
                         if (img.getDrawable() != null) {
                             return;

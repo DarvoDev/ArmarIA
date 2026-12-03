@@ -50,6 +50,7 @@ public class OutfitRepository {
         public List<Outfit> outfits = new ArrayList<>();
         public boolean hayOutfitsDesactualizados;
         public boolean sinConexion;
+        public boolean outfitsActualizados;
     }
 
     private final OutfitDao outfitDao;
@@ -98,7 +99,7 @@ public class OutfitRepository {
                 estado.usuario = usuarioDao.obtener(usuarioId);
                 estado.clima = cargarClimaActual(estado.usuario);
                 estado.eventosHoy = eventoDao.listarDelDia(usuarioId, ahora);
-                estado.eventoPrincipal = seleccionarEventoPrincipal(estado.eventosHoy);
+                estado.eventoPrincipal = GeneradorOutfits.seleccionarEventoPrincipal(estado.eventosHoy, ahora);
                 estado.prendasDisponibles = cargarPrendasDisponibles(usuarioId);
                 estado.preferencias = preferenciaDao.listar(usuarioId);
 
@@ -136,8 +137,17 @@ public class OutfitRepository {
                                 usuarioId, estado.prendasDisponibles, estado.clima,
                                 estado.eventosHoy, estado.preferencias, estado.usuario, null,
                                 "Generado por IA con el clima y la agenda de hoy");
-                    } else if (recalcularPorPrendaNueva(usuarioId, estado, delDia)) {
-                        delDia = outfitDao.listarDelDia(usuarioId, ahora);
+                    } else if (!delDia.isEmpty()) {
+                        rellenarPrendas(delDia, mapaPrendas);
+                        if (recalcularPorCambioAgenda(usuarioId, estado, delDia, ahora)) {
+                            delDia = outfitDao.listarDelDia(usuarioId, ahora);
+                            rellenarPrendas(delDia, mapaPrendas);
+                            estado.outfitsActualizados = true;
+                        }
+                        if (recalcularPorPrendaNueva(usuarioId, estado, delDia, ahora)) {
+                            delDia = outfitDao.listarDelDia(usuarioId, ahora);
+                            estado.outfitsActualizados = true;
+                        }
                     }
                     estado.outfits = delDia;
                 }
@@ -358,9 +368,12 @@ public class OutfitRepository {
 
     /**
      * Revisa los outfits {@code PROPUESTO} y {@code ELEGIDO} de hoy contra las reglas de
-     * {@link ReglasClima} y el evento principal actual. Si alguno deja de cumplir, lo marca
-     * {@code DESACTUALIZADO}, registra {@code CLIMA_CAMBIO} o {@code AGENDA_CAMBIO} en
-     * {@link CambioDao} y devuelve {@code true} para mostrar el banner de cambio.
+     * {@link ReglasClima} y el evento principal actual.
+     *
+     * <p>Las propuestas automáticas ({@code PROPUESTO}, {@code IA}, sin favorito) se regeneran
+     * automáticamente con el nuevo contexto si hay combinaciones válidas; los outfits elegidos,
+     * favoritos o modificados que dejen de cumplir se marcan {@code DESACTUALIZADO} y se registra
+     * {@code CLIMA_CAMBIO} o {@code AGENDA_CAMBIO} en {@link CambioDao}.
      */
     public void reevaluarOutfitsDelDia(long usuarioId, boolean climaCambio,
                                        boolean agendaCambio, Callback<Boolean> cb) {
@@ -381,12 +394,16 @@ public class OutfitRepository {
 
                 Clima clima = usarClima ? cargarClimaActual(usuario) : null;
                 List<Evento> eventosHoy = usarAgenda ? eventoDao.listarDelDia(usuarioId, ahora) : new ArrayList<>();
-                Evento eventoPrincipal = seleccionarEventoPrincipal(eventosHoy);
+                Evento eventoPrincipal = GeneradorOutfits.seleccionarEventoPrincipal(eventosHoy, ahora);
 
-                Map<Long, Prenda> mapaPrendas = indexarPrendas(cargarPrendasDisponibles(usuarioId));
+                List<Prenda> prendas = cargarPrendasDisponibles(usuarioId);
+                List<Preferencia> preferencias = preferenciaDao.listar(usuarioId);
+                Map<Long, Prenda> mapaPrendas = indexarPrendas(prendas);
                 List<Outfit> delDia = outfitDao.listarDelDia(usuarioId, ahora);
 
                 boolean algunoDesactualizado = false;
+                List<Outfit> propuestasAReemplazar = new ArrayList<>();
+
                 for (Outfit outfit : delDia) {
                     String est = outfit.getEstado();
                     if (!Constantes.OUTFIT_PROPUESTO.equals(est)
@@ -395,20 +412,53 @@ public class OutfitRepository {
                     }
                     rellenarPrendasOutfit(outfit, mapaPrendas);
 
-                    boolean fallaClima = climaCambio && clima != null
+                    boolean fallaClima = climaCambio && usarClima && clima != null
                             && !cumpleClima(outfit, clima, sensibilidad);
-                    boolean fallaAgenda = agendaCambio && eventoPrincipal != null
-                            && !cumpleEvento(outfit, eventoPrincipal);
+                    boolean fallaAgenda = agendaCambio && usarAgenda
+                            && requiereActualizarPorAgenda(outfit, eventoPrincipal, clima);
 
-                    if (fallaClima || fallaAgenda) {
-                        outfitDao.actualizarEstado(outfit.getId(), Constantes.OUTFIT_DESACTUALIZADO);
-                        String tipoCambio = fallaClima ? Constantes.CAMBIO_CLIMA : Constantes.CAMBIO_AGENDA;
-                        String desc = fallaClima
-                                ? "El clima cambió (" + ReglasClima.explicar(
-                                clima.getTemperatura(), clima.getProbLluvia(), sensibilidad) + ")"
-                                : "Tu agenda cambió (" + eventoPrincipal.getTitulo() + ")";
-                        cambioDao.insertar(new CambioOutfit(outfit.getId(), tipoCambio, desc));
+                    if (esPropuestaReemplazable(outfit)) {
+                        if (fallaClima || fallaAgenda || (agendaCambio && usarAgenda) || (climaCambio && usarClima)) {
+                            propuestasAReemplazar.add(outfit);
+                        }
+                    } else if (fallaClima || fallaAgenda) {
+                        marcarDesactualizadoPorContexto(
+                                outfit.getId(), fallaClima, clima, sensibilidad, eventoPrincipal);
                         algunoDesactualizado = true;
+                    }
+                }
+
+                boolean debeRegenerar = (!propuestasAReemplazar.isEmpty() || algunoDesactualizado)
+                        && !prendas.isEmpty();
+                if (debeRegenerar) {
+                    List<Outfit> candidatosNuevos = generador.generar(
+                            prendas, clima, eventosHoy, preferencias, usuario, null);
+                    if (!candidatosNuevos.isEmpty()) {
+                        long fechaNueva = calcularFechaPostEvento(ahora, eventoPrincipal);
+                        for (Outfit o : candidatosNuevos) {
+                            o.setFecha(fechaNueva);
+                        }
+                        boolean prioridadClima = climaCambio && usarClima && (!agendaCambio || !usarAgenda);
+                        String tipoCambio = prioridadClima ? Constantes.CAMBIO_CLIMA : Constantes.CAMBIO_AGENDA;
+                        String nota = construirNotaCambioContexto(
+                                prioridadClima, clima, sensibilidad, eventoPrincipal);
+                        for (Outfit o : propuestasAReemplazar) {
+                            outfitDao.actualizarEstado(o.getId(), Constantes.OUTFIT_DESCARTADO);
+                            cambioDao.insertar(new CambioOutfit(o.getId(), tipoCambio, nota));
+                        }
+                        guardarOutfitsGenerados(usuarioId, candidatosNuevos, nota);
+                    } else {
+                        for (Outfit o : propuestasAReemplazar) {
+                            boolean fallaClima = climaCambio && usarClima && clima != null
+                                    && !cumpleClima(o, clima, sensibilidad);
+                            boolean fallaAgenda = agendaCambio && usarAgenda
+                                    && requiereActualizarPorAgenda(o, eventoPrincipal, clima);
+                            if (fallaClima || fallaAgenda) {
+                                marcarDesactualizadoPorContexto(
+                                        o.getId(), fallaClima, clima, sensibilidad, eventoPrincipal);
+                                algunoDesactualizado = true;
+                            }
+                        }
                     }
                 }
 
@@ -621,35 +671,59 @@ public class OutfitRepository {
     }
 
     /**
-     * Si se agregó ropa después de generar las propuestas de hoy, las reemplaza por otras que ya
-     * la toman en cuenta. No toca el outfit elegido, los favoritos ni los que modificó el usuario,
-     * y no cuenta como descarte para el aprendizaje (no lo decidió el usuario).
+     * Si se agregó ropa después de generar los outfits de hoy, genera propuestas nuevas que la
+     * toman en cuenta (destacando la prenda recién agregada si cumple los filtros duros del día).
+     * Funciona incluso si hoy solo había outfits elegidos, favoritos o modificados, sin tocarlos
+     * ni contar como descarte para el aprendizaje.
      *
-     * @return true si hubo propuestas nuevas
+     * @return true si se guardaron propuestas nuevas
      */
-    private boolean recalcularPorPrendaNueva(long usuarioId, EstadoInicio estado, List<Outfit> delDia) {
+    private boolean recalcularPorPrendaNueva(long usuarioId, EstadoInicio estado,
+                                             List<Outfit> delDia, long ahora) {
+        if (delDia.isEmpty() || estado.prendasDisponibles.isEmpty()) {
+            return false;
+        }
         List<Outfit> anteriores = new ArrayList<>();
-        long ultimaPropuesta = 0;
+        long ultimaFechaOutfit = 0;
         for (Outfit o : delDia) {
-            if (Constantes.OUTFIT_PROPUESTO.equals(o.getEstado())
-                    && Constantes.ORIGEN_IA.equals(o.getOrigen()) && !o.isFavorito()) {
+            if (o == null) continue;
+            ultimaFechaOutfit = Math.max(ultimaFechaOutfit, o.getFecha());
+            if (esPropuestaReemplazable(o)) {
                 anteriores.add(o);
-                ultimaPropuesta = Math.max(ultimaPropuesta, o.getFecha());
             }
         }
-        if (anteriores.isEmpty()) return false;
 
-        boolean hayPrendaNueva = false;
+        Prenda prendaMasReciente = null;
         for (Prenda p : estado.prendasDisponibles) {
-            if (p.getFechaRegistro() > ultimaPropuesta) hayPrendaNueva = true;
+            if (p != null && p.getFechaRegistro() > ultimaFechaOutfit) {
+                if (prendaMasReciente == null
+                        || p.getFechaRegistro() > prendaMasReciente.getFechaRegistro()
+                        || (p.getFechaRegistro() == prendaMasReciente.getFechaRegistro()
+                        && p.getId() > prendaMasReciente.getId())) {
+                    prendaMasReciente = p;
+                }
+            }
         }
-        if (!hayPrendaNueva) return false;
+        if (prendaMasReciente == null) {
+            return false;
+        }
 
-        List<Outfit> nuevos = generarYGuardar(
-                usuarioId, estado.prendasDisponibles, estado.clima,
-                estado.eventosHoy, estado.preferencias, estado.usuario, null,
-                "Generado por IA con tu ropa nueva");
-        if (nuevos.isEmpty()) return false; // se conservan las anteriores
+        List<Outfit> candidatos = generarIncluyendoPrendaNuevaSiCompatible(
+                estado.prendasDisponibles, estado.clima, estado.eventosHoy,
+                estado.preferencias, estado.usuario, prendaMasReciente);
+        if (candidatos.isEmpty()) {
+            return false; // se conservan las anteriores
+        }
+
+        long fechaNueva = Math.max(ahora, prendaMasReciente.getFechaRegistro() + 1);
+        for (Outfit o : candidatos) {
+            o.setFecha(fechaNueva);
+        }
+        List<Outfit> nuevos = guardarOutfitsGenerados(
+                usuarioId, candidatos, "Generado por IA con tu ropa nueva");
+        if (nuevos.isEmpty()) {
+            return false;
+        }
 
         for (Outfit o : anteriores) {
             outfitDao.actualizarEstado(o.getId(), Constantes.OUTFIT_DESCARTADO);
@@ -657,6 +731,234 @@ public class OutfitRepository {
                     "Agregaste ropa y se recalcularon las propuestas"));
         }
         return true;
+    }
+
+    /**
+     * Red de seguridad al abrir o volver a Inicio: si el evento principal del día ya no coincide
+     * con los outfits activos (porque se agregó, editó o eliminó un evento en Agenda o se cambió
+     * la configuración de agenda), actualiza las propuestas automáticas y marca los outfits
+     * elegidos incompatibles como {@code DESACTUALIZADO}.
+     */
+    private boolean recalcularPorCambioAgenda(long usuarioId, EstadoInicio estado,
+                                              List<Outfit> delDia, long ahora) {
+        if (delDia.isEmpty() || estado.prendasDisponibles.isEmpty()) {
+            return false;
+        }
+        boolean usarClima = estado.usuario == null || estado.usuario.isUsarClima();
+        boolean usarAgenda = estado.usuario == null || estado.usuario.isUsarAgenda();
+        Clima climaEfectivo = usarClima ? estado.clima : null;
+        Evento eventoEfectivo = usarAgenda ? estado.eventoPrincipal : null;
+
+        List<Outfit> propuestasDesfasadas = new ArrayList<>();
+        List<Outfit> otrosDesfasados = new ArrayList<>();
+        boolean hayPropuestaValida = false;
+
+        for (Outfit o : delDia) {
+            if (o == null) continue;
+            String est = o.getEstado();
+            if (!Constantes.OUTFIT_PROPUESTO.equals(est)
+                    && !Constantes.OUTFIT_ELEGIDO.equals(est)) {
+                continue;
+            }
+            boolean desfasado = requiereActualizarPorAgenda(o, eventoEfectivo, climaEfectivo);
+            boolean editadoDespues = esPropuestaReemplazable(o)
+                    && eventoEfectivo != null
+                    && eventoEfectivo.getActualizado() > o.getFecha()
+                    && eventoEfectivo.getActualizado() <= ahora;
+
+            if (desfasado || editadoDespues) {
+                if (esPropuestaReemplazable(o)) {
+                    propuestasDesfasadas.add(o);
+                } else if (desfasado) {
+                    otrosDesfasados.add(o);
+                }
+            } else if (Constantes.OUTFIT_PROPUESTO.equals(est)) {
+                hayPropuestaValida = true;
+            }
+        }
+
+        if (propuestasDesfasadas.isEmpty() && (otrosDesfasados.isEmpty() || hayPropuestaValida)) {
+            return false;
+        }
+
+        String sensibilidad = (estado.usuario != null && estado.usuario.getSensibilidad() != null)
+                ? estado.usuario.getSensibilidad()
+                : Constantes.SENS_NORMAL;
+        for (Outfit o : otrosDesfasados) {
+            marcarDesactualizadoPorContexto(
+                    o.getId(), false, climaEfectivo, sensibilidad, eventoEfectivo);
+        }
+
+        List<Outfit> candidatos = generador.generar(
+                estado.prendasDisponibles, estado.clima, estado.eventosHoy,
+                estado.preferencias, estado.usuario, null);
+        if (candidatos.isEmpty()) {
+            for (Outfit o : propuestasDesfasadas) {
+                marcarDesactualizadoPorContexto(
+                        o.getId(), false, climaEfectivo, sensibilidad, eventoEfectivo);
+            }
+            return !otrosDesfasados.isEmpty() || !propuestasDesfasadas.isEmpty();
+        }
+
+        long fechaNueva = calcularFechaPostEvento(ahora, eventoEfectivo);
+        for (Outfit o : candidatos) {
+            o.setFecha(fechaNueva);
+        }
+        String nota = construirNotaCambioContexto(
+                false, climaEfectivo, sensibilidad, eventoEfectivo);
+        for (Outfit o : propuestasDesfasadas) {
+            outfitDao.actualizarEstado(o.getId(), Constantes.OUTFIT_DESCARTADO);
+            cambioDao.insertar(new CambioOutfit(o.getId(), Constantes.CAMBIO_AGENDA, nota));
+        }
+        List<Outfit> nuevos = guardarOutfitsGenerados(usuarioId, candidatos, nota);
+        return !nuevos.isEmpty() || !otrosDesfasados.isEmpty();
+    }
+
+    private List<Outfit> generarIncluyendoPrendaNuevaSiCompatible(
+            List<Prenda> prendas, Clima clima, List<Evento> eventosHoy,
+            List<Preferencia> preferencias, Usuario usuario, Prenda prendaNueva) {
+        List<Outfit> base = generador.generar(prendas, clima, eventosHoy, preferencias, usuario, null);
+        if (prendaNueva == null || contienePrendaEnLista(base, prendaNueva.getId())) {
+            return base;
+        }
+        if (!generador.esCompatibleConContexto(prendaNueva, clima, eventosHoy, preferencias, usuario)) {
+            return base;
+        }
+        List<Outfit> conNueva = generador.generar(
+                prendas, clima, eventosHoy, preferencias, usuario, prendaNueva);
+        if (conNueva.isEmpty()) {
+            return base;
+        }
+
+        List<Outfit> combinados = new ArrayList<>();
+        Outfit destacado = conNueva.get(0);
+        combinados.add(destacado);
+
+        PiezaOutfit supDestacado = destacado.getPieza(Constantes.ROL_SUPERIOR);
+        long supDestacadoId = supDestacado != null ? supDestacado.getPrendaId() : -1;
+
+        for (Outfit o : base) {
+            if (combinados.size() >= 3) break;
+            PiezaOutfit sup = o.getPieza(Constantes.ROL_SUPERIOR);
+            long supId = sup != null ? sup.getPrendaId() : -1;
+            if (supDestacadoId > 0 && supId == supDestacadoId) {
+                continue;
+            }
+            combinados.add(o);
+        }
+        renumerarNombres(combinados);
+        return combinados;
+    }
+
+    private boolean requiereActualizarPorAgenda(Outfit outfit, Evento eventoPrincipal, Clima clima) {
+        long eventoActualId = eventoPrincipal != null ? eventoPrincipal.getId() : 0;
+        long eventoOutfitId = outfit.getEventoId();
+
+        if (eventoPrincipal == null) {
+            return eventoOutfitId > 0 || razonDeEvento(outfit);
+        }
+        if (eventoOutfitId != eventoActualId) {
+            return true;
+        }
+        if (!cumpleEvento(outfit, eventoPrincipal)) {
+            return true;
+        }
+        if (!codigoCoincideConOutfit(outfit, eventoPrincipal.getCodigo())) {
+            return true;
+        }
+        if (eventoPrincipal.isAireLibre() && clima != null
+                && ReglasClima.hayLluvia(clima.getProbLluvia())) {
+            for (PiezaOutfit pieza : outfit.getPiezas()) {
+                Prenda p = pieza.getPrenda();
+                String rol = pieza.getRol();
+                if (p != null
+                        && (Constantes.ROL_CAPA.equals(rol) || Constantes.ROL_CALZADO.equals(rol))
+                        && !p.isAptaLluvia()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void marcarDesactualizadoPorContexto(long outfitId, boolean fallaClima, Clima clima,
+                                                 String sensibilidad, Evento eventoPrincipal) {
+        outfitDao.actualizarEstado(outfitId, Constantes.OUTFIT_DESACTUALIZADO);
+        String tipoCambio = fallaClima ? Constantes.CAMBIO_CLIMA : Constantes.CAMBIO_AGENDA;
+        String desc = construirNotaCambioContexto(fallaClima, clima, sensibilidad, eventoPrincipal);
+        cambioDao.insertar(new CambioOutfit(outfitId, tipoCambio, desc));
+    }
+
+    private static String construirNotaCambioContexto(boolean esClima, Clima clima,
+                                                      String sensibilidad, Evento eventoPrincipal) {
+        if (esClima && clima != null) {
+            return "El clima cambió (" + ReglasClima.explicar(
+                    clima.getTemperatura(), clima.getProbLluvia(), sensibilidad) + ")";
+        }
+        if (eventoPrincipal != null && eventoPrincipal.getTitulo() != null
+                && !eventoPrincipal.getTitulo().trim().isEmpty()) {
+            return "Tu agenda cambió (" + eventoPrincipal.getTitulo().trim() + ")";
+        }
+        return "Tu agenda cambió (sin eventos programados hoy)";
+    }
+
+    private static long calcularFechaPostEvento(long ahora, Evento eventoPrincipal) {
+        if (eventoPrincipal != null && eventoPrincipal.getActualizado() > 0
+                && eventoPrincipal.getActualizado() <= ahora) {
+            return Math.max(ahora, eventoPrincipal.getActualizado() + 1);
+        }
+        return ahora;
+    }
+
+    private static boolean esPropuestaReemplazable(Outfit o) {
+        return o != null
+                && Constantes.OUTFIT_PROPUESTO.equals(o.getEstado())
+                && Constantes.ORIGEN_IA.equals(o.getOrigen())
+                && !o.isFavorito();
+    }
+
+    private static boolean razonDeEvento(Outfit outfit) {
+        if (outfit == null || outfit.getRazon() == null) return false;
+        return outfit.getRazon().trim().toLowerCase(Locale.ROOT).startsWith("evento ");
+    }
+
+    private static boolean codigoCoincideConOutfit(Outfit outfit, String codigoEvento) {
+        if (outfit == null || codigoEvento == null || codigoEvento.trim().isEmpty()) {
+            return true;
+        }
+        if (outfit.getRazon() == null) {
+            return true;
+        }
+        String razon = outfit.getRazon().trim().toLowerCase(Locale.ROOT);
+        if (!razon.startsWith("evento ")) {
+            return false;
+        }
+        String prefijo = "evento " + codigoEvento.trim().toLowerCase(Locale.ROOT);
+        return razon.startsWith(prefijo);
+    }
+
+    private static boolean contienePrendaEnLista(List<Outfit> outfits, long prendaId) {
+        if (outfits == null || prendaId <= 0) return false;
+        for (Outfit o : outfits) {
+            if (o == null || o.getPiezas() == null) continue;
+            for (PiezaOutfit p : o.getPiezas()) {
+                if (p != null && p.getPrendaId() == prendaId) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void renumerarNombres(List<Outfit> outfits) {
+        for (int i = 0; i < outfits.size(); i++) {
+            Outfit o = outfits.get(i);
+            if (o == null || o.getNombre() == null) continue;
+            String limpio = o.getNombre().replaceAll("\\s*#\\d+$", "").trim();
+            if (!limpio.isEmpty()) {
+                o.setNombre(limpio + " #" + (i + 1));
+            }
+        }
     }
 
     private static boolean contieneDesactualizado(List<Outfit> outfits) {
@@ -667,33 +969,6 @@ public class OutfitRepository {
             }
         }
         return false;
-    }
-
-    private static Evento seleccionarEventoPrincipal(List<Evento> eventos) {
-        if (eventos == null || eventos.isEmpty()) return null;
-        Evento mejor = null;
-        int mejorPrio = -1;
-        for (Evento e : eventos) {
-            if (e == null || Constantes.EVENTO_CANCELADO.equalsIgnoreCase(e.getEstado())) continue;
-            int prio = prioridadCodigo(e.getCodigo());
-            if (mejor == null || prio > mejorPrio
-                    || (prio == mejorPrio && e.getInicio() < mejor.getInicio())) {
-                mejor = e;
-                mejorPrio = prio;
-            }
-        }
-        return mejor;
-    }
-
-    private static int prioridadCodigo(String codigo) {
-        if (codigo == null) return 0;
-        String c = codigo.trim().toUpperCase(Locale.ROOT);
-        if (Constantes.CODIGO_FORMAL.equals(c)) return 5;
-        if (Constantes.CODIGO_FIESTA.equals(c)) return 4;
-        if (Constantes.CODIGO_SMART.equals(c)) return 3;
-        if (Constantes.CODIGO_CASUAL.equals(c)) return 2;
-        if (Constantes.CODIGO_DEPORTE.equals(c)) return 1;
-        return 0;
     }
 
     private static String construirDescripcionSustitucion(Prenda antes, Prenda nueva, String rol) {
